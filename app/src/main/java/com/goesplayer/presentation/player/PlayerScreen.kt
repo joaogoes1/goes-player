@@ -27,16 +27,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -201,23 +199,28 @@ private fun PlayerSlider(
     initialValue: Long,
     durationSeconds: Long,
 ) {
-    var progress by remember { mutableFloatStateOf(initialValue.toFloat()) }
-    LaunchedEffect(Unit) {
+    val sliderState = remember(durationSeconds) {
+        SliderState(
+            initialValue.toFloat(),
+            0,
+            0F..durationSeconds.toFloat(),
+        )
+    }
+    LaunchedEffect(sliderState) {
         while (isActive) {
-            progress = getPositionAction().toFloat()
+            sliderState.value = getPositionAction().toFloat()
             delay(200)
         }
     }
     Slider(
-        value = progress,
+        state = sliderState,
         modifier = Modifier.padding(16.dp),
         onValueChange = {
-            progress = it
+            sliderState.value = it
         },
         onValueChangeFinished = {
-            changeProgressAction(progress.toLong())
+            changeProgressAction(sliderState.value.toLong())
         },
-        valueRange = 0F..durationSeconds.toFloat(),
         thumb = {
             Box(
                 Modifier

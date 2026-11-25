@@ -41,7 +41,7 @@ sealed class PlayerViewState {
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val musicRepository: MusicRepository,
 ) : ViewModel() {
 
