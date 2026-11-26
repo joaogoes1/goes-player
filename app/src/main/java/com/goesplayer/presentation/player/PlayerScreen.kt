@@ -63,7 +63,6 @@ fun PlayerScreen(
     shuffleAction: () -> Unit,
     getPositionAction: () -> Long,
     changeProgressAction: (Long) -> Unit,
-    progress: State<Long>,
     playerViewState: State<PlayerViewState>,
     navController: NavController,
 ) {
@@ -116,7 +115,6 @@ fun PlayerScreen(
                     PlayerSlider(
                         changeProgressAction = changeProgressAction,
                         getPositionAction = getPositionAction,
-                        initialValue = progress.value,
                         durationSeconds = currentState.durationInMs,
                     )
                     Row(
@@ -196,12 +194,11 @@ fun PlayerScreen(
 private fun PlayerSlider(
     changeProgressAction: (Long) -> Unit,
     getPositionAction: () -> Long,
-    initialValue: Long,
     durationSeconds: Long,
 ) {
     val sliderState = remember(durationSeconds) {
         SliderState(
-            initialValue.toFloat(),
+            getPositionAction().toFloat(),
             0,
             0F..durationSeconds.toFloat(),
         )

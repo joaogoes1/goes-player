@@ -19,7 +19,6 @@ fun PlayerRoute(
         shuffleAction = activityViewModel::changeShuffleState,
         getPositionAction = activityViewModel::getPosition,
         changeProgressAction = activityViewModel::changeProgress,
-        progress = activityViewModel.playerProgress.observeAsState(0L),
         playerViewState = activityViewModel.playerViewState.observeAsState(PlayerViewState.Loading),
         navController = navController,
     )

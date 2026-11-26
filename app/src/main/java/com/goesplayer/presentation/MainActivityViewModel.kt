@@ -51,10 +51,6 @@ class MainActivityViewModel @Inject constructor(
     val playerViewState: LiveData<PlayerViewState>
         get() = _playerViewState.distinctUntilChanged()
 
-    private val _playerProgress = MutableLiveData<Long>()
-    val playerProgress: LiveData<Long>
-        get() = _playerProgress.distinctUntilChanged()
-
     fun loadSongs() {
         viewModelScope.launch(Dispatchers.IO) {
             songList.postValue(musicRepository.loadSongs())
