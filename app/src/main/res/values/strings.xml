@@ -53,4 +53,9 @@
     <string name="music_tab_empty_state_message">Nenhuma música foi encontrada no seu dispostivo</string>
     <string name="back_button_content_description">Voltar</string>
     <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a essa playlist</string>
+    <string name="audio_permission_title">Acesso às suas músicas</string>
+    <string name="audio_permission_description">Para listar e tocar as músicas, o Góes Player precisa acessar os arquivos de áudio do seu dispositivo.</string>
+    <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a músicas e áudio.</string>
+    <string name="audio_permission_allow_button">Permitir acesso</string>
+    <string name="audio_permission_open_settings_button">Abrir configurações</string>
 </resources>
