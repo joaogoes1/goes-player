@@ -14,7 +14,8 @@ fun Music.toEntity(): MusicEntity =
         album = album,
         genre = genre,
         songUri = songUri.toString(),
-        albumArtUri = albumArtUri?.toString(),
+        folderPath = folderPath,
+        folderName = folderName,
         durationInSeconds = durationInSeconds,
     )
 
@@ -30,7 +31,8 @@ fun MusicEntity.toModel(): Music =
         album = album,
         genre = genre,
         songUri = Uri.parse(songUri),
-        albumArtUri = albumArtUri?.let { Uri.parse(it) },
+        folderPath = folderPath,
+        folderName = folderName,
         durationInSeconds = durationInSeconds,
     )
 

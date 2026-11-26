@@ -23,7 +23,7 @@ fun MusicListRoute(
             if (searchProperties.genre != null) result =
                 result && it.genre == searchProperties.genre
             if (searchProperties.folder != null) result =
-                result && it.folder == searchProperties.folder
+                result && it.folderPath == searchProperties.folder
             result
         }
 

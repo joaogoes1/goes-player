@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.home.tabs
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
@@ -35,14 +34,14 @@ fun AlbumTab(
 private fun List<Music>.filterAlbums(): List<DoubleTextWithAlbumItemView> =
     this
         .filter { it.artist != "<unknown>" || it.album == "<unknown>" }
-        .groupBy { Triple(it.artist, it.album, it.albumArtUri) }
-        .keys
-        .map {
+        .groupBy { it.artist to it.album }
+        .map { (key, songs) ->
+            val (artist, album) = key
             DoubleTextWithAlbumItemView(
-                it.hashCode().toLong(),
-                it.second,
-                it.first,
-                it.third ?: Uri.EMPTY,
+                key.hashCode().toLong(),
+                album,
+                artist,
+                songs.first().songUri,
                 null,
             )
         }

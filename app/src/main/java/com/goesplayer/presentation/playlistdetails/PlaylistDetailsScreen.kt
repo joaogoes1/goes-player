@@ -1,8 +1,6 @@
 package com.goesplayer.presentation.playlistdetails
 
-import android.net.Uri
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,7 +21,6 @@ import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.ErrorScreen
 import com.goesplayer.presentation.components.LoadingScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistDetailsScreen(
     onClickAction: (List<Music>) -> Unit,
@@ -85,7 +82,7 @@ fun PlaylistDetailsScreen(
                             it.id,
                             it.title,
                             it.artist,
-                            it.albumArtUri ?: Uri.EMPTY,
+                            it.songUri,
                             thumb = null,
                         )
                     },

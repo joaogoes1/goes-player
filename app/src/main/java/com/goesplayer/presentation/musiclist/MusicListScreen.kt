@@ -1,29 +1,19 @@
 package com.goesplayer.presentation.musiclist
 
-import android.net.Uri
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.rememberNavController
-import com.goesplayer.R
 import com.goesplayer.data.model.Music
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicListScreen(
     onClickAction: (List<Music>) -> Unit,
@@ -53,7 +43,7 @@ fun MusicListScreen(
                     it.id,
                     it.title,
                     it.artist,
-                    it.albumArtUri ?: Uri.EMPTY,
+                    it.songUri,
                     thumb = null,
                 )
             },

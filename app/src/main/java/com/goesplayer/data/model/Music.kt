@@ -10,12 +10,7 @@ data class Music(
     val album: String,
     val genre: String,
     val songUri: Uri,
-    val albumArtUri: Uri?,
+    val folderPath: String?,
+    val folderName: String?,
     val durationInSeconds: Long
-) {
-    val folder: String?
-        get() {
-            val path = songUri.path?.removeSuffix(fileName)
-            return path?.substring(path.lastIndexOf("/") + 1)
-        }
-}
+)

@@ -17,7 +17,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.repository.MusicRepository
-import com.goesplayer.presentation.components.retrieveImage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -139,10 +138,19 @@ private fun Music.toMediaItem(context: Context) =
         .setMediaMetadata(
             MediaMetadata
                 .Builder()
-                .setArtworkData(MediaMetadataRetriever().let {
-                    it.setDataSource(context, albumArtUri)
-                    it.embeddedPicture
-                }, PICTURE_TYPE_FRONT_COVER)
-                .setArtworkUri(albumArtUri)
+                .setArtworkData(readEmbeddedPicture(context), PICTURE_TYPE_FRONT_COVER)
+                .setArtworkUri(songUri)
                 .build()
         ).build()
+
+private fun Music.readEmbeddedPicture(context: Context): ByteArray? {
+    val retriever = MediaMetadataRetriever()
+    return try {
+        retriever.setDataSource(context, songUri)
+        retriever.embeddedPicture
+    } catch (_: RuntimeException) {
+        null
+    } finally {
+        retriever.release()
+    }
+}
