@@ -7,7 +7,6 @@ import androidx.lifecycle.distinctUntilChanged
 import androidx.lifecycle.viewModelScope
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
-import com.goesplayer.data.model.PlaylistWithMusics
 import com.goesplayer.data.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -78,10 +77,6 @@ class HomeViewModel @Inject constructor(
         } catch (e: Exception) {
             emit(SearchPlaylistsState.Error)
         }
-    }
-
-    fun getPlaylistDetails(): Flow<PlaylistWithMusics> = flow {
-
     }
 }
 

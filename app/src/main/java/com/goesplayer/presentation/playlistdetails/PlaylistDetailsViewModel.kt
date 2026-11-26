@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.playlistdetails
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -35,7 +34,6 @@ class PlaylistDetailsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 playlistRepository.loadPlaylistMusics(playlistId).apply {
-                    Log.e("ASDFGHJKL", this.toString())
                     val state = if (isEmpty())
                         PlaylistDetailsViewState.Empty
                     else
