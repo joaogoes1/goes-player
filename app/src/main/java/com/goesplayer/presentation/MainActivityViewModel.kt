@@ -15,11 +15,13 @@ import androidx.media3.common.MediaMetadata.PICTURE_TYPE_FRONT_COVER
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import com.goesplayer.core.common.Dispatcher
+import com.goesplayer.core.common.GoesDispatchers
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.repository.MusicRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -42,6 +44,7 @@ sealed class PlayerViewState {
 class MainActivityViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val musicRepository: MusicRepository,
+    @param:Dispatcher(GoesDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     var controller: MediaController? = null
@@ -52,7 +55,7 @@ class MainActivityViewModel @Inject constructor(
         get() = _playerViewState.distinctUntilChanged()
 
     fun loadSongs() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             songList.postValue(musicRepository.loadSongs())
         }
     }

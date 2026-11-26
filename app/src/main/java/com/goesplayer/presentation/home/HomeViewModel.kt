@@ -5,11 +5,13 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.distinctUntilChanged
 import androidx.lifecycle.viewModelScope
+import com.goesplayer.core.common.Dispatcher
+import com.goesplayer.core.common.GoesDispatchers
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
 import com.goesplayer.data.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -18,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val playlistRepository: PlaylistRepository,
+    @param:Dispatcher(GoesDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val _playlistTabViewState =
         MutableLiveData<PlaylistTabViewState>(PlaylistTabViewState.Loading)
@@ -39,7 +42,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun loadPlaylists() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
                 val results = playlistRepository.loadPlaylists()
                 _playlistTabViewState.postValue(PlaylistTabViewState.Success(results))
@@ -50,7 +53,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun createPlaylist(playlistName: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             try {
                 playlistRepository.createPlaylist(playlistName)
                 loadPlaylists()
