@@ -1,0 +1,199 @@
+package com.goesplayer.playback.impl
+
+import android.net.Uri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.test.utils.FakeMediaSourceFactory
+import androidx.media3.test.utils.TestExoPlayerBuilder
+import androidx.media3.test.utils.robolectric.TestPlayerRunHelper
+import androidx.test.core.app.ApplicationProvider
+import com.goesplayer.playback.NowPlaying
+import com.goesplayer.playback.RepeatMode
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class MediaPlaybackControllerTest {
+
+    private val player: ExoPlayer = TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
+        .setMediaSourceFactory(FakeMediaSourceFactory())
+        .build()
+
+    @After
+    fun tearDown() {
+        player.release()
+    }
+
+    @Test
+    fun play_setsWholeQueueAndStartsFromStartIndex() = runTest {
+        val controller = controller(connectedTo(player))
+
+        controller.play(listOf(10, 20, 30), startIndex = 1)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+
+        assertEquals(listOf("10", "20", "30"), player.mediaIds())
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.isPlaying)
+    }
+
+    @Test
+    fun commandsSentBeforeConnecting_runInOrderOnceConnected() = runTest {
+        val connection = CompletableDeferred<Player>()
+        val controller = controller(flow { emit(connection.await()); awaitCancellation() })
+
+        controller.play(listOf(1, 2, 3), startIndex = 0)
+        controller.skipToNext()
+        controller.toggleShuffle()
+        assertEquals(0, player.mediaItemCount)
+
+        connection.complete(player)
+
+        assertEquals(listOf("1", "2", "3"), player.mediaIds())
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.shuffleModeEnabled)
+    }
+
+    @Test
+    fun togglePlayPause_onRestoredQueue_preparesAndPlays() = runTest {
+        player.setMediaItems(listOf(songItem(1), songItem(2)), 1, 4_000)
+        val controller = controller(connectedTo(player))
+
+        controller.togglePlayPause()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+
+        assertTrue(player.isPlaying)
+        assertEquals(1, player.currentMediaItemIndex)
+
+        controller.togglePlayPause()
+
+        assertFalse(player.playWhenReady)
+    }
+
+    @Test
+    fun skipToPrevious_andSeekTo_moveThePlayer() = runTest {
+        player.setMediaItems(listOf(songItem(1), songItem(2)), 1, 0)
+        val controller = controller(connectedTo(player))
+
+        controller.skipToPrevious()
+        controller.seekTo(3_000)
+
+        assertEquals(0, player.currentMediaItemIndex)
+        assertEquals(3_000, player.currentPosition)
+    }
+
+    @Test
+    fun cycleRepeatMode_goesOffOneAllOff() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        val modes = List(4) {
+            controller.cycleRepeatMode()
+            deliverPlayerEvents()
+            controller.state.value.repeatMode
+        }
+
+        assertEquals(listOf(RepeatMode.One, RepeatMode.All, RepeatMode.Off, RepeatMode.One), modes)
+    }
+
+    @Test
+    fun state_followsThePlayer() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        controller.toggleShuffle()
+        controller.play(listOf(7), startIndex = 0)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        deliverPlayerEvents()
+
+        val state = controller.state.value
+        assertEquals(NowPlaying(7, "", "", null), state.nowPlaying)
+        assertTrue(state.isPlaying)
+        assertTrue(state.shuffleEnabled)
+        assertTrue(state.durationMs > 0)
+    }
+
+    @Test
+    fun state_mapsMetadataOfTheCurrentSong() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        player.setMediaItem(songItem(7, title = "Song", artist = "Artist", artwork = "content://art/7"))
+        deliverPlayerEvents()
+
+        assertEquals(NowPlaying(7, "Song", "Artist", "content://art/7"), controller.state.value.nowPlaying)
+    }
+
+    @Test
+    fun state_withoutSongId_hasNoNowPlaying() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        player.setMediaItem(songItem(7))
+        deliverPlayerEvents()
+        player.setMediaItem(MediaItem.Builder().setMediaId("not-a-song").build())
+        deliverPlayerEvents()
+
+        assertNull(controller.state.value.nowPlaying)
+    }
+
+    @Test
+    fun position_followsSeeks() = runTest {
+        player.setMediaItem(songItem(1))
+        val controller = controller(connectedTo(player))
+
+        controller.seekTo(2_500)
+
+        assertEquals(2_500, controller.position.first())
+    }
+
+    private fun TestScope.controller(connection: Flow<Player>) = MediaPlaybackController(
+        playerConnection = connection,
+        applicationScope = backgroundScope,
+        mainDispatcher = UnconfinedTestDispatcher(testScheduler),
+    )
+
+    // The test player delivers onEvents through its fake clock, not right away.
+    private fun deliverPlayerEvents() = TestPlayerRunHelper.run(player).untilPendingCommandsAreFullyHandled()
+
+    private fun connectedTo(player: Player): Flow<Player> = flow {
+        emit(player)
+        awaitCancellation()
+    }
+
+    private fun songItem(
+        id: Long,
+        title: String? = null,
+        artist: String? = null,
+        artwork: String? = null,
+    ) = MediaItem.Builder()
+        .setMediaId(id.toMediaId())
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(title)
+                .setArtist(artist)
+                .setArtworkUri(artwork?.let(Uri::parse))
+                .build()
+        )
+        .build()
+
+    private fun Player.mediaIds() = List(mediaItemCount) { getMediaItemAt(it).mediaId }
+}
