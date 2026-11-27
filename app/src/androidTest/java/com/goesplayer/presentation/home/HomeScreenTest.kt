@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -48,16 +49,18 @@ class HomeScreenTest {
         composeTestRule.setContent {
             AppTheme {
                 initHomeScreen(
-                    playerViewState = derivedStateOf {
-                        PlayerViewState.Success(
-                            songName = "Test music",
-                            artist = "Test singer",
-                            album = null,
-                            durationInMs = 40000,
-                            isPlaying = false,
-                            isShuffleEnabled = false,
-                            repeatMode = Player.REPEAT_MODE_OFF,
-                        )
+                    playerViewState = remember {
+                        derivedStateOf {
+                            PlayerViewState.Success(
+                                songName = "Test music",
+                                artist = "Test singer",
+                                album = null,
+                                durationInMs = 40000,
+                                isPlaying = false,
+                                isShuffleEnabled = false,
+                                repeatMode = Player.REPEAT_MODE_OFF,
+                            )
+                        }
                     })
             }
         }
