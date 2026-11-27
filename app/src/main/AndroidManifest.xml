@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- DataExtractionRules is ignored on purpose: below Android 12, allowBackup="false" already
+         turns backup off; on 12+, data_extraction_rules.xml excludes everything. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,6 +22,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:name=".GoesPlayerApplication"
+        tools:ignore="DataExtractionRules"
         tools:targetApi="31">
 
         <service
