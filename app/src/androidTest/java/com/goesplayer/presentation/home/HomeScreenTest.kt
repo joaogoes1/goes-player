@@ -66,7 +66,6 @@ class HomeScreenTest {
         val skipToPreviousContentDescription = composeTestRule.activity.getString(R.string.skip_previous_button_content_description)
         val playButtonContentDescription =
             composeTestRule.activity.getString(R.string.play_button_content_description)
-        composeTestRule.activity.getString(R.string.pause_button_content_description)
         val skipToNextContentDescription = composeTestRule.activity.getString(R.string.skip_next_button_content_description)
 
         composeTestRule
