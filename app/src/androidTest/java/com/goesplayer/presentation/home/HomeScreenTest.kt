@@ -9,11 +9,12 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.MutableLiveData
-import androidx.media3.common.Player
 import com.goesplayer.AppTheme
 import com.goesplayer.R
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.SongId
+import com.goesplayer.playback.RepeatMode
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.PlayerViewState
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +31,7 @@ class HomeScreenTest {
     fun loadHomeScreen_playerIsOffAndFloatingButtonIsHidden() {
         composeTestRule.setContent {
             AppTheme {
-                initHomeScreen()
+                InitHomeScreen()
             }
         }
         val floatingButtonContentDescription =
@@ -48,7 +49,7 @@ class HomeScreenTest {
     fun loadHomeScreen_playerIsOnAndFloatingButtonIsHidden() {
         composeTestRule.setContent {
             AppTheme {
-                initHomeScreen(
+                InitHomeScreen(
                     playerViewState = remember {
                         derivedStateOf {
                             PlayerViewState.Success(
@@ -58,7 +59,7 @@ class HomeScreenTest {
                                 durationInMs = 40000,
                                 isPlaying = false,
                                 isShuffleEnabled = false,
-                                repeatMode = Player.REPEAT_MODE_OFF,
+                                repeatMode = RepeatMode.Off,
                             )
                         }
                     })
@@ -89,8 +90,8 @@ class HomeScreenTest {
     }
 
     @Composable
-    private fun initHomeScreen(
-        playSong: (Music) -> Unit = {},
+    private fun InitHomeScreen(
+        playSongs: (List<SongId>, Int) -> Unit = { _, _ -> },
         createPlaylistAction: (String) -> Unit = {},
         deletePlaylistAction: (Long) -> Boolean = { false },
         loadPlaylistsRetryAction: () -> Unit = {},
@@ -103,11 +104,11 @@ class HomeScreenTest {
         playOrPauseAction: () -> Unit = {},
         skipToNextAction: () -> Unit = {},
         songList: MutableLiveData<List<Music>> = MutableLiveData(listOf()),
-        playerViewState: State<PlayerViewState> = derivedStateOf { PlayerViewState.None },
-        playlistTabViewState: State<PlaylistTabViewState> = derivedStateOf { PlaylistTabViewState.Loading },
+        playerViewState: State<PlayerViewState> = remember { derivedStateOf { PlayerViewState.None } },
+        playlistTabViewState: State<PlaylistTabViewState> = remember { derivedStateOf { PlaylistTabViewState.Loading } },
     ) {
         HomeScreen(
-            playSong = playSong,
+            playSongs = playSongs,
             createPlaylistAction = createPlaylistAction,
             deletePlaylistAction = deletePlaylistAction,
             loadPlaylistsRetryAction = loadPlaylistsRetryAction,

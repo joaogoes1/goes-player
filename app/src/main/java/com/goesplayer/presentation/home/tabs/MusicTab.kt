@@ -33,6 +33,7 @@ import androidx.compose.ui.window.Dialog
 import com.goesplayer.R
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.SongId
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 import com.goesplayer.presentation.home.SearchPlaylistsState
@@ -53,7 +54,7 @@ sealed class MusicTabDialogState {
 
 @Composable
 fun MusicTab(
-    playSong: (Music) -> Unit,
+    playSongs: (List<SongId>, Int) -> Unit,
     addMusicToPlaylistAction: (Music, Playlist) -> Boolean,
     getPlaylistsAction: () -> Flow<SearchPlaylistsState>,
     songList: List<Music>,
@@ -152,15 +153,16 @@ fun MusicTab(
             )
         }
     }
+    val sortedSongs = remember(songList) { songList.sortedBy { it.title } }
     DoubleTextWithAlbumArtList(
         title = stringResource(R.string.music_tab_title),
-        items = mapMusics(songList),
+        items = mapMusics(sortedSongs),
         onClick = { position ->
-            playSong(songList[position])
+            playSongs(sortedSongs.map { it.id }, position)
         },
         emptyStateMessage = stringResource(R.string.music_tab_empty_state_message),
         onLongClick = { position ->
-            musicTabDialogState.value = MusicTabDialogState.Options(songList[position])
+            musicTabDialogState.value = MusicTabDialogState.Options(sortedSongs[position])
         }
     )
 }
@@ -195,7 +197,6 @@ private fun mapMusics(songList: List<Music>) =
                 null
             )
         }
-        .sortedBy { it.name }
 
 @Composable
 private fun MusicOptionsDialog(

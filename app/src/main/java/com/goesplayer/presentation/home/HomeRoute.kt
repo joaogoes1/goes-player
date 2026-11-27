@@ -2,13 +2,9 @@ package com.goesplayer.presentation.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import com.goesplayer.data.model.Playlist
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.presentation.MainActivityViewModel
 import com.goesplayer.presentation.MusicListRouteConfig
-import com.goesplayer.presentation.PlayerViewState
-import com.goesplayer.presentation.musiclist.MusicListScreen
 
 @Composable
 fun HomeRoute(
@@ -24,8 +20,8 @@ fun HomeRoute(
         .observeAsState(PlaylistTabViewState.Loading)
 
     HomeScreen(
-        playSong = { music ->
-            activityViewModel.playSong(music)
+        playSongs = { queue, startIndex ->
+            homeViewModel.playSongs(queue, startIndex)
             navigateToPlayer()
         },
         deletePlaylistAction = homeViewModel::deletePlaylist,
@@ -34,13 +30,13 @@ fun HomeRoute(
             navigateToPlaylistDetails(playlist.id, playlist.name)
         },
         loadPlaylistsRetryAction = homeViewModel::loadPlaylists,
-        skipToPreviousAction = activityViewModel::skipToPrevious,
-        playOrPauseAction = activityViewModel::playOrPause,
-        skipToNextAction = activityViewModel::skipToNext,
+        skipToPreviousAction = homeViewModel::skipToPrevious,
+        playOrPauseAction = homeViewModel::togglePlayPause,
+        skipToNextAction = homeViewModel::skipToNext,
         navigateToMusicList = navigateToMusicList,
         navigateToPlayer = navigateToPlayer,
         songList = activityViewModel.songList,
-        playerViewState = activityViewModel.playerViewState.observeAsState(PlayerViewState.Loading),
+        playerViewState = homeViewModel.playerViewState.collectAsStateWithLifecycle(),
         addMusicToPlaylistAction = homeViewModel::addMusicToPlaylist,
         getPlaylistsAction = homeViewModel::getPlaylist,
         playlistTabViewState = playlistViewState,

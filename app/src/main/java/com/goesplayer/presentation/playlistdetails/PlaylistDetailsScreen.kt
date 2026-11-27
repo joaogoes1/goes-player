@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
+import com.goesplayer.library.SongId
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
@@ -23,7 +23,7 @@ import com.goesplayer.presentation.components.LoadingScreen
 
 @Composable
 fun PlaylistDetailsScreen(
-    onClickAction: (List<Music>) -> Unit,
+    onClickAction: (List<SongId>, Int) -> Unit,
     retryAction: () -> Unit,
     title: String,
     state: State<PlaylistDetailsViewState>,
@@ -73,7 +73,7 @@ fun PlaylistDetailsScreen(
             ) { innerPadding ->
                 DoubleTextWithAlbumArtList(
                     modifier = Modifier.padding(innerPadding),
-                    onClick = { onClickAction(currentState.musicList) },
+                    onClick = { index -> onClickAction(currentState.musicList.map { it.id }, index) },
                     onLongClick = {},
                     title = "Músicas",
                     emptyStateMessage = "",

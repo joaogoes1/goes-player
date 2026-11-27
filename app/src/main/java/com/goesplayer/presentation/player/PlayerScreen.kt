@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -40,20 +39,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.Player
 import androidx.navigation.NavController
 import com.goesplayer.R
+import com.goesplayer.playback.RepeatMode
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.components.BackButton
-import com.goesplayer.presentation.components.ErrorScreen
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.PlayPauseButtonIcon
 import com.goesplayer.presentation.components.AlbumImage
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.Flow
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerScreen(
     repeatAction: () -> Unit,
@@ -61,17 +57,13 @@ fun PlayerScreen(
     playPauseAction: () -> Unit,
     skipNextAction: () -> Unit,
     shuffleAction: () -> Unit,
-    getPositionAction: () -> Long,
+    position: Flow<Long>,
     changeProgressAction: (Long) -> Unit,
     playerViewState: State<PlayerViewState>,
     navController: NavController,
 ) {
     when (val currentState = playerViewState.value) {
-        is PlayerViewState.None, PlayerViewState.Error -> { // T
-            ErrorScreen {}
-        }
-
-        is PlayerViewState.Loading -> {
+        is PlayerViewState.None, PlayerViewState.Loading -> {
             LoadingScreen()
         }
 
@@ -114,8 +106,8 @@ fun PlayerScreen(
                     )
                     PlayerSlider(
                         changeProgressAction = changeProgressAction,
-                        getPositionAction = getPositionAction,
-                        durationSeconds = currentState.durationInMs,
+                        position = position,
+                        durationMs = currentState.durationInMs,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -172,12 +164,12 @@ fun PlayerScreen(
                             onClick = repeatAction,
                             colors = IconButtonDefaults.iconButtonColors().copy(
                                 containerColor = Color.Transparent,
-                                contentColor = if (currentState.repeatMode == Player.REPEAT_MODE_OFF) Color.White
+                                contentColor = if (currentState.repeatMode == RepeatMode.Off) Color.White
                                 else MaterialTheme.colorScheme.primary,
                             )
                         ) {
                             Icon(
-                                if (currentState.repeatMode == Player.REPEAT_MODE_ONE) Icons.Filled.RepeatOne
+                                if (currentState.repeatMode == RepeatMode.One) Icons.Filled.RepeatOne
                                 else Icons.Filled.Repeat,
                                 contentDescription = stringResource(R.string.repeat_button_content_description)
                             )
@@ -189,25 +181,21 @@ fun PlayerScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlayerSlider(
     changeProgressAction: (Long) -> Unit,
-    getPositionAction: () -> Long,
-    durationSeconds: Long,
+    position: Flow<Long>,
+    durationMs: Long,
 ) {
-    val sliderState = remember(durationSeconds) {
+    val sliderState = remember(durationMs) {
         SliderState(
-            getPositionAction().toFloat(),
+            0F,
             0,
-            0F..durationSeconds.toFloat(),
+            0F..durationMs.toFloat(),
         )
     }
-    LaunchedEffect(sliderState) {
-        while (isActive) {
-            sliderState.value = getPositionAction().toFloat()
-            delay(200)
-        }
+    LaunchedEffect(sliderState, position) {
+        position.collect { sliderState.value = it.toFloat() }
     }
     Slider(
         state = sliderState,

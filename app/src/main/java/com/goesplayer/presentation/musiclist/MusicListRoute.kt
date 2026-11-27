@@ -2,13 +2,12 @@ package com.goesplayer.presentation.musiclist
 
 import androidx.compose.runtime.Composable
 import com.goesplayer.data.model.Music
-import com.goesplayer.presentation.MainActivityViewModel
 import com.goesplayer.presentation.MusicListRouteConfig
 
 @Composable
 fun MusicListRoute(
     navigateToPlayer: () -> Unit,
-    activityViewModel: MainActivityViewModel,
+    viewModel: MusicListViewModel,
     title: String,
     musicList: List<Music>,
     searchProperties: MusicListRouteConfig
@@ -28,8 +27,8 @@ fun MusicListRoute(
         }
 
     MusicListScreen(
-        onClickAction = { list ->
-            activityViewModel.playMusicList(list)
+        onClickAction = { queue, startIndex ->
+            viewModel.play(queue, startIndex)
             navigateToPlayer()
         },
         title = title,

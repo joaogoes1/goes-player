@@ -66,7 +66,7 @@ fun GoesPlayerNavGraph(
             }
         ) {
             PlayerRoute(
-                activityViewModel = activityViewModel,
+                viewModel = hiltViewModel(),
                 navController = navController,
             )
         }
@@ -74,7 +74,7 @@ fun GoesPlayerNavGraph(
             val params = backStackEntry.toRoute<MusicListRouteConfig>()
             MusicListRoute(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
-                activityViewModel = activityViewModel,
+                viewModel = hiltViewModel(),
                 title = params.pageTitle,
                 musicList = activityViewModel.songList.value ?: emptyList(),
                 searchProperties = params,
@@ -83,7 +83,6 @@ fun GoesPlayerNavGraph(
         composable<PlaylistDetailsRouteConfig> {
             PlaylistDetailsRoute(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
-                activityViewModel = activityViewModel,
                 viewModel = hiltViewModel(),
                 arguments = it.toRoute(),
             )

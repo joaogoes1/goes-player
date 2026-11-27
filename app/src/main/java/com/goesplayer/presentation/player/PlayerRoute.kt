@@ -1,25 +1,23 @@
 package com.goesplayer.presentation.player
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.goesplayer.presentation.MainActivityViewModel
-import com.goesplayer.presentation.PlayerViewState
 
 @Composable
 fun PlayerRoute(
-    activityViewModel: MainActivityViewModel,
+    viewModel: PlayerViewModel,
     navController: NavController,
 ) {
     PlayerScreen(
-        repeatAction = activityViewModel::changeRepeatState,
-        skipPreviousAction = activityViewModel::skipToPrevious,
-        playPauseAction = activityViewModel::playOrPause,
-        skipNextAction = activityViewModel::skipToNext,
-        shuffleAction = activityViewModel::changeShuffleState,
-        getPositionAction = activityViewModel::getPosition,
-        changeProgressAction = activityViewModel::changeProgress,
-        playerViewState = activityViewModel.playerViewState.observeAsState(PlayerViewState.Loading),
+        repeatAction = viewModel::cycleRepeatMode,
+        skipPreviousAction = viewModel::skipToPrevious,
+        playPauseAction = viewModel::togglePlayPause,
+        skipNextAction = viewModel::skipToNext,
+        shuffleAction = viewModel::toggleShuffle,
+        position = viewModel.position,
+        changeProgressAction = viewModel::seekTo,
+        playerViewState = viewModel.uiState.collectAsStateWithLifecycle(),
         navController = navController,
     )
 }

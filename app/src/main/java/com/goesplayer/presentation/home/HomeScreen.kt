@@ -42,6 +42,7 @@ import androidx.lifecycle.MutableLiveData
 import com.goesplayer.R
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.SongId
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.components.MiniPlayer
@@ -56,10 +57,9 @@ import com.goesplayer.presentation.home.tabs.PlaylistTabDialogState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    playSong: (Music) -> Unit,
+    playSongs: (List<SongId>, Int) -> Unit,
     createPlaylistAction: (String) -> Unit,
     deletePlaylistAction: (Long) -> Boolean,
     loadPlaylistsRetryAction: () -> Unit,
@@ -166,7 +166,7 @@ fun HomeScreen(
                     )
 
                     2 -> MusicTab(
-                        playSong = playSong,
+                        playSongs = playSongs,
                         addMusicToPlaylistAction = addMusicToPlaylistAction,
                         getPlaylistsAction = getPlaylistsAction,
                         songList = musicsState.value ?: emptyList(),
