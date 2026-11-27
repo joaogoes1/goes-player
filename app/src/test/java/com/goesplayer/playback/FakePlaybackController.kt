@@ -1,0 +1,71 @@
+package com.goesplayer.playback
+
+import com.goesplayer.library.SongId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/** Fake do [PlaybackController] para testes. Vai para os testFixtures do `:player:api` na fase 5. */
+class FakePlaybackController(initialState: PlayerState = PlayerState()) : PlaybackController {
+
+    data class PlayCall(val queue: List<SongId>, val startIndex: Int)
+
+    private val mutableState = MutableStateFlow(initialState)
+    override val state: StateFlow<PlayerState> = mutableState.asStateFlow()
+
+    private val mutablePosition = MutableStateFlow(0L)
+    override val position: Flow<Long> = mutablePosition.asStateFlow()
+
+    val playCalls = mutableListOf<PlayCall>()
+    var skipToNextCount = 0
+        private set
+    var skipToPreviousCount = 0
+        private set
+
+    fun setState(state: PlayerState) {
+        mutableState.value = state
+    }
+
+    fun setPosition(positionMs: Long) {
+        mutablePosition.value = positionMs
+    }
+
+    override fun play(queue: List<SongId>, startIndex: Int) {
+        playCalls += PlayCall(queue, startIndex)
+        mutableState.update { it.copy(isPlaying = true) }
+    }
+
+    override fun togglePlayPause() {
+        mutableState.update { it.copy(isPlaying = !it.isPlaying) }
+    }
+
+    override fun skipToNext() {
+        skipToNextCount++
+    }
+
+    override fun skipToPrevious() {
+        skipToPreviousCount++
+    }
+
+    override fun seekTo(positionMs: Long) {
+        mutablePosition.value = positionMs
+    }
+
+    override fun toggleShuffle() {
+        mutableState.update { it.copy(shuffleEnabled = !it.shuffleEnabled) }
+    }
+
+    override fun cycleRepeatMode() {
+        mutableState.update {
+            it.copy(
+                repeatMode = when (it.repeatMode) {
+                    RepeatMode.Off -> RepeatMode.One
+                    RepeatMode.One -> RepeatMode.All
+                    RepeatMode.All -> RepeatMode.Off
+                }
+            )
+        }
+    }
+}
