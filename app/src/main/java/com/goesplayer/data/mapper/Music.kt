@@ -1,6 +1,6 @@
 package com.goesplayer.data.mapper
 
-import android.net.Uri
+import androidx.core.net.toUri
 import com.goesplayer.data.entity.MusicEntity
 import com.goesplayer.data.model.Music
 
@@ -30,7 +30,7 @@ fun MusicEntity.toModel(): Music =
         artist = artist,
         album = album,
         genre = genre,
-        songUri = Uri.parse(songUri),
+        songUri = songUri.toUri(),
         folderPath = folderPath,
         folderName = folderName,
         durationInSeconds = durationInSeconds,
