@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.goesplayer"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
