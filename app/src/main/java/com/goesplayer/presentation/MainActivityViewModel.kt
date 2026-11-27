@@ -1,26 +1,20 @@
 package com.goesplayer.presentation
 
-import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.net.Uri
-import androidx.annotation.OptIn
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.distinctUntilChanged
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MediaMetadata.PICTURE_TYPE_FRONT_COVER
 import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import com.goesplayer.core.common.Dispatcher
 import com.goesplayer.core.common.GoesDispatchers
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.repository.MusicRepository
+import com.goesplayer.playback.impl.toMediaId
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -42,7 +36,6 @@ sealed class PlayerViewState {
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val musicRepository: MusicRepository,
     @param:Dispatcher(GoesDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -65,7 +58,7 @@ class MainActivityViewModel @Inject constructor(
             if (mediaMetadata.title == music.title && mediaMetadata.artist == music.artist) {
                 return@apply
             }
-            setMediaItem(music.toMediaItem(context))
+            setMediaItem(music.toMediaItem())
             prepare()
             play()
         }
@@ -85,7 +78,7 @@ class MainActivityViewModel @Inject constructor(
         controller?.apply {
             clearMediaItems()
             addMediaItems(
-                list.map { it.toMediaItem(context) }
+                list.map { it.toMediaItem() }
             )
             skipToNext()
             prepare()
@@ -129,27 +122,8 @@ class MainActivityViewModel @Inject constructor(
     fun getPosition(): Long = controller?.contentPosition ?: 0
 }
 
-@OptIn(UnstableApi::class)
-private fun Music.toMediaItem(context: Context) =
+private fun Music.toMediaItem() =
     MediaItem
         .Builder()
-        .setUri(songUri)
-        .setMediaMetadata(
-            MediaMetadata
-                .Builder()
-                .setArtworkData(readEmbeddedPicture(context), PICTURE_TYPE_FRONT_COVER)
-                .setArtworkUri(songUri)
-                .build()
-        ).build()
-
-private fun Music.readEmbeddedPicture(context: Context): ByteArray? {
-    val retriever = MediaMetadataRetriever()
-    return try {
-        retriever.setDataSource(context, songUri)
-        retriever.embeddedPicture
-    } catch (_: RuntimeException) {
-        null
-    } finally {
-        retriever.release()
-    }
-}
+        .setMediaId(id.toMediaId())
+        .build()

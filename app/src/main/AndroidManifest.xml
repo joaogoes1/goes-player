@@ -26,7 +26,7 @@
         tools:targetApi="31">
 
         <service
-            android:name=".presentation.player.PlayerService"
+            android:name=".playback.impl.PlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>
