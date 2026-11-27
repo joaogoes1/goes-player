@@ -10,6 +10,7 @@ import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.guava.future
 import java.io.IOException
@@ -18,16 +19,17 @@ import java.io.IOException
 class EmbeddedArtworkBitmapLoader(
     private val context: Context,
     private val scope: CoroutineScope,
+    private val ioDispatcher: CoroutineDispatcher,
 ) : BitmapLoader {
 
     override fun supportsMimeType(mimeType: String): Boolean =
         Util.isBitmapFactorySupportedMimeType(mimeType)
 
     override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> =
-        scope.future { decode(data) }
+        scope.future(ioDispatcher) { decode(data) }
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> =
-        scope.future {
+        scope.future(ioDispatcher) {
             val picture = readEmbeddedPicture(uri) ?: throw IOException("No embedded artwork in $uri")
             decode(picture)
         }

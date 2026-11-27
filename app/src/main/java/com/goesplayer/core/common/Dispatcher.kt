@@ -9,4 +9,5 @@ annotation class Dispatcher(val dispatcher: GoesDispatchers)
 enum class GoesDispatchers {
     Default,
     IO,
+    Main,
 }

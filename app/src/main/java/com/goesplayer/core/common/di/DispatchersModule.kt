@@ -19,4 +19,8 @@ class DispatchersModule {
     @Provides
     @Dispatcher(GoesDispatchers.Default)
     fun providesDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Provides
+    @Dispatcher(GoesDispatchers.Main)
+    fun providesMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 }
