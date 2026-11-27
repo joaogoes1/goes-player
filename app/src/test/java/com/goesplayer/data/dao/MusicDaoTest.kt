@@ -77,6 +77,32 @@ class MusicDaoTest {
     }
 
     @Test
+    fun findByIds_ignoresMissingIds() = runBlocking {
+        musicDao.insertAll(listOf(music(1), music(2), music(3)).toEntity())
+
+        val found = musicDao.findByIds(listOf(3, 99, 1, 3))
+
+        assertEquals(listOf(1L, 3L), found.map { it.musicId }.sorted())
+    }
+
+    @Test
+    fun findByIds_moreIdsThanOneQueryAccepts_returnsAll() = runBlocking {
+        val ids = (1L..1_200L).toList()
+        musicDao.insertAll(ids.map { music(it) }.toEntity())
+
+        val found = musicDao.findByIds(ids)
+
+        assertEquals(ids, found.map { it.musicId }.sorted())
+    }
+
+    @Test
+    fun findByIds_emptyList_returnsEmpty() = runBlocking {
+        musicDao.insertAll(listOf(music(1)).toEntity())
+
+        assertEquals(emptyList<Long>(), musicDao.findByIds(emptyList()).map { it.musicId })
+    }
+
+    @Test
     fun saveAgain_keepsSongInPlaylists() = runBlocking {
         musicDao.insertAll(listOf(music(1, title = "Old title")).toEntity())
         playlistDao.insert(PlaylistEntity(name = "Favoritas"))
