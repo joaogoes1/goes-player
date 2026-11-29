@@ -1,4 +1,4 @@
-package com.goesplayer.data.datasource
+package com.goesplayer.library.impl.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

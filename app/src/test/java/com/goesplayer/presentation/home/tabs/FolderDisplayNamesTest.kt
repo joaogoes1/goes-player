@@ -1,6 +1,6 @@
 package com.goesplayer.presentation.home.tabs
 
-import com.goesplayer.data.datasource.MusicFolder
+import com.goesplayer.library.impl.data.MusicFolder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

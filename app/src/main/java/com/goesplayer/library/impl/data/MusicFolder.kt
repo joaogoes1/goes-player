@@ -1,4 +1,4 @@
-package com.goesplayer.data.datasource
+package com.goesplayer.library.impl.data
 
 data class MusicFolder(
     val path: String,

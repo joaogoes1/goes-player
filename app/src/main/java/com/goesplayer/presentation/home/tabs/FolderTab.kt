@@ -3,7 +3,7 @@ package com.goesplayer.presentation.home.tabs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
-import com.goesplayer.data.datasource.MusicFolder
+import com.goesplayer.library.impl.data.MusicFolder
 import com.goesplayer.data.model.Music
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.components.SingleTextList
