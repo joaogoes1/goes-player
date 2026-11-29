@@ -2,7 +2,7 @@ package com.goesplayer.playback.impl.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.AppDatabase
+import com.goesplayer.database.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,7 +28,7 @@ class PlaybackQueueStoreTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .build()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        store = PlaybackQueueStore(database, scope)
+        store = PlaybackQueueStore(database.savedQueueDao(), scope)
     }
 
     @After

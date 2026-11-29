@@ -5,9 +5,9 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.AppDatabase
 import com.goesplayer.data.mapper.toEntity
 import com.goesplayer.data.model.Music
+import com.goesplayer.database.AppDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,7 +28,7 @@ class SongMediaItemResolverTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        resolver = SongMediaItemResolver(database)
+        resolver = SongMediaItemResolver(database.musicDao())
         runBlocking { database.musicDao().insertAll(listOf(music(1), music(2), music(3)).toEntity()) }
     }
 

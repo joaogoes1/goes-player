@@ -1,4 +1,4 @@
-package com.goesplayer.data.entity
+package com.goesplayer.core.database.library
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

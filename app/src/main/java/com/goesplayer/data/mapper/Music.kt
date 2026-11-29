@@ -1,7 +1,7 @@
 package com.goesplayer.data.mapper
 
 import androidx.core.net.toUri
-import com.goesplayer.data.entity.MusicEntity
+import com.goesplayer.core.database.library.MusicEntity
 import com.goesplayer.data.model.Music
 
 

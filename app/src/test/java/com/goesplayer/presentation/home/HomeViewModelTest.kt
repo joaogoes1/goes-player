@@ -2,9 +2,9 @@ package com.goesplayer.presentation.home
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.AppDatabase
 import com.goesplayer.data.datasource.LocalDataSource
 import com.goesplayer.data.repository.PlaylistRepository
+import com.goesplayer.database.AppDatabase
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
 import com.goesplayer.playback.NowPlaying
@@ -37,7 +37,7 @@ class HomeViewModelTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        viewModel = HomeViewModel(PlaylistRepository(LocalDataSource(database)), controller, dispatcher)
+        viewModel = HomeViewModel(PlaylistRepository(LocalDataSource(database.musicDao(), database.playlistDao())), controller, dispatcher)
     }
 
     @After

@@ -1,14 +1,15 @@
-package com.goesplayer.data.dao
+package com.goesplayer.library.impl.data
 
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.AppDatabase
-import com.goesplayer.data.entity.PlaylistEntity
-import com.goesplayer.data.entity.PlaylistSongCrossRef
+import com.goesplayer.core.database.playlists.PlaylistEntity
+import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
 import com.goesplayer.data.mapper.toEntity
 import com.goesplayer.data.mapper.toModel
 import com.goesplayer.data.model.Music
+import com.goesplayer.database.AppDatabase
+import com.goesplayer.playlists.impl.data.PlaylistDao
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

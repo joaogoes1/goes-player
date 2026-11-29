@@ -1,10 +1,10 @@
-package com.goesplayer.data.dao
+package com.goesplayer.library.impl.data
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import com.goesplayer.data.entity.MusicEntity
+import com.goesplayer.core.database.library.MusicEntity
 
 @Dao
 interface MusicDao {

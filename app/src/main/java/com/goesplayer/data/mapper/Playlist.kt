@@ -1,6 +1,6 @@
 package com.goesplayer.data.mapper
 
-import com.goesplayer.data.entity.PlaylistEntity
+import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.data.model.Playlist
 
 

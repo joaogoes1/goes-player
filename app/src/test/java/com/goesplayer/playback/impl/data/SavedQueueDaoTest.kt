@@ -2,7 +2,7 @@ package com.goesplayer.playback.impl.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.AppDatabase
+import com.goesplayer.database.AppDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -1,14 +1,13 @@
 package com.goesplayer.playback.impl.data
 
 import com.goesplayer.core.common.ApplicationScope
-import com.goesplayer.data.AppDatabase
 import com.goesplayer.library.SongId
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 data class SavedQueue(
     val songIds: List<SongId>,
@@ -18,7 +17,7 @@ data class SavedQueue(
 
 @Singleton
 class PlaybackQueueStore @Inject constructor(
-    database: AppDatabase,
+    private val dao: SavedQueueDao,
     @ApplicationScope applicationScope: CoroutineScope,
 ) {
     private sealed interface Request {
@@ -27,7 +26,6 @@ class PlaybackQueueStore @Inject constructor(
         data class Load(val result: CompletableDeferred<SavedQueue?>) : Request
     }
 
-    private val dao = database.savedQueueDao()
     private val requests = Channel<Request>(Channel.UNLIMITED)
 
     init {

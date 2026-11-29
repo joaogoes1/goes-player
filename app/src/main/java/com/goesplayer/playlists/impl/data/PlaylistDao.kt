@@ -1,4 +1,4 @@
-package com.goesplayer.data.dao
+package com.goesplayer.playlists.impl.data
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -6,10 +6,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.goesplayer.data.entity.MusicEntity
-import com.goesplayer.data.entity.PlaylistEntity
-import com.goesplayer.data.entity.PlaylistSongCrossRef
-import com.goesplayer.data.entity.PlaylistWithSongs
+import com.goesplayer.core.database.library.MusicEntity
+import com.goesplayer.core.database.playlists.PlaylistEntity
+import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
+import com.goesplayer.core.database.playlists.PlaylistWithSongs
 
 @Dao
 interface PlaylistDao {

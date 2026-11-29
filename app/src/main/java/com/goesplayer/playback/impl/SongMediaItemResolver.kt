@@ -5,14 +5,14 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
-import com.goesplayer.data.AppDatabase
 import com.goesplayer.data.mapper.toModel
 import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.data.MusicDao
 import javax.inject.Inject
 
 @OptIn(UnstableApi::class)
 class SongMediaItemResolver @Inject constructor(
-    private val database: AppDatabase,
+    private val musicDao: MusicDao,
 ) {
     suspend fun resolve(mediaItems: List<MediaItem>): List<MediaItem> {
         val found = findSongs(mediaItems)
@@ -27,8 +27,7 @@ class SongMediaItemResolver @Inject constructor(
         resolveQueue(mediaItems, startIndex, startPositionMs, findSongs(mediaItems))
 
     private suspend fun findSongs(mediaItems: List<MediaItem>): Map<SongId, MediaItem> =
-        database
-            .musicDao()
+        musicDao
             .findByIds(mediaItems.mapNotNull { it.mediaId.toSongIdOrNull() })
             .associate { it.musicId to it.toModel().toMediaItem() }
 }

@@ -6,15 +6,17 @@ import com.goesplayer.core.common.Dispatcher
 import com.goesplayer.core.common.GoesDispatchers
 import com.goesplayer.playback.PlaybackController
 import com.goesplayer.playback.impl.MediaPlaybackController
+import com.goesplayer.playback.impl.data.PlaybackDatabase
+import com.goesplayer.playback.impl.data.SavedQueueDao
 import com.goesplayer.playback.impl.mediaControllerConnection
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -30,4 +32,7 @@ object PlaybackModule {
         applicationScope,
         mainDispatcher,
     )
+
+    @Provides
+    fun providesSavedQueueDao(database: PlaybackDatabase): SavedQueueDao = database.savedQueueDao()
 }

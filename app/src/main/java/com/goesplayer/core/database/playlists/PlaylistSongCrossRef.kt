@@ -1,9 +1,10 @@
-package com.goesplayer.data.entity
+package com.goesplayer.core.database.playlists
 
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Junction
 import androidx.room.Relation
+import com.goesplayer.core.database.library.MusicEntity
 
 
 @Entity(primaryKeys = ["playlistId", "musicId"])
