@@ -2,7 +2,7 @@ package com.goesplayer.playback.impl
 
 import android.net.Uri
 import androidx.media3.common.MediaMetadata
-import com.goesplayer.data.model.Music
+import com.goesplayer.library.song
 import com.goesplayer.library.SongId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,18 +15,7 @@ class MediaItemsTest {
 
     private val songUri = Uri.parse("content://media/external/audio/media/42")
 
-    private val music = Music(
-        id = 42,
-        fileName = "song.mp3",
-        title = "Title",
-        artist = "Artist",
-        album = "Album",
-        genre = "Rock",
-        songUri = songUri,
-        folderPath = "Music",
-        folderName = "Music",
-        durationInSeconds = 180,
-    )
+    private val music = song(42, title = "Title", artist = "Artist", album = "Album")
 
     @Test
     fun toMediaItem_usesSongIdAsMediaIdAndFileUri() {

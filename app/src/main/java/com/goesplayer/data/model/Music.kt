@@ -4,7 +4,6 @@ import android.net.Uri
 
 data class Music(
     var id: Long,
-    val fileName: String,
     val title: String,
     val artist: String,
     val album: String,

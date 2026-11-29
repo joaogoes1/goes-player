@@ -147,4 +147,11 @@ class MediaStoreSongSourceTest {
 
         assertNull(source.loadSongs())
     }
+
+    @Test
+    fun readsTheMediaStoreVersion() {
+        provider.version = "abc"
+
+        assertEquals("abc", source.version())
+    }
 }

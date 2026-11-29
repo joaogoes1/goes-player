@@ -2,9 +2,11 @@ package com.goesplayer.library.impl.data
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 
@@ -34,6 +36,8 @@ class FakeMediaStoreProvider : ContentProvider() {
 
     var unavailable = false
 
+    var version = "1"
+
     override fun onCreate() = true
 
     override fun query(
@@ -44,6 +48,7 @@ class FakeMediaStoreProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         if (unavailable) return null
+        if (uri.pathSegments == listOf("none", "version")) return versionCursor()
         queriedUris += uri
         val columns = requireNotNull(projection) { "The app must ask for explicit columns" }
         val segments = uri.pathSegments
@@ -54,6 +59,14 @@ class FakeMediaStoreProvider : ContentProvider() {
             else -> error("Unexpected query: $uri")
         }
     }
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        check(method == "get_version") { "Unexpected call: $method" }
+        return Bundle().apply { putString(Intent.EXTRA_TEXT, version) }
+    }
+
+    private fun versionCursor(): Cursor =
+        MatrixCursor(arrayOf("version")).apply { addRow(arrayOf(version)) }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         openedFiles++

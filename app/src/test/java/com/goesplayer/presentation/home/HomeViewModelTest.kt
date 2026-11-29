@@ -39,7 +39,7 @@ class HomeViewModelTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        viewModel = HomeViewModel(PlaylistRepository(LocalDataSource(database.musicDao(), database.playlistDao())), controller, dispatcher)
+        viewModel = HomeViewModel(PlaylistRepository(LocalDataSource(database.playlistDao())), controller, dispatcher)
     }
 
     @After

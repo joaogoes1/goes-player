@@ -3,15 +3,10 @@ package com.goesplayer.playback.impl
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.mapper.toEntity
-import com.goesplayer.data.model.Music
-import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.FakeLibraryRepository
+import com.goesplayer.library.song
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,36 +14,8 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SongMediaItemResolverTest {
 
-    private lateinit var database: AppDatabase
-    private lateinit var resolver: SongMediaItemResolver
-
-    @Before
-    fun setUp() {
-        database = Room
-            .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        resolver = SongMediaItemResolver(database.musicDao())
-        runBlocking { database.musicDao().insertAll(listOf(music(1), music(2), music(3)).toEntity()) }
-    }
-
-    @After
-    fun tearDown() {
-        database.close()
-    }
-
-    private fun music(id: Long) = Music(
-        id = id,
-        fileName = "song_$id.mp3",
-        title = "Song $id",
-        artist = "Artist",
-        album = "Album",
-        genre = "Rock",
-        songUri = Uri.parse("content://media/external/audio/media/$id"),
-        folderPath = "Music",
-        folderName = "Music",
-        durationInSeconds = 100,
-    )
+    private val library = FakeLibraryRepository().apply { songs.value = listOf(song(1), song(2), song(3)) }
+    private val resolver = SongMediaItemResolver(library)
 
     private fun request(vararg ids: String) = ids.map { MediaItem.Builder().setMediaId(it).build() }
 

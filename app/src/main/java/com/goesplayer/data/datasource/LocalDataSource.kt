@@ -2,16 +2,14 @@ package com.goesplayer.data.datasource
 
 import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
-import com.goesplayer.data.mapper.toEntity
+import com.goesplayer.data.mapper.toMusic
 import com.goesplayer.data.mapper.toModel
-import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
-import com.goesplayer.library.impl.data.MusicDao
+import com.goesplayer.library.impl.data.toSong
 import com.goesplayer.playlists.impl.data.PlaylistDao
 import javax.inject.Inject
 
 class LocalDataSource @Inject constructor(
-    private val musicDao: MusicDao,
     private val playlistDao: PlaylistDao,
 ) {
     suspend fun createPlaylist(name: String) {
@@ -32,8 +30,5 @@ class LocalDataSource @Inject constructor(
     suspend fun loadPlaylistMusics(playlistId: Long) =
         playlistDao.getPlaylistWithSongs(playlistId)
             .musics
-            .toModel()
-
-    suspend fun saveMusics(musics: List<Music>) =
-        musicDao.insertAll(musics.toEntity())
+            .map { it.toSong().toMusic() }
 }

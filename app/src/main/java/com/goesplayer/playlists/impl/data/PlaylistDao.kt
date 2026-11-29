@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.goesplayer.core.database.library.MusicEntity
 import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
 import com.goesplayer.core.database.playlists.PlaylistWithSongs

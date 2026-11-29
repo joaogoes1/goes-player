@@ -28,7 +28,6 @@ class FolderTabTest {
 
     private fun music(id: Long, folderPath: String?, folderName: String?) = Music(
         id = id,
-        fileName = "song_$id.mp3",
         title = "Song $id",
         artist = "Artist",
         album = "Album",

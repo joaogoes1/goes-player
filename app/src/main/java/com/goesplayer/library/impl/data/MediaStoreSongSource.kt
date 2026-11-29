@@ -36,6 +36,13 @@ class MediaStoreSongSource @Inject constructor(
         return cursor.use { it.readSongs(genres) }
     }
 
+    fun version(): String? =
+        try {
+            MediaStore.getVersion(context)
+        } catch (_: SecurityException) {
+            null
+        }
+
     private fun Cursor.readSongs(genres: Map<Long, String>?): List<MediaStoreSong> {
         val id = getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
         val title = getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)

@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.goesplayer.library.impl.data.audioPermission
 
 /** Everything [AudioPermissionGate] needs from the platform, so tests can swap it for a fake. */
 interface AudioPermissionController {

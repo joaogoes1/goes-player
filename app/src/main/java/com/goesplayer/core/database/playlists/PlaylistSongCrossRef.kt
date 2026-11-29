@@ -4,7 +4,7 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Junction
 import androidx.room.Relation
-import com.goesplayer.core.database.library.MusicEntity
+import com.goesplayer.core.database.library.SongEntity
 
 
 @Entity(primaryKeys = ["playlistId", "musicId"])
@@ -17,8 +17,12 @@ data class PlaylistWithSongs(
     @Embedded val playlist: PlaylistEntity,
     @Relation(
         parentColumn = "playlistId",
-        entityColumn = "musicId",
-        associateBy = Junction(PlaylistSongCrossRef::class)
+        entityColumn = "id",
+        associateBy = Junction(
+            value = PlaylistSongCrossRef::class,
+            parentColumn = "playlistId",
+            entityColumn = "musicId",
+        )
     )
-    val musics: List<MusicEntity>
+    val musics: List<SongEntity>
 )

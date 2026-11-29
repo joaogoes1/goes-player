@@ -2,7 +2,8 @@ package com.goesplayer.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.goesplayer.core.database.library.MusicEntity
+import com.goesplayer.core.database.library.LibrarySyncStateEntity
+import com.goesplayer.core.database.library.SongEntity
 import com.goesplayer.core.database.playback.SavedPlaybackEntity
 import com.goesplayer.core.database.playback.SavedQueueItemEntity
 import com.goesplayer.core.database.playlists.PlaylistEntity
@@ -13,7 +14,8 @@ import com.goesplayer.playlists.impl.data.PlaylistsDatabase
 
 @Database(
     entities = [
-        MusicEntity::class,
+        SongEntity::class,
+        LibrarySyncStateEntity::class,
         PlaylistEntity::class,
         PlaylistSongCrossRef::class,
         SavedQueueItemEntity::class,

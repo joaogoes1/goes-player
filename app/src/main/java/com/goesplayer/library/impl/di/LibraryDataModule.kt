@@ -1,7 +1,10 @@
 package com.goesplayer.library.impl.di
 
+import com.goesplayer.library.LibraryRepository
 import com.goesplayer.library.impl.data.LibraryDatabase
-import com.goesplayer.library.impl.data.MusicDao
+import com.goesplayer.library.impl.data.RoomLibraryRepository
+import com.goesplayer.library.impl.data.SongDao
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,7 +12,12 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-object LibraryDataModule {
-    @Provides
-    fun providesMusicDao(database: LibraryDatabase): MusicDao = database.musicDao()
+abstract class LibraryDataModule {
+    @Binds
+    abstract fun bindsLibraryRepository(repository: RoomLibraryRepository): LibraryRepository
+
+    companion object {
+        @Provides
+        fun providesSongDao(database: LibraryDatabase): SongDao = database.songDao()
+    }
 }
