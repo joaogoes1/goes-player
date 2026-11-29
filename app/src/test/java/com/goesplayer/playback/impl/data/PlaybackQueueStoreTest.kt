@@ -3,6 +3,7 @@ package com.goesplayer.playback.impl.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.songIds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,11 +40,11 @@ class PlaybackQueueStoreTest {
 
     @Test
     fun load_seesEverySaveMadeBeforeIt_inOrder() = runBlocking {
-        store.saveQueue(listOf(1, 2, 3), currentIndex = 0, positionMs = 0)
+        store.saveQueue(songIds(1, 2, 3), currentIndex = 0, positionMs = 0)
         store.savePosition(currentIndex = 1, positionMs = 5_000)
-        store.saveQueue(listOf(7, 8), currentIndex = 1, positionMs = 0)
+        store.saveQueue(songIds(7, 8), currentIndex = 1, positionMs = 0)
         store.savePosition(currentIndex = 1, positionMs = 9_000)
 
-        assertEquals(SavedQueue(listOf(7, 8), 1, 9_000), store.load())
+        assertEquals(SavedQueue(songIds(7, 8), 1, 9_000), store.load())
     }
 }

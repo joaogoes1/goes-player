@@ -5,9 +5,9 @@ import androidx.media3.common.MediaMetadata
 import com.goesplayer.data.model.Music
 import com.goesplayer.library.SongId
 
-internal fun SongId.toMediaId(): String = toString()
+internal fun SongId.toMediaId(): String = value.toString()
 
-internal fun String.toSongIdOrNull(): SongId? = toLongOrNull()
+internal fun String.toSongIdOrNull(): SongId? = toLongOrNull()?.let(::SongId)
 
 /**
  * A capa é só a uri do arquivo: o `BitmapLoader` do serviço extrai a imagem embutida quando precisa.
@@ -15,7 +15,7 @@ internal fun String.toSongIdOrNull(): SongId? = toLongOrNull()
  */
 internal fun Music.toMediaItem(): MediaItem =
     MediaItem.Builder()
-        .setMediaId(id.toMediaId())
+        .setMediaId(SongId(id).toMediaId())
         .setUri(songUri)
         .setMediaMetadata(
             MediaMetadata.Builder()

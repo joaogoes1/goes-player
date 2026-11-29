@@ -158,7 +158,7 @@ fun MusicTab(
         title = stringResource(R.string.music_tab_title),
         items = mapMusics(sortedSongs),
         onClick = { position ->
-            playSongs(sortedSongs.map { it.id }, position)
+            playSongs(sortedSongs.map { SongId(it.id) }, position)
         },
         emptyStateMessage = stringResource(R.string.music_tab_empty_state_message),
         onLongClick = { position ->

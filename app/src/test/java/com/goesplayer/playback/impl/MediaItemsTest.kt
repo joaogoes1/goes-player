@@ -3,6 +3,7 @@ package com.goesplayer.playback.impl
 import android.net.Uri
 import androidx.media3.common.MediaMetadata
 import com.goesplayer.data.model.Music
+import com.goesplayer.library.SongId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -49,7 +50,7 @@ class MediaItemsTest {
 
     @Test
     fun mediaId_roundTripsToSongId() {
-        assertEquals(42L, 42L.toMediaId().toSongIdOrNull())
+        assertEquals(SongId(42), SongId(42).toMediaId().toSongIdOrNull())
         assertNull("not-a-number".toSongIdOrNull())
     }
 }

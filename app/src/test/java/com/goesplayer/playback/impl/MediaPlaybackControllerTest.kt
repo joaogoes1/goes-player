@@ -9,6 +9,8 @@ import androidx.media3.test.utils.FakeMediaSourceFactory
 import androidx.media3.test.utils.TestExoPlayerBuilder
 import androidx.media3.test.utils.robolectric.TestPlayerRunHelper
 import androidx.test.core.app.ApplicationProvider
+import com.goesplayer.library.SongId
+import com.goesplayer.library.songIds
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.RepeatMode
 import kotlinx.coroutines.CompletableDeferred
@@ -47,7 +49,7 @@ class MediaPlaybackControllerTest {
     fun play_setsWholeQueueAndStartsFromStartIndex() = runTest {
         val controller = controller(connectedTo(player))
 
-        controller.play(listOf(10, 20, 30), startIndex = 1)
+        controller.play(songIds(10, 20, 30), startIndex = 1)
         TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
 
         assertEquals(listOf("10", "20", "30"), player.mediaIds())
@@ -60,7 +62,7 @@ class MediaPlaybackControllerTest {
         val connection = CompletableDeferred<Player>()
         val controller = controller(flow { emit(connection.await()); awaitCancellation() })
 
-        controller.play(listOf(1, 2, 3), startIndex = 0)
+        controller.play(songIds(1, 2, 3), startIndex = 0)
         controller.skipToNext()
         controller.toggleShuffle()
         assertEquals(0, player.mediaItemCount)
@@ -120,12 +122,12 @@ class MediaPlaybackControllerTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
 
         controller.toggleShuffle()
-        controller.play(listOf(7), startIndex = 0)
+        controller.play(songIds(7), startIndex = 0)
         TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
         deliverPlayerEvents()
 
         val state = controller.state.value
-        assertEquals(NowPlaying(7, "", "", null), state.nowPlaying)
+        assertEquals(NowPlaying(SongId(7), "", "", null), state.nowPlaying)
         assertTrue(state.isPlaying)
         assertTrue(state.shuffleEnabled)
         assertTrue(state.durationMs > 0)
@@ -139,7 +141,7 @@ class MediaPlaybackControllerTest {
         player.setMediaItem(songItem(7, title = "Song", artist = "Artist", artwork = "content://art/7"))
         deliverPlayerEvents()
 
-        assertEquals(NowPlaying(7, "Song", "Artist", "content://art/7"), controller.state.value.nowPlaying)
+        assertEquals(NowPlaying(SongId(7), "Song", "Artist", "content://art/7"), controller.state.value.nowPlaying)
     }
 
     @Test
@@ -185,7 +187,7 @@ class MediaPlaybackControllerTest {
         artist: String? = null,
         artwork: String? = null,
     ) = MediaItem.Builder()
-        .setMediaId(id.toMediaId())
+        .setMediaId(SongId(id).toMediaId())
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)

@@ -1,0 +1,63 @@
+package com.goesplayer.library
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+class FakeLibraryRepository : LibraryRepository {
+    val songs = MutableStateFlow(emptyList<Song>())
+    val artists = MutableStateFlow(emptyList<Artist>())
+    val albums = MutableStateFlow(emptyList<Album>())
+    val genres = MutableStateFlow(emptyList<Genre>())
+    val folders = MutableStateFlow(emptyList<Folder>())
+
+    override fun observeSongs(): Flow<List<Song>> = songs
+
+    override fun observeSongs(ids: List<SongId>): Flow<List<Song>> = songs.map { it.pick(ids) }
+
+    override fun observeSongs(collection: SongCollection): Flow<List<Song>> =
+        songs.map { songs -> songs.filter { it.belongsTo(collection) } }
+
+    override suspend fun getSongs(ids: List<SongId>): List<Song> = songs.value.pick(ids)
+
+    override fun observeArtists(): Flow<List<Artist>> = artists
+
+    override fun observeAlbums(): Flow<List<Album>> = albums
+
+    override fun observeGenres(): Flow<List<Genre>> = genres
+
+    override fun observeFolders(): Flow<List<Folder>> = folders
+
+    private fun List<Song>.pick(ids: List<SongId>): List<Song> {
+        val byId = associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
+    private fun Song.belongsTo(collection: SongCollection): Boolean = when (collection) {
+        is SongCollection.ByArtist -> artistId == collection.id
+        is SongCollection.ByAlbum -> albumId == collection.id
+        is SongCollection.ByGenre -> genre == collection.name
+        is SongCollection.ByFolder -> folderPath == collection.path
+    }
+}
+
+fun song(
+    id: Long,
+    title: String = "Song $id",
+    artist: String = "Artist",
+    album: String = "Album",
+    genre: String? = "Rock",
+    folderPath: String? = "Music",
+) = Song(
+    id = SongId(id),
+    title = title,
+    artist = artist,
+    artistId = ArtistId(1),
+    album = album,
+    albumId = AlbumId(1),
+    genre = genre,
+    durationMs = 180_000,
+    uri = "content://media/external/audio/media/$id",
+    folderPath = folderPath,
+    folderName = folderPath?.substringAfterLast('/'),
+)

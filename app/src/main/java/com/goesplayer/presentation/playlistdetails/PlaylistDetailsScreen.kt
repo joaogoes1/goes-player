@@ -73,7 +73,7 @@ fun PlaylistDetailsScreen(
             ) { innerPadding ->
                 DoubleTextWithAlbumArtList(
                     modifier = Modifier.padding(innerPadding),
-                    onClick = { index -> onClickAction(currentState.musicList.map { it.id }, index) },
+                    onClick = { index -> onClickAction(currentState.musicList.map { SongId(it.id) }, index) },
                     onLongClick = {},
                     title = "Músicas",
                     emptyStateMessage = "",

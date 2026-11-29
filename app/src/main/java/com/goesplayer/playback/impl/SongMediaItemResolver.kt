@@ -28,8 +28,8 @@ class SongMediaItemResolver @Inject constructor(
 
     private suspend fun findSongs(mediaItems: List<MediaItem>): Map<SongId, MediaItem> =
         musicDao
-            .findByIds(mediaItems.mapNotNull { it.mediaId.toSongIdOrNull() })
-            .associate { it.musicId to it.toModel().toMediaItem() }
+            .findByIds(mediaItems.mapNotNull { it.mediaId.toSongIdOrNull()?.value })
+            .associate { SongId(it.musicId) to it.toModel().toMediaItem() }
 }
 
 @OptIn(UnstableApi::class)

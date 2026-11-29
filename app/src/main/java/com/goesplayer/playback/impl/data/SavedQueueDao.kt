@@ -7,6 +7,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import com.goesplayer.core.database.playback.SavedPlaybackEntity
 import com.goesplayer.core.database.playback.SavedQueueItemEntity
+import com.goesplayer.library.SongId
 
 @Dao
 interface SavedQueueDao {
@@ -16,7 +17,7 @@ interface SavedQueueDao {
         val playback = getPlayback() ?: return null
         val songIds = getSongIds()
         if (songIds.isEmpty()) return null
-        return SavedQueue(songIds, playback.currentIndex, playback.positionMs)
+        return SavedQueue(songIds.map(::SongId), playback.currentIndex, playback.positionMs)
     }
 
     @Transaction

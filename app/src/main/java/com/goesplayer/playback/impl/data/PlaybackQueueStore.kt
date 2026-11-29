@@ -33,7 +33,7 @@ class PlaybackQueueStore @Inject constructor(
             for (request in requests) {
                 when (request) {
                     is Request.SaveQueue ->
-                        dao.replaceQueue(request.songIds, request.currentIndex, request.positionMs)
+                        dao.replaceQueue(request.songIds.map { it.value }, request.currentIndex, request.positionMs)
                     is Request.SavePosition -> dao.updatePosition(request.currentIndex, request.positionMs)
                     is Request.Load -> request.result.complete(dao.getSavedQueue())
                 }

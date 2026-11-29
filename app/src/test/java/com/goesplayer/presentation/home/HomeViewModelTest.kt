@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.data.datasource.LocalDataSource
 import com.goesplayer.data.repository.PlaylistRepository
 import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.SongId
+import com.goesplayer.library.songIds
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
 import com.goesplayer.playback.NowPlaying
@@ -48,16 +50,16 @@ class HomeViewModelTest {
 
     @Test
     fun playSongs_playsTheListFromTheClickedSong() {
-        viewModel.playSongs(listOf(3, 1, 2), startIndex = 1)
+        viewModel.playSongs(songIds(3, 1, 2), startIndex = 1)
 
-        assertEquals(listOf(PlayCall(listOf(3, 1, 2), 1)), controller.playCalls)
+        assertEquals(listOf(PlayCall(songIds(3, 1, 2), 1)), controller.playCalls)
     }
 
     @Test
     fun playSongs_onTheSongAlreadyPlaying_keepsTheQueue() {
-        controller.setState(PlayerState(nowPlaying = NowPlaying(1, "Song", "Artist", null)))
+        controller.setState(PlayerState(nowPlaying = NowPlaying(SongId(1), "Song", "Artist", null)))
 
-        viewModel.playSongs(listOf(3, 1, 2), startIndex = 1)
+        viewModel.playSongs(songIds(3, 1, 2), startIndex = 1)
 
         assertEquals(emptyList<PlayCall>(), controller.playCalls)
     }

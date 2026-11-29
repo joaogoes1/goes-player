@@ -35,7 +35,7 @@ fun MusicListScreen(
     ) { innerPadding ->
         DoubleTextWithAlbumArtList(
             modifier = Modifier.padding(innerPadding),
-            onClick = { index -> onClickAction(songList.map { it.id }, index) },
+            onClick = { index -> onClickAction(songList.map { SongId(it.id) }, index) },
             onLongClick = {},
             title = "Músicas",
             emptyStateMessage = "",

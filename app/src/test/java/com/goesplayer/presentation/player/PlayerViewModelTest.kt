@@ -1,6 +1,7 @@
 package com.goesplayer.presentation.player
 
 import android.net.Uri
+import com.goesplayer.library.SongId
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlayerState
@@ -52,7 +53,7 @@ class PlayerViewModelTest {
 
         controller.setState(
             PlayerState(
-                nowPlaying = NowPlaying(7, "Song", "Artist", "content://media/7"),
+                nowPlaying = NowPlaying(SongId(7), "Song", "Artist", "content://media/7"),
                 isPlaying = true,
                 durationMs = 30_000,
                 shuffleEnabled = true,
@@ -76,7 +77,7 @@ class PlayerViewModelTest {
 
     @Test
     fun controls_reachTheController() = runTest {
-        controller.setState(PlayerState(nowPlaying = NowPlaying(7, "Song", "Artist", null)))
+        controller.setState(PlayerState(nowPlaying = NowPlaying(SongId(7), "Song", "Artist", null)))
         val viewModel = PlayerViewModel(controller)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 

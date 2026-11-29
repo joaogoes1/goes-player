@@ -3,6 +3,7 @@ package com.goesplayer.playback.impl.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.songIds
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -41,7 +42,7 @@ class SavedQueueDaoTest {
     fun replaceQueue_keepsOrderIndexAndPosition() = runBlocking {
         dao.replaceQueue(listOf(30, 10, 20, 10), currentIndex = 2, positionMs = 1_500)
 
-        assertEquals(SavedQueue(listOf(30, 10, 20, 10), 2, 1_500), dao.getSavedQueue())
+        assertEquals(SavedQueue(songIds(30, 10, 20, 10), 2, 1_500), dao.getSavedQueue())
     }
 
     @Test
@@ -50,7 +51,7 @@ class SavedQueueDaoTest {
 
         dao.replaceQueue(listOf(9), currentIndex = 0, positionMs = 0)
 
-        assertEquals(SavedQueue(listOf(9), 0, 0), dao.getSavedQueue())
+        assertEquals(SavedQueue(songIds(9), 0, 0), dao.getSavedQueue())
     }
 
     @Test
@@ -68,6 +69,6 @@ class SavedQueueDaoTest {
 
         dao.updatePosition(currentIndex = 1, positionMs = 42_000)
 
-        assertEquals(SavedQueue(listOf(1, 2, 3), 1, 42_000), dao.getSavedQueue())
+        assertEquals(SavedQueue(songIds(1, 2, 3), 1, 42_000), dao.getSavedQueue())
     }
 }
