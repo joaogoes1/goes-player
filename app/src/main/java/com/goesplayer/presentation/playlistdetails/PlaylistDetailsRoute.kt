@@ -1,7 +1,7 @@
 package com.goesplayer.presentation.playlistdetails
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 
@@ -17,15 +17,13 @@ fun PlaylistDetailsRoute(
     viewModel: PlaylistDetailsViewModel,
     arguments: PlaylistDetailsRouteConfig,
 ) {
-    viewModel.loadDetails(arguments.playlistId)
     PlaylistDetailsScreen(
         onClickAction = { queue, startIndex ->
             viewModel.play(queue, startIndex)
             navigateToPlayer()
         },
-        retryAction = { viewModel.loadDetails(arguments.playlistId) },
         title = arguments.name,
-        state = viewModel.viewState.observeAsState(PlaylistDetailsViewState.Loading),
+        state = viewModel.viewState.collectAsStateWithLifecycle(),
         navController = rememberNavController(),
     )
 }

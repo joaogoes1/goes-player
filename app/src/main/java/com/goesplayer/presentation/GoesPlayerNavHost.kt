@@ -3,8 +3,10 @@ package com.goesplayer.presentation
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,6 +41,7 @@ fun GoesPlayerNavGraph(
     navController: NavHostController = rememberNavController(),
     startDestination: String = GoesPlayerDestinations.HOME_ROUTE,
 ) {
+    val songs by activityViewModel.songs.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -53,7 +56,7 @@ fun GoesPlayerNavGraph(
                 navigateToPlaylistDetails = { id, name ->
                     navController.navigate(PlaylistDetailsRouteConfig(id, name))
                 },
-                activityViewModel = activityViewModel,
+                songs = songs,
                 homeViewModel = hiltViewModel(),
             )
         }
@@ -76,7 +79,7 @@ fun GoesPlayerNavGraph(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
                 viewModel = hiltViewModel(),
                 title = params.pageTitle,
-                musicList = activityViewModel.songList.value ?: emptyList(),
+                musicList = songs,
                 searchProperties = params,
             )
         }

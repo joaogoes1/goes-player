@@ -11,6 +11,7 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import com.goesplayer.R
 import com.goesplayer.library.SongId
@@ -18,22 +19,16 @@ import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 import com.goesplayer.presentation.components.EmptyScreen
-import com.goesplayer.presentation.components.ErrorScreen
 import com.goesplayer.presentation.components.LoadingScreen
 
 @Composable
 fun PlaylistDetailsScreen(
     onClickAction: (List<SongId>, Int) -> Unit,
-    retryAction: () -> Unit,
     title: String,
     state: State<PlaylistDetailsViewState>,
     navController: NavController,
 ) {
     when (val currentState = state.value) {
-        is PlaylistDetailsViewState.Error -> {
-            ErrorScreen(retryAction)
-        }
-
         is PlaylistDetailsViewState.Empty -> {
             Scaffold(
                 topBar = {
@@ -73,16 +68,16 @@ fun PlaylistDetailsScreen(
             ) { innerPadding ->
                 DoubleTextWithAlbumArtList(
                     modifier = Modifier.padding(innerPadding),
-                    onClick = { index -> onClickAction(currentState.musicList.map { SongId(it.id) }, index) },
+                    onClick = { index -> onClickAction(currentState.entries.map { it.song.id }, index) },
                     onLongClick = {},
                     title = "Músicas",
                     emptyStateMessage = "",
-                    items = currentState.musicList.map {
+                    items = currentState.entries.map { it.song }.map {
                         DoubleTextWithAlbumItemView(
-                            it.id,
+                            it.id.value,
                             it.title,
                             it.artist,
-                            it.songUri,
+                            it.uri.toUri(),
                             thumb = null,
                         )
                     },

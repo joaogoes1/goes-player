@@ -3,14 +3,14 @@ package com.goesplayer.presentation.home.tabs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
+import com.goesplayer.library.Song
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun ArtistTab(
     openArtistMusics: (MusicListRouteConfig) -> Unit,
-    songList: List<Music>
+    songList: List<Song>
 ) {
     val artistsList = songList.filterAlbums()
     SingleTextList(
@@ -25,7 +25,7 @@ fun ArtistTab(
     )
 }
 
-private fun List<Music>.filterAlbums() =
+private fun List<Song>.filterAlbums() =
     this
         .map { it.artist }
         .filter { it != "<unknown>" }

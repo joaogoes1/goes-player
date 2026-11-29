@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.home.tabs
 
-import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,7 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.goesplayer.AppTheme
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
+import com.goesplayer.library.Song
+import com.goesplayer.library.song
 import com.goesplayer.presentation.MusicListRouteConfig
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,19 +26,10 @@ class FolderTabTest {
 
     private val openedFolders = mutableListOf<MusicListRouteConfig>()
 
-    private fun music(id: Long, folderPath: String?, folderName: String?) = Music(
-        id = id,
-        title = "Song $id",
-        artist = "Artist",
-        album = "Album",
-        genre = "Rock",
-        songUri = Uri.parse("content://media/external/audio/media/$id"),
-        folderPath = folderPath,
-        folderName = folderName,
-        durationInSeconds = 1_000,
-    )
+    private fun music(id: Long, folderPath: String?, folderName: String?) =
+        song(id, folderPath = folderPath).copy(folderName = folderName)
 
-    private fun setTab(songs: List<Music>) {
+    private fun setTab(songs: List<Song>) {
         composeTestRule.setContent {
             AppTheme {
                 FolderTab(

@@ -1,7 +1,5 @@
 package com.goesplayer.presentation.home.tabs
 
-import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,15 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.compose.ui.window.Dialog
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
-import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
+import com.goesplayer.playlists.Playlist
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 import com.goesplayer.presentation.home.SearchPlaylistsState
@@ -45,9 +43,9 @@ sealed class MusicTabDialogState {
     data object None : MusicTabDialogState()
     data object Loading : MusicTabDialogState()
     data class Error(val errorMessage: String) : MusicTabDialogState()
-    data class Options(val music: Music) : MusicTabDialogState()
+    data class Options(val music: Song) : MusicTabDialogState()
     data class AddToPlaylist(
-        val music: Music,
+        val music: Song,
         val playlists: List<Playlist>,
     ) : MusicTabDialogState()
 }
@@ -55,13 +53,12 @@ sealed class MusicTabDialogState {
 @Composable
 fun MusicTab(
     playSongs: (List<SongId>, Int) -> Unit,
-    addMusicToPlaylistAction: (Music, Playlist) -> Boolean,
+    addMusicToPlaylistAction: (Song, Playlist) -> Unit,
     getPlaylistsAction: () -> Flow<SearchPlaylistsState>,
-    songList: List<Music>,
+    songList: List<Song>,
 ) {
     val musicTabDialogState =
         remember { mutableStateOf<MusicTabDialogState>(MusicTabDialogState.None) }
-    val context = LocalContext.current
     val coroutineContext = rememberCoroutineScope()
 
     when (val currentDialogState = musicTabDialogState.value) {
@@ -111,12 +108,6 @@ fun MusicTab(
                                     musicTabDialogState.value = MusicTabDialogState.Loading
                                 }
 
-                                is SearchPlaylistsState.Error -> {
-                                    musicTabDialogState.value = MusicTabDialogState.Error(
-                                        "Erro ao carregar playlists"
-                                    )
-                                }
-
                                 is SearchPlaylistsState.Success -> {
                                     musicTabDialogState.value = MusicTabDialogState.AddToPlaylist(
                                         playlists = it.list,
@@ -133,76 +124,49 @@ fun MusicTab(
         }
 
         is MusicTabDialogState.AddToPlaylist -> {
-            val successMessage = stringResource(R.string.add_music_to_playlist_success_message)
-            val errorMessage = stringResource(R.string.add_music_to_playlist_error_message)
             val music = currentDialogState.music
             AddMusicToPlaylistDialog(
                 onDismissRequest = {
                     musicTabDialogState.value = MusicTabDialogState.None
                 },
                 onConfirm = { playlist ->
-                    addMusicToPlaylistResult(
-                        addMusicToPlaylistAction(music, playlist),
-                        context,
-                        successMessage,
-                        errorMessage
-                    )
+                    addMusicToPlaylistAction(music, playlist)
                     musicTabDialogState.value = MusicTabDialogState.None
                 },
                 items = currentDialogState.playlists,
             )
         }
     }
-    val sortedSongs = remember(songList) { songList.sortedBy { it.title } }
     DoubleTextWithAlbumArtList(
         title = stringResource(R.string.music_tab_title),
-        items = mapMusics(sortedSongs),
+        items = mapMusics(songList),
         onClick = { position ->
-            playSongs(sortedSongs.map { SongId(it.id) }, position)
+            playSongs(songList.map { it.id }, position)
         },
         emptyStateMessage = stringResource(R.string.music_tab_empty_state_message),
         onLongClick = { position ->
-            musicTabDialogState.value = MusicTabDialogState.Options(sortedSongs[position])
+            musicTabDialogState.value = MusicTabDialogState.Options(songList[position])
         }
     )
 }
 
-private fun addMusicToPlaylistResult(
-    result: Boolean,
-    context: Context,
-    successMessage: String,
-    errorMessage: String,
-) {
-    if (result) {
-        Toast.makeText(
-            context,
-            successMessage, Toast.LENGTH_LONG
-        ).show()
-    } else {
-        Toast.makeText(
-            context,
-            errorMessage, Toast.LENGTH_LONG
-        ).show()
-    }
-}
-
-private fun mapMusics(songList: List<Music>) =
+private fun mapMusics(songList: List<Song>) =
     songList
         .map {
             DoubleTextWithAlbumItemView(
-                it.id,
+                it.id.value,
                 it.title,
                 it.artist,
-                it.songUri,
+                it.uri.toUri(),
                 null
             )
         }
 
 @Composable
 private fun MusicOptionsDialog(
-    showAddToPlaylistDialog: (Music) -> Unit,
+    showAddToPlaylistDialog: (Song) -> Unit,
     onDismissRequest: () -> Unit,
-    music: Music
+    music: Song
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,

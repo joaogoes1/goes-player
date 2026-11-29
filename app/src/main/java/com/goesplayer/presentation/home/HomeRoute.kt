@@ -1,9 +1,9 @@
 package com.goesplayer.presentation.home
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.goesplayer.presentation.MainActivityViewModel
+import com.goesplayer.library.Song
 import com.goesplayer.presentation.MusicListRouteConfig
 
 @Composable
@@ -11,13 +11,11 @@ fun HomeRoute(
     navigateToPlayer: () -> Unit,
     navigateToMusicList: (MusicListRouteConfig) -> Unit,
     navigateToPlaylistDetails: (Long, String) -> Unit,
-    activityViewModel: MainActivityViewModel,
+    songs: List<Song>,
     homeViewModel: HomeViewModel,
 ) {
-    homeViewModel.loadPlaylists()
-    val playlistViewState = homeViewModel
-        .playlistTabViewState
-        .observeAsState(PlaylistTabViewState.Loading)
+    val userMessage by homeViewModel.userMessage.collectAsStateWithLifecycle()
+    val duplicateSongPrompt by homeViewModel.duplicateSongPrompt.collectAsStateWithLifecycle()
 
     HomeScreen(
         playSongs = { queue, startIndex ->
@@ -27,18 +25,22 @@ fun HomeRoute(
         deletePlaylistAction = homeViewModel::deletePlaylist,
         createPlaylistAction = homeViewModel::createPlaylist,
         showPlaylistDetailsAction = { playlist ->
-            navigateToPlaylistDetails(playlist.id, playlist.name)
+            navigateToPlaylistDetails(playlist.id.value, playlist.name)
         },
-        loadPlaylistsRetryAction = homeViewModel::loadPlaylists,
         skipToPreviousAction = homeViewModel::skipToPrevious,
         playOrPauseAction = homeViewModel::togglePlayPause,
         skipToNextAction = homeViewModel::skipToNext,
         navigateToMusicList = navigateToMusicList,
         navigateToPlayer = navigateToPlayer,
-        songList = activityViewModel.songList,
+        songList = songs,
         playerViewState = homeViewModel.playerViewState.collectAsStateWithLifecycle(),
-        addMusicToPlaylistAction = homeViewModel::addMusicToPlaylist,
+        addMusicToPlaylistAction = homeViewModel::addSongToPlaylist,
         getPlaylistsAction = homeViewModel::getPlaylist,
-        playlistTabViewState = playlistViewState,
+        playlistTabViewState = homeViewModel.playlistTabViewState.collectAsStateWithLifecycle(),
+        userMessage = userMessage,
+        onMessageShown = homeViewModel::onMessageShown,
+        duplicateSongPrompt = duplicateSongPrompt,
+        onConfirmDuplicateSong = homeViewModel::confirmDuplicateSong,
+        onDismissDuplicateSong = homeViewModel::dismissDuplicateSong,
     )
 }

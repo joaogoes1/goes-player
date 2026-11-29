@@ -1,42 +1,50 @@
 package com.goesplayer.presentation.home
 
-import com.goesplayer.data.repository.PlaylistRepository
 import com.goesplayer.library.SongId
+import com.goesplayer.library.song
 import com.goesplayer.library.songIds
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlayerState
+import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.FakePlaylistRepository
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
 class HomeViewModelTest {
 
     private val controller = FakePlaybackController()
+    private val playlists = FakePlaylistRepository()
     private lateinit var viewModel: HomeViewModel
 
     @Before
     fun setUp() {
-        val dispatcher = UnconfinedTestDispatcher()
-        Dispatchers.setMain(dispatcher)
-        viewModel = HomeViewModel(PlaylistRepository(FakePlaylistRepository()), controller, dispatcher)
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        viewModel = HomeViewModel(playlists, controller)
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    private suspend fun createPlaylist(name: String): Playlist {
+        val id = (playlists.createPlaylist(name) as CreatePlaylistResult.Created).id
+        return Playlist(id, name)
     }
 
     @Test
@@ -64,5 +72,85 @@ class HomeViewModelTest {
         assertEquals(1, controller.skipToNextCount)
         assertEquals(1, controller.skipToPreviousCount)
         assertEquals(true, controller.state.value.isPlaying)
+    }
+
+    @Test
+    fun playlistTab_followsThePlaylists() = runTest {
+        val rock = createPlaylist("Rock")
+
+        assertEquals(PlaylistTabViewState.Success(listOf(rock)), viewModel.playlistTabViewState.first { it is PlaylistTabViewState.Success })
+    }
+
+    @Test
+    fun createPlaylist_withBlankName_showsAMessage() {
+        viewModel.createPlaylist("  ")
+
+        assertEquals(HomeMessage.PlaylistNameEmpty, viewModel.userMessage.value)
+    }
+
+    @Test
+    fun createPlaylist_withATakenName_showsAMessage() = runTest {
+        createPlaylist("Rock")
+
+        viewModel.createPlaylist("rock")
+
+        assertEquals(HomeMessage.PlaylistNameDuplicate, viewModel.userMessage.value)
+        viewModel.onMessageShown()
+        assertNull(viewModel.userMessage.value)
+    }
+
+    @Test
+    fun addSong_thatIsNew_isAddedWithAMessage() = runTest {
+        val rock = createPlaylist("Rock")
+
+        viewModel.addSongToPlaylist(song(1), rock)
+
+        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
+    }
+
+    @Test
+    fun addSong_alreadyInThePlaylist_asksFirst() = runTest {
+        val rock = createPlaylist("Rock")
+        playlists.addSong(rock.id, SongId(1))
+
+        viewModel.addSongToPlaylist(song(1), rock)
+
+        assertEquals(DuplicateSongPrompt(song(1), rock), viewModel.duplicateSongPrompt.value)
+        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+    }
+
+    @Test
+    fun duplicateSong_confirmed_isAddedAgain() = runTest {
+        val rock = createPlaylist("Rock")
+        playlists.addSong(rock.id, SongId(1))
+        viewModel.addSongToPlaylist(song(1), rock)
+
+        viewModel.confirmDuplicateSong()
+
+        assertNull(viewModel.duplicateSongPrompt.value)
+        assertEquals(listOf(SongId(1), SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
+    }
+
+    @Test
+    fun duplicateSong_dismissed_isNotAdded() = runTest {
+        val rock = createPlaylist("Rock")
+        playlists.addSong(rock.id, SongId(1))
+        viewModel.addSongToPlaylist(song(1), rock)
+
+        viewModel.dismissDuplicateSong()
+
+        assertNull(viewModel.duplicateSongPrompt.value)
+        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+    }
+
+    @Test
+    fun deletePlaylist_removesIt() = runTest {
+        val rock = createPlaylist("Rock")
+
+        viewModel.deletePlaylist(rock.id)
+
+        assertEquals(emptyList<PlaylistId>(), playlists.playlists.value.map { it.id })
     }
 }

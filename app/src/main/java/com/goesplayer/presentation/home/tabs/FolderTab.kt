@@ -3,15 +3,15 @@ package com.goesplayer.presentation.home.tabs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
+import com.goesplayer.library.Song
 import com.goesplayer.library.impl.data.MusicFolder
-import com.goesplayer.data.model.Music
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun FolderTab(
     openFolderMusics: (MusicListRouteConfig) -> Unit,
-    songList: List<Music>,
+    songList: List<Song>,
 ) {
     val foldersList = songList.filterFolders()
     val folderNames = foldersList.displayNames()
@@ -31,7 +31,7 @@ fun FolderTab(
     )
 }
 
-private fun List<Music>.filterFolders(): List<MusicFolder> =
+private fun List<Song>.filterFolders(): List<MusicFolder> =
     this
         .mapNotNull { music ->
             val path = music.folderPath ?: return@mapNotNull null

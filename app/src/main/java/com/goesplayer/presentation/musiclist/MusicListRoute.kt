@@ -1,7 +1,7 @@
 package com.goesplayer.presentation.musiclist
 
 import androidx.compose.runtime.Composable
-import com.goesplayer.data.model.Music
+import com.goesplayer.library.Song
 import com.goesplayer.presentation.MusicListRouteConfig
 
 @Composable
@@ -9,7 +9,7 @@ fun MusicListRoute(
     navigateToPlayer: () -> Unit,
     viewModel: MusicListViewModel,
     title: String,
-    musicList: List<Music>,
+    musicList: List<Song>,
     searchProperties: MusicListRouteConfig
 ) {
     val filteredMusics = musicList

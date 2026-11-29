@@ -18,31 +18,33 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.MutableLiveData
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
-import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.components.MiniPlayer
@@ -61,27 +63,42 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     playSongs: (List<SongId>, Int) -> Unit,
     createPlaylistAction: (String) -> Unit,
-    deletePlaylistAction: (Long) -> Boolean,
-    loadPlaylistsRetryAction: () -> Unit,
+    deletePlaylistAction: (PlaylistId) -> Boolean,
     showPlaylistDetailsAction: (Playlist) -> Unit,
-    addMusicToPlaylistAction: (Music, Playlist) -> Boolean,
+    addMusicToPlaylistAction: (Song, Playlist) -> Unit,
     getPlaylistsAction: () -> Flow<SearchPlaylistsState>,
     navigateToMusicList: (MusicListRouteConfig) -> Unit,
     navigateToPlayer: () -> Unit,
     skipToPreviousAction: () -> Unit,
     playOrPauseAction: () -> Unit,
     skipToNextAction: () -> Unit,
-    songList: MutableLiveData<List<Music>>,
+    songList: List<Song>,
     playerViewState: State<PlayerViewState>,
-    playlistTabViewState: State<PlaylistTabViewState>
+    playlistTabViewState: State<PlaylistTabViewState>,
+    userMessage: HomeMessage?,
+    onMessageShown: () -> Unit,
+    duplicateSongPrompt: DuplicateSongPrompt?,
+    onConfirmDuplicateSong: () -> Unit,
+    onDismissDuplicateSong: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val musicsState = songList.observeAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val messageText = userMessage?.let { stringResource(it.textRes()) }
+    LaunchedEffect(userMessage) {
+        if (messageText != null) {
+            snackbarHostState.showSnackbar(messageText)
+            onMessageShown()
+        }
+    }
+    duplicateSongPrompt?.let {
+        DuplicateSongDialog(it, onConfirmDuplicateSong, onDismissDuplicateSong)
+    }
     val pagerState = rememberPagerState(pageCount = { 7 })
     val playlistTabDialogState =
         remember { mutableStateOf<PlaylistTabDialogState>(PlaylistTabDialogState.None) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             // TODO: Add search button
             TopAppBar(
@@ -160,7 +177,6 @@ fun HomeScreen(
                         onDismissRequest = {
                             playlistTabDialogState.value = PlaylistTabDialogState.None
                         },
-                        retryAction = loadPlaylistsRetryAction,
                         playlistTabViewState = playlistTabViewState,
                         playlistTabDialogState = playlistTabDialogState.value,
                     )
@@ -169,32 +185,62 @@ fun HomeScreen(
                         playSongs = playSongs,
                         addMusicToPlaylistAction = addMusicToPlaylistAction,
                         getPlaylistsAction = getPlaylistsAction,
-                        songList = musicsState.value ?: emptyList(),
+                        songList = songList,
                     )
 
                     3 -> ArtistTab(
                         openArtistMusics = navigateToMusicList,
-                        songList = musicsState.value ?: emptyList(),
+                        songList = songList,
                     )
 
                     4 -> AlbumTab(
                         openAlbumMusics = navigateToMusicList,
-                        songList = musicsState.value ?: emptyList(),
+                        songList = songList,
                     )
 
                     5 -> GenreTab(
                         openGenreMusics = navigateToMusicList,
-                        songList = musicsState.value ?: emptyList(),
+                        songList = songList,
                     )
 
                     6 -> FolderTab(
                         openFolderMusics = navigateToMusicList,
-                        songList = musicsState.value ?: emptyList(),
+                        songList = songList,
                     )
                 }
             }
         }
     }
+}
+
+private fun HomeMessage.textRes(): Int = when (this) {
+    HomeMessage.PlaylistNameEmpty -> R.string.playlist_name_empty_message
+    HomeMessage.PlaylistNameDuplicate -> R.string.playlist_name_duplicate_message
+    HomeMessage.SongAddedToPlaylist -> R.string.add_music_to_playlist_success_message
+}
+
+@Composable
+private fun DuplicateSongDialog(
+    prompt: DuplicateSongPrompt,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF151515),
+        title = { Text(stringResource(R.string.duplicate_song_dialog_title)) },
+        text = { Text(stringResource(R.string.duplicate_song_dialog_text, prompt.song.title, prompt.playlist.name)) },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onPrimary)
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text(stringResource(R.string.duplicate_song_dialog_confirm), color = MaterialTheme.colorScheme.onPrimary)
+            }
+        },
+    )
 }
 
 @Composable

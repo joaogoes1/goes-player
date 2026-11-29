@@ -23,8 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.goesplayer.R
-import com.goesplayer.data.model.Playlist
-import com.goesplayer.presentation.components.ErrorScreen
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.SingleTextList
 import com.goesplayer.presentation.home.PlaylistTabViewState
@@ -32,17 +32,16 @@ import com.goesplayer.presentation.home.PlaylistTabViewState
 sealed class PlaylistTabDialogState {
     data object None : PlaylistTabDialogState()
     data object CreatePlaylist : PlaylistTabDialogState()
-    data class DeletePlaylist(val id: Long, val name: String) : PlaylistTabDialogState()
+    data class DeletePlaylist(val id: PlaylistId, val name: String) : PlaylistTabDialogState()
 }
 
 @Composable
 fun PlaylistTab(
-    deletePlaylistAction: (Long) -> Boolean,
+    deletePlaylistAction: (PlaylistId) -> Boolean,
     createPlaylistAction: (String) -> Unit,
     showPlaylistDetailsAction: (Playlist) -> Unit,
-    showDeletePlaylistDialog: (Long, String) -> Unit,
+    showDeletePlaylistDialog: (PlaylistId, String) -> Unit,
     onDismissRequest: () -> Unit,
-    retryAction: () -> Unit,
     playlistTabViewState: State<PlaylistTabViewState>,
     playlistTabDialogState: PlaylistTabDialogState,
 ) {
@@ -83,10 +82,6 @@ fun PlaylistTab(
             LoadingScreen()
         }
 
-        is PlaylistTabViewState.Error -> {
-            ErrorScreen(retryAction = retryAction)
-        }
-
         is PlaylistTabViewState.Success -> {
             SingleTextList(
                 onClick = { item ->
@@ -106,8 +101,8 @@ fun PlaylistTab(
 
 
 private fun deletePlaylist(
-    deletePlaylistAction: (Long) -> Boolean,
-    id: Long,
+    deletePlaylistAction: (PlaylistId) -> Boolean,
+    id: PlaylistId,
     context: Context,
     successMessage: String,
     errorMessage: String,
@@ -175,9 +170,9 @@ private fun CreatePlaylistDialog(
 @Composable
 private fun DeletePlaylistDialog(
     onDismissRequest: () -> Unit,
-    deletePlaylistAction: (Long) -> Unit,
+    deletePlaylistAction: (PlaylistId) -> Unit,
     name: String,
-    id: Long,
+    id: PlaylistId,
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,

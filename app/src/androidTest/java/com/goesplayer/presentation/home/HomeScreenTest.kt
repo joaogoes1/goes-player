@@ -8,13 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.lifecycle.MutableLiveData
 import com.goesplayer.AppTheme
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
-import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
 import com.goesplayer.playback.RepeatMode
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.PlayerViewState
 import kotlinx.coroutines.flow.Flow
@@ -93,17 +93,16 @@ class HomeScreenTest {
     private fun InitHomeScreen(
         playSongs: (List<SongId>, Int) -> Unit = { _, _ -> },
         createPlaylistAction: (String) -> Unit = {},
-        deletePlaylistAction: (Long) -> Boolean = { false },
-        loadPlaylistsRetryAction: () -> Unit = {},
+        deletePlaylistAction: (PlaylistId) -> Boolean = { false },
         showPlaylistDetailsAction: (Playlist) -> Unit = {},
-        addMusicToPlaylistAction: (Music, Playlist) -> Boolean = { _, _ -> false },
+        addMusicToPlaylistAction: (Song, Playlist) -> Unit = { _, _ -> },
         getPlaylistsAction: () -> Flow<SearchPlaylistsState> = { flow {} },
         navigateToMusicList: (MusicListRouteConfig) -> Unit = {},
         navigateToPlayer: () -> Unit = {},
         skipToPreviousAction: () -> Unit = {},
         playOrPauseAction: () -> Unit = {},
         skipToNextAction: () -> Unit = {},
-        songList: MutableLiveData<List<Music>> = MutableLiveData(listOf()),
+        songList: List<Song> = emptyList(),
         playerViewState: State<PlayerViewState> = remember { derivedStateOf { PlayerViewState.None } },
         playlistTabViewState: State<PlaylistTabViewState> = remember { derivedStateOf { PlaylistTabViewState.Loading } },
     ) {
@@ -111,7 +110,6 @@ class HomeScreenTest {
             playSongs = playSongs,
             createPlaylistAction = createPlaylistAction,
             deletePlaylistAction = deletePlaylistAction,
-            loadPlaylistsRetryAction = loadPlaylistsRetryAction,
             showPlaylistDetailsAction = showPlaylistDetailsAction,
             addMusicToPlaylistAction = addMusicToPlaylistAction,
             getPlaylistsAction = getPlaylistsAction,
@@ -123,6 +121,11 @@ class HomeScreenTest {
             songList = songList,
             playerViewState = playerViewState,
             playlistTabViewState = playlistTabViewState,
+            userMessage = null,
+            onMessageShown = {},
+            duplicateSongPrompt = null,
+            onConfirmDuplicateSong = {},
+            onDismissDuplicateSong = {},
         )
     }
 }

@@ -14,7 +14,6 @@
     <string name="music_tab_title">Suas Musicas</string>
     <string name="music_tab_add_to_playlist_dialog_option">Adicionar à playlist</string>
     <string name="add_music_to_playlist_success_message">Música adicionada a playlist</string>
-    <string name="add_music_to_playlist_error_message">Erro ao adicionar música</string>
     <string name="music_tab_add_to_playlist_dialog_title">Escolha a playlist</string>
     <string name="music_options_dialog_title">Ações</string>
     <string name="folder_fragment_title">Diretorios</string>
@@ -42,4 +41,9 @@
     <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a músicas e áudio.</string>
     <string name="audio_permission_allow_button">Permitir acesso</string>
     <string name="audio_permission_open_settings_button">Abrir configurações</string>
+    <string name="playlist_name_empty_message">Digite um nome para a playlist</string>
+    <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
+    <string name="duplicate_song_dialog_title">Música já está na playlist</string>
+    <string name="duplicate_song_dialog_text">%1$s já está na playlist %2$s. Deseja adicionar de novo?</string>
+    <string name="duplicate_song_dialog_confirm">Adicionar de novo</string>
 </resources>

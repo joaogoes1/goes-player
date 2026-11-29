@@ -3,7 +3,8 @@ package com.goesplayer.presentation.home.tabs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
-import com.goesplayer.data.model.Music
+import androidx.core.net.toUri
+import com.goesplayer.library.Song
 import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
@@ -11,7 +12,7 @@ import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 @Composable
 fun AlbumTab(
     openAlbumMusics: (MusicListRouteConfig) -> Unit,
-    songList: List<Music>,
+    songList: List<Song>,
 ) {
     val albumsList = songList.filterAlbums()
     DoubleTextWithAlbumArtList(
@@ -31,7 +32,7 @@ fun AlbumTab(
     )
 }
 
-private fun List<Music>.filterAlbums(): List<DoubleTextWithAlbumItemView> =
+private fun List<Song>.filterAlbums(): List<DoubleTextWithAlbumItemView> =
     this
         .filter { it.artist != "<unknown>" || it.album == "<unknown>" }
         .groupBy { it.artist to it.album }
@@ -41,7 +42,7 @@ private fun List<Music>.filterAlbums(): List<DoubleTextWithAlbumItemView> =
                 key.hashCode().toLong(),
                 album,
                 artist,
-                songs.first().songUri,
+                songs.first().uri.toUri(),
                 null,
             )
         }

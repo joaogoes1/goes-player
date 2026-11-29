@@ -9,7 +9,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
-import com.goesplayer.data.model.Music
+import androidx.core.net.toUri
+import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
@@ -19,7 +20,7 @@ import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 fun MusicListScreen(
     onClickAction: (List<SongId>, Int) -> Unit,
     title: String,
-    songList: List<Music>,
+    songList: List<Song>,
 ) {
     val navController = rememberNavController()
     Scaffold(
@@ -35,16 +36,16 @@ fun MusicListScreen(
     ) { innerPadding ->
         DoubleTextWithAlbumArtList(
             modifier = Modifier.padding(innerPadding),
-            onClick = { index -> onClickAction(songList.map { SongId(it.id) }, index) },
+            onClick = { index -> onClickAction(songList.map { it.id }, index) },
             onLongClick = {},
             title = "Músicas",
             emptyStateMessage = "",
             items = songList.map {
                 DoubleTextWithAlbumItemView(
-                    it.id,
+                    it.id.value,
                     it.title,
                     it.artist,
-                    it.songUri,
+                    it.uri.toUri(),
                     thumb = null,
                 )
             },

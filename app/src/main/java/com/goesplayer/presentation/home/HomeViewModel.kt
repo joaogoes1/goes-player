@@ -1,24 +1,24 @@
 package com.goesplayer.presentation.home
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.distinctUntilChanged
 import androidx.lifecycle.viewModelScope
-import com.goesplayer.core.common.Dispatcher
-import com.goesplayer.core.common.GoesDispatchers
-import com.goesplayer.data.model.Music
-import com.goesplayer.data.model.Playlist
-import com.goesplayer.data.repository.PlaylistRepository
+import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
 import com.goesplayer.playback.PlaybackController
+import com.goesplayer.playlists.AddToPlaylistResult
+import com.goesplayer.playlists.CreatePlaylistResult
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
+import com.goesplayer.playlists.PlaylistRepository
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.toPlayerViewState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -29,16 +29,21 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val playlistRepository: PlaylistRepository,
     private val playbackController: PlaybackController,
-    @param:Dispatcher(GoesDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
-    private val _playlistTabViewState =
-        MutableLiveData<PlaylistTabViewState>(PlaylistTabViewState.Loading)
-    val playlistTabViewState: LiveData<PlaylistTabViewState> =
-        _playlistTabViewState.distinctUntilChanged()
+
+    val playlistTabViewState: StateFlow<PlaylistTabViewState> = playlistRepository.observePlaylists()
+        .map<List<Playlist>, PlaylistTabViewState> { PlaylistTabViewState.Success(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaylistTabViewState.Loading)
 
     val playerViewState: StateFlow<PlayerViewState> = playbackController.state
         .map { it.toPlayerViewState() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerViewState.Loading)
+
+    private val _userMessage = MutableStateFlow<HomeMessage?>(null)
+    val userMessage: StateFlow<HomeMessage?> = _userMessage.asStateFlow()
+
+    private val _duplicateSongPrompt = MutableStateFlow<DuplicateSongPrompt?>(null)
+    val duplicateSongPrompt: StateFlow<DuplicateSongPrompt?> = _duplicateSongPrompt.asStateFlow()
 
     fun playSongs(queue: List<SongId>, startIndex: Int) {
         if (playbackController.state.value.nowPlaying?.songId == queue[startIndex]) return
@@ -51,64 +56,54 @@ class HomeViewModel @Inject constructor(
 
     fun skipToNext() = playbackController.skipToNext()
 
-    fun deletePlaylist(playlistId: Long): Boolean {
-        try {
-            viewModelScope.launch {
-                playlistRepository.deletePlaylist(playlistId)
-                playlistRepository.loadPlaylists().apply {
-                    _playlistTabViewState.postValue(PlaylistTabViewState.Success(this))
-                }
-            }
-            return true
-        } catch (e: Exception) {
-            return false
-        }
-    }
-
-    fun loadPlaylists() {
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                val results = playlistRepository.loadPlaylists()
-                _playlistTabViewState.postValue(PlaylistTabViewState.Success(results))
-            } catch (e: Exception) {
-                _playlistTabViewState.postValue(PlaylistTabViewState.Error)
-            }
-        }
+    fun deletePlaylist(playlistId: PlaylistId): Boolean {
+        viewModelScope.launch { playlistRepository.deletePlaylist(playlistId) }
+        return true
     }
 
     fun createPlaylist(playlistName: String) {
-        viewModelScope.launch(ioDispatcher) {
-            try {
-                playlistRepository.createPlaylist(playlistName)
-                loadPlaylists()
-            } catch (_: Exception) {
+        viewModelScope.launch {
+            _userMessage.value = when (playlistRepository.createPlaylist(playlistName)) {
+                is CreatePlaylistResult.Created -> null
+                CreatePlaylistResult.EmptyName -> HomeMessage.PlaylistNameEmpty
+                CreatePlaylistResult.DuplicateName -> HomeMessage.PlaylistNameDuplicate
             }
         }
     }
 
-    fun addMusicToPlaylist(music: Music, playlist: Playlist): Boolean {
-        try {
-            viewModelScope.launch {
-                playlistRepository.addToPlaylist(music, playlist)
+    fun addSongToPlaylist(song: Song, playlist: Playlist) {
+        viewModelScope.launch {
+            when (playlistRepository.addSong(playlist.id, song.id)) {
+                AddToPlaylistResult.Added -> _userMessage.value = HomeMessage.SongAddedToPlaylist
+                AddToPlaylistResult.AlreadyInPlaylist -> _duplicateSongPrompt.value = DuplicateSongPrompt(song, playlist)
             }
-            return true
-        } catch (e: Exception) {
-            return false
         }
+    }
+
+    fun confirmDuplicateSong() {
+        val prompt = _duplicateSongPrompt.value ?: return
+        _duplicateSongPrompt.value = null
+        viewModelScope.launch {
+            playlistRepository.addSong(prompt.playlist.id, prompt.song.id, allowDuplicate = true)
+            _userMessage.value = HomeMessage.SongAddedToPlaylist
+        }
+    }
+
+    fun dismissDuplicateSong() {
+        _duplicateSongPrompt.value = null
+    }
+
+    fun onMessageShown() {
+        _userMessage.value = null
     }
 
     fun getPlaylist(): Flow<SearchPlaylistsState> = flow {
         emit(SearchPlaylistsState.Loading)
-        try {
-            emit(SearchPlaylistsState.Success(playlistRepository.loadPlaylists()))
-        } catch (e: Exception) {
-            emit(SearchPlaylistsState.Error)
-        }
+        emit(SearchPlaylistsState.Success(playlistRepository.observePlaylists().first()))
     }
 }
 
 sealed class SearchPlaylistsState {
-    data object Error : SearchPlaylistsState()
     data object Loading : SearchPlaylistsState()
     data class Success(val list: List<Playlist>) : SearchPlaylistsState()
 }
