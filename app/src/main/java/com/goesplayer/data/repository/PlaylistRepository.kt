@@ -1,25 +1,29 @@
 package com.goesplayer.data.repository
 
-import com.goesplayer.data.datasource.LocalDataSource
+import com.goesplayer.data.mapper.toMusic
 import com.goesplayer.data.model.Music
 import com.goesplayer.data.model.Playlist
+import com.goesplayer.library.SongId
+import com.goesplayer.playlists.PlaylistId
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
+import com.goesplayer.playlists.PlaylistRepository as PlaylistStore
 
 class PlaylistRepository @Inject constructor(
-    private val dataSource: LocalDataSource,
+    private val playlists: PlaylistStore,
 ) {
     suspend fun deletePlaylist(playlistId: Long) =
-        dataSource.deletePlaylist(playlistId)
+        playlists.deletePlaylist(PlaylistId(playlistId))
 
     suspend fun loadPlaylists(): List<Playlist> =
-        dataSource.loadPlaylists()
+        playlists.observePlaylists().first().map { Playlist(it.id.value, it.name) }
 
     suspend fun createPlaylist(playlistName: String) =
-        dataSource.createPlaylist(playlistName)
+        playlists.createPlaylist(playlistName)
 
     suspend fun addToPlaylist(music: Music, playlist: Playlist) =
-        dataSource.addToPlaylist(playlist.id, music.id)
+        playlists.addSong(PlaylistId(playlist.id), SongId(music.id))
 
     suspend fun loadPlaylistMusics(playlistId: Long): List<Music> =
-        dataSource.loadPlaylistMusics(playlistId)
+        playlists.observeEntries(PlaylistId(playlistId)).first().map { it.song.toMusic() }
 }

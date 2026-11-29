@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "3749217699effd7e35a5c26d5bc1429c",
+    "identityHash": "9cc8d913f831fea81f6c9048696faffd",
     "entities": [
       {
         "tableName": "song",
@@ -122,11 +122,11 @@
       },
       {
         "tableName": "playlist",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`playlistId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `name_key` TEXT NOT NULL)",
         "fields": [
           {
-            "fieldPath": "playlistId",
-            "columnName": "playlistId",
+            "fieldPath": "id",
+            "columnName": "id",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -135,39 +135,51 @@
             "columnName": "name",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "nameKey",
+            "columnName": "name_key",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
           "autoGenerate": true,
           "columnNames": [
-            "playlistId"
+            "id"
           ]
         },
         "indices": [
           {
-            "name": "index_playlist_name",
+            "name": "index_playlist_name_key",
             "unique": true,
             "columnNames": [
-              "name"
+              "name_key"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_playlist_name` ON `${TABLE_NAME}` (`name`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_playlist_name_key` ON `${TABLE_NAME}` (`name_key`)"
           }
         ]
       },
       {
-        "tableName": "PlaylistSongCrossRef",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`playlistId` INTEGER NOT NULL, `musicId` INTEGER NOT NULL, PRIMARY KEY(`playlistId`, `musicId`))",
+        "tableName": "playlist_entry",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`playlist_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `song_id` INTEGER NOT NULL, PRIMARY KEY(`playlist_id`, `position`), FOREIGN KEY(`playlist_id`) REFERENCES `playlist`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`song_id`) REFERENCES `song`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "playlistId",
-            "columnName": "playlistId",
+            "columnName": "playlist_id",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "musicId",
-            "columnName": "musicId",
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "songId",
+            "columnName": "song_id",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -175,10 +187,45 @@
         "primaryKey": {
           "autoGenerate": false,
           "columnNames": [
-            "playlistId",
-            "musicId"
+            "playlist_id",
+            "position"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "index_playlist_entry_song_id",
+            "unique": false,
+            "columnNames": [
+              "song_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_playlist_entry_song_id` ON `${TABLE_NAME}` (`song_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "playlist",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "playlist_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "song",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "song_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       },
       {
         "tableName": "saved_queue_item",
@@ -237,7 +284,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3749217699effd7e35a5c26d5bc1429c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9cc8d913f831fea81f6c9048696faffd')"
     ]
   }
 }

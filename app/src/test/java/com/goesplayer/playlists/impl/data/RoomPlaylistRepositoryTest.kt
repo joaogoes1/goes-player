@@ -1,0 +1,143 @@
+package com.goesplayer.playlists.impl.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.data.LibrarySyncPlan
+import com.goesplayer.library.impl.data.RoomLibraryRepository
+import com.goesplayer.library.impl.data.mediaStoreSong
+import com.goesplayer.library.impl.data.planLibrarySync
+import com.goesplayer.playlists.AddToPlaylistResult
+import com.goesplayer.playlists.CreatePlaylistResult
+import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class RoomPlaylistRepositoryTest {
+
+    private lateinit var database: AppDatabase
+    private lateinit var repository: RoomPlaylistRepository
+    private lateinit var songIds: List<SongId>
+
+    @Before
+    fun setUp() {
+        database = Room
+            .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        repository = RoomPlaylistRepository(database.playlistDao(), RoomLibraryRepository(database.songDao()))
+        runBlocking {
+            val songs = listOf(mediaStoreSong(1), mediaStoreSong(2), mediaStoreSong(3))
+            database.songDao().applySync(planLibrarySync(emptyList(), songs, mediaStoreRebuilt = false), "1")
+            songIds = database.songDao().getAll().sortedBy { it.mediaStoreId }.map { SongId(it.id) }
+        }
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    private suspend fun create(name: String): PlaylistId =
+        (repository.createPlaylist(name) as CreatePlaylistResult.Created).id
+
+    private suspend fun entrySongs(id: PlaylistId) = repository.observeEntries(id).first().map { it.song.id }
+
+    @Test
+    fun createPlaylist_trimsTheName() = runBlocking {
+        val id = create("  Favoritas ")
+
+        assertEquals(listOf(Playlist(id, "Favoritas")), repository.observePlaylists().first())
+    }
+
+    @Test
+    fun createPlaylist_blankName_isEmptyName() = runBlocking {
+        assertEquals(CreatePlaylistResult.EmptyName, repository.createPlaylist("   "))
+        assertEquals(emptyList<Playlist>(), repository.observePlaylists().first())
+    }
+
+    @Test
+    fun createPlaylist_sameNameIgnoringCaseAndAccents_isDuplicateName() = runBlocking {
+        create("Música Brasileira")
+
+        assertEquals(CreatePlaylistResult.DuplicateName, repository.createPlaylist("musica BRASILEIRA"))
+        assertEquals(1, repository.observePlaylists().first().size)
+    }
+
+    @Test
+    fun observePlaylists_sortsByName() = runBlocking {
+        create("rock")
+        create("Axé")
+        create("MPB")
+
+        assertEquals(listOf("Axé", "MPB", "rock"), repository.observePlaylists().first().map { it.name })
+    }
+
+    @Test
+    fun addSong_appendsInOrder() = runBlocking {
+        val id = create("Favoritas")
+
+        repository.addSong(id, songIds[2])
+        repository.addSong(id, songIds[0])
+
+        assertEquals(listOf(songIds[2], songIds[0]), entrySongs(id))
+        assertEquals(listOf(0, 1), repository.observeEntries(id).first().map { it.position })
+    }
+
+    @Test
+    fun addSong_alreadyInThePlaylist_asksBeforeDuplicating() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+
+        assertEquals(AddToPlaylistResult.AlreadyInPlaylist, repository.addSong(id, songIds[0]))
+        assertEquals(listOf(songIds[0]), entrySongs(id))
+
+        assertEquals(AddToPlaylistResult.Added, repository.addSong(id, songIds[0], allowDuplicate = true))
+        assertEquals(listOf(songIds[0], songIds[0]), entrySongs(id))
+    }
+
+    @Test
+    fun songDeletedBySync_leavesThePlaylists() = runBlocking {
+        val id = create("Favoritas")
+        songIds.forEach { repository.addSong(id, it) }
+
+        database.songDao().applySync(LibrarySyncPlan(emptyList(), emptyList(), listOf(songIds[1].value)), "1")
+
+        assertEquals(listOf(songIds[0], songIds[2]), entrySongs(id))
+    }
+
+    @Test
+    fun deletePlaylist_removesItsEntries() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+
+        repository.deletePlaylist(id)
+
+        assertNull(repository.observePlaylist(id).first())
+        assertEquals(emptyList<SongId>(), entrySongs(id))
+    }
+
+    @Test
+    fun observeEntries_followsSongChanges() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+
+        val stored = database.songDao().getAll()
+        database.songDao().applySync(
+            planLibrarySync(stored, listOf(mediaStoreSong(1, title = "Novo"), mediaStoreSong(2), mediaStoreSong(3)), mediaStoreRebuilt = false),
+            "1",
+        )
+
+        assertEquals(listOf("Novo"), repository.observeEntries(id).first().map { it.song.title })
+    }
+}

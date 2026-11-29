@@ -7,7 +7,7 @@ import com.goesplayer.core.database.library.SongEntity
 import com.goesplayer.core.database.playback.SavedPlaybackEntity
 import com.goesplayer.core.database.playback.SavedQueueItemEntity
 import com.goesplayer.core.database.playlists.PlaylistEntity
-import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
+import com.goesplayer.core.database.playlists.PlaylistEntryEntity
 import com.goesplayer.library.impl.data.LibraryDatabase
 import com.goesplayer.playback.impl.data.PlaybackDatabase
 import com.goesplayer.playlists.impl.data.PlaylistsDatabase
@@ -17,7 +17,7 @@ import com.goesplayer.playlists.impl.data.PlaylistsDatabase
         SongEntity::class,
         LibrarySyncStateEntity::class,
         PlaylistEntity::class,
-        PlaylistSongCrossRef::class,
+        PlaylistEntryEntity::class,
         SavedQueueItemEntity::class,
         SavedPlaybackEntity::class,
     ],

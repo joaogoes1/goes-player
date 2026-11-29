@@ -2,10 +2,7 @@ package com.goesplayer.library.impl.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.core.database.playlists.PlaylistEntity
-import com.goesplayer.core.database.playlists.PlaylistSongCrossRef
 import com.goesplayer.database.AppDatabase
-import com.goesplayer.playlists.impl.data.PlaylistDao
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -21,7 +18,6 @@ class SongDaoTest {
 
     private lateinit var database: AppDatabase
     private lateinit var songDao: SongDao
-    private lateinit var playlistDao: PlaylistDao
 
     @Before
     fun setUp() {
@@ -30,7 +26,6 @@ class SongDaoTest {
             .allowMainThreadQueries()
             .build()
         songDao = database.songDao()
-        playlistDao = database.playlistDao()
     }
 
     @After
@@ -85,19 +80,6 @@ class SongDaoTest {
         val songs = songDao.getAll().associate { it.fileName to (it.id to it.mediaStoreId) }
         assertEquals(idsByFile.getValue("a.mp3") to 11L, songs.getValue("a.mp3"))
         assertEquals(idsByFile.getValue("b.mp3") to 10L, songs.getValue("b.mp3"))
-    }
-
-    @Test
-    fun applySync_updateKeepsTheSongInPlaylists() = runBlocking {
-        insert(mediaStoreSong(1, title = "Old title"))
-        val songId = songDao.getAll().single().id
-        playlistDao.insert(PlaylistEntity(name = "Favoritas"))
-        val playlistId = playlistDao.getAll().single().playlistId
-        playlistDao.insertMusic(PlaylistSongCrossRef(playlistId = playlistId, musicId = songId))
-
-        insert(mediaStoreSong(1, title = "New title"))
-
-        assertEquals(listOf("New title"), playlistDao.getPlaylistWithSongs(playlistId).musics.map { it.title })
     }
 
     @Test

@@ -1,16 +1,13 @@
 package com.goesplayer.presentation.home
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import com.goesplayer.data.datasource.LocalDataSource
 import com.goesplayer.data.repository.PlaylistRepository
-import com.goesplayer.database.AppDatabase
 import com.goesplayer.library.SongId
 import com.goesplayer.library.songIds
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlayerState
+import com.goesplayer.playlists.FakePlaylistRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,7 +24,6 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class HomeViewModelTest {
 
-    private lateinit var database: AppDatabase
     private val controller = FakePlaybackController()
     private lateinit var viewModel: HomeViewModel
 
@@ -35,16 +31,11 @@ class HomeViewModelTest {
     fun setUp() {
         val dispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(dispatcher)
-        database = Room
-            .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        viewModel = HomeViewModel(PlaylistRepository(LocalDataSource(database.playlistDao())), controller, dispatcher)
+        viewModel = HomeViewModel(PlaylistRepository(FakePlaylistRepository()), controller, dispatcher)
     }
 
     @After
     fun tearDown() {
-        database.close()
         Dispatchers.resetMain()
     }
 
