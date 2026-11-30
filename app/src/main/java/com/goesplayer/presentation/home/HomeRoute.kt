@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.goesplayer.library.SongCollection
+import com.goesplayer.home.impl.ui.start.StartTabRoute
 import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.albums.AlbumsTabRoute
 import com.goesplayer.library.impl.ui.artists.ArtistsTabRoute
@@ -14,7 +15,6 @@ import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
 import com.goesplayer.presentation.components.UserMessage
-import com.goesplayer.presentation.home.tabs.StartTab
 
 @Composable
 fun HomeRoute(
@@ -32,7 +32,7 @@ fun HomeRoute(
         onMessageShown = onAddToPlaylistMessageShown,
     ) { tab ->
         when (tab) {
-            HomeTab.Start -> StartTab()
+            HomeTab.Start -> StartTabRoute()
             HomeTab.Playlists -> PlaylistsTabRoute(onOpenPlaylist = navigateToPlaylistDetails)
             HomeTab.Songs -> SongsTabRoute(onOpenAddToPlaylist = navigateToAddToPlaylist)
             HomeTab.Artists -> ArtistsTabRoute(onOpenCollection = navigateToCollection)

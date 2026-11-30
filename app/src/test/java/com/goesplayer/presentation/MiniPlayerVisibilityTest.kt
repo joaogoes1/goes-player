@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.testing.TestNavHostController
 import com.goesplayer.playback.PlayerRoute
+import com.goesplayer.presentation.home.HomeDestination
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,8 +28,8 @@ class MiniPlayerVisibilityTest {
             navController = TestNavHostController(composeTestRule.activity).apply {
                 navigatorProvider.addNavigator(ComposeNavigator())
             }
-            NavHost(navController = navController, startDestination = "home") {
-                composable("home") {}
+            NavHost(navController = navController, startDestination = HomeDestination) {
+                composable<HomeDestination> {}
                 composable<PlayerRoute> {}
             }
         }

@@ -1,6 +1,5 @@
-package com.goesplayer.presentation.home.tabs
+package com.goesplayer.home.impl.ui.start
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,26 +13,38 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.goesplayer.AppTheme
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
 import com.goesplayer.presentation.components.AlbumImage
 
 @Composable
-fun StartTab() {
+fun StartTabRoute(
+    viewModel: StartViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    StartTabScreen(uiState = uiState)
+}
+
+@Composable
+fun StartTabScreen(
+    uiState: StartUiState,
+) {
     Box(modifier = Modifier.fillMaxSize())  {
         Column(
             modifier = Modifier
@@ -58,16 +69,21 @@ fun StartTab() {
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(modifier = Modifier.weight(1f))
-            Text(
-                stringResource(R.string.home_fragment_last_music_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            // TODO: Load data from database. Just placeholder image and texts for now
-            Row {
-                AlbumImage(modifier = Modifier.size(48.dp), null)
-                Column(modifier = Modifier.align(Alignment.CenterVertically)) {
-                    Text("Nome da música", style = MaterialTheme.typography.labelLarge)
-                    Text("Nome do artiste", style = MaterialTheme.typography.bodySmall)
+            if (uiState is StartUiState.LastSong) {
+                val artworkUri = remember(uiState.artworkUri) { uiState.artworkUri?.toUri() }
+                Text(
+                    stringResource(R.string.home_fragment_last_music_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Row {
+                    AlbumImage(modifier = Modifier.size(48.dp), artworkUri)
+                    Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+                        Text(uiState.title, style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            uiState.artist ?: stringResource(R.string.unknown_artist),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
             }
         }

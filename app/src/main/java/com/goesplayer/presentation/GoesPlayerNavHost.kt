@@ -23,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.goesplayer.presentation.home.HomeDestination
 import com.goesplayer.presentation.home.HomeRoute
 import com.goesplayer.library.impl.navigation.libraryGraph
 import com.goesplayer.library.toRoute
@@ -38,19 +39,12 @@ import com.goesplayer.presentation.components.UserMessage
 private const val ADD_TO_PLAYLIST_MESSAGE_KEY = "add_to_playlist_message"
 private const val TRANSITION_DURATION_MS = 400
 
-object GoesPlayerDestinations {
-    const val HOME_ROUTE = "home"
-}
-
 @Composable
 fun GoesPlayerNavGraph(
-    modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: String = GoesPlayerDestinations.HOME_ROUTE,
 ) {
     val currentEntry by navController.currentBackStackEntryAsState()
     Scaffold(
-        modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             AnimatedVisibility(
@@ -64,7 +58,7 @@ fun GoesPlayerNavGraph(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = startDestination,
+            startDestination = HomeDestination,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
@@ -73,9 +67,7 @@ fun GoesPlayerNavGraph(
             popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MS)) },
             popExitTransition = { fadeOut(tween(TRANSITION_DURATION_MS)) },
         ) {
-            composable(
-                route = GoesPlayerDestinations.HOME_ROUTE,
-            ) { entry ->
+            composable<HomeDestination> { entry ->
                 val addToPlaylistMessage by remember(entry) {
                     entry.savedStateHandle
                         .getStateFlow<UserMessage<AddToPlaylistOutcome>?>(ADD_TO_PLAYLIST_MESSAGE_KEY, null)
