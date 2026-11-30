@@ -15,8 +15,8 @@ import androidx.navigation.toRoute
 import com.goesplayer.presentation.home.HomeRoute
 import com.goesplayer.presentation.musiclist.MusicListRoute
 import com.goesplayer.presentation.player.PlayerRoute
-import com.goesplayer.presentation.playlistdetails.PlaylistDetailsRoute
-import com.goesplayer.presentation.playlistdetails.PlaylistDetailsRouteConfig
+import com.goesplayer.playlists.PlaylistDetailRoute
+import com.goesplayer.playlists.impl.navigation.playlistsGraph
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -53,9 +53,7 @@ fun GoesPlayerNavGraph(
             HomeRoute(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
                 navigateToMusicList = { navController.navigate(it) },
-                navigateToPlaylistDetails = { id, name ->
-                    navController.navigate(PlaylistDetailsRouteConfig(id, name))
-                },
+                navigateToPlaylistDetails = { id -> navController.navigate(PlaylistDetailRoute(id.value)) },
                 songs = songs,
                 homeViewModel = hiltViewModel(),
             )
@@ -70,12 +68,13 @@ fun GoesPlayerNavGraph(
         ) {
             PlayerRoute(
                 viewModel = hiltViewModel(),
-                navController = navController,
+                onBack = navController::navigateUp,
             )
         }
         composable<MusicListRouteConfig> { backStackEntry ->
             val params = backStackEntry.toRoute<MusicListRouteConfig>()
             MusicListRoute(
+                onBack = navController::navigateUp,
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
                 viewModel = hiltViewModel(),
                 title = params.pageTitle,
@@ -83,12 +82,9 @@ fun GoesPlayerNavGraph(
                 searchProperties = params,
             )
         }
-        composable<PlaylistDetailsRouteConfig> {
-            PlaylistDetailsRoute(
-                navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
-                viewModel = hiltViewModel(),
-                arguments = it.toRoute(),
-            )
-        }
+        playlistsGraph(
+            onBack = navController::navigateUp,
+            onOpenPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
+        )
     }
 }

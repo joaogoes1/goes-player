@@ -4,13 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.library.Song
+import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.MusicListRouteConfig
 
 @Composable
 fun HomeRoute(
     navigateToPlayer: () -> Unit,
     navigateToMusicList: (MusicListRouteConfig) -> Unit,
-    navigateToPlaylistDetails: (Long, String) -> Unit,
+    navigateToPlaylistDetails: (PlaylistId) -> Unit,
     songs: List<Song>,
     homeViewModel: HomeViewModel,
 ) {
@@ -24,9 +25,7 @@ fun HomeRoute(
         },
         deletePlaylistAction = homeViewModel::deletePlaylist,
         createPlaylistAction = homeViewModel::createPlaylist,
-        showPlaylistDetailsAction = { playlist ->
-            navigateToPlaylistDetails(playlist.id.value, playlist.name)
-        },
+        showPlaylistDetailsAction = { playlist -> navigateToPlaylistDetails(playlist.id) },
         skipToPreviousAction = homeViewModel::skipToPrevious,
         playOrPauseAction = homeViewModel::togglePlayPause,
         skipToNextAction = homeViewModel::skipToNext,

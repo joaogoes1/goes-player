@@ -46,8 +46,8 @@ data class DoubleTextWithAlbumItemView(
 @Composable
 fun DoubleTextWithAlbumArtList(
     modifier: Modifier = Modifier,
-    onClick: (Int) -> Unit = {},
-    onLongClick: (Int) -> Unit = {},
+    onClick: (Long) -> Unit = {},
+    onLongClick: (Long) -> Unit = {},
     title: String,
     emptyStateMessage: String,
     items: List<DoubleTextWithAlbumItemView>,
@@ -65,16 +65,16 @@ fun DoubleTextWithAlbumArtList(
             if (items.isNotEmpty()) {
 
                 LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
-                    itemsIndexed(items) { index, item ->
+                    itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .combinedClickable(
                                     onClick = {
-                                        onClick(index)
+                                        onClick(item.id)
                                     },
                                     onLongClick = {
-                                        onLongClick(index)
+                                        onLongClick(item.id)
                                     },
                                 )
                         ) {

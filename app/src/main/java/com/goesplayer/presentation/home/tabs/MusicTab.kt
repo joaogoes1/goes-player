@@ -140,12 +140,13 @@ fun MusicTab(
     DoubleTextWithAlbumArtList(
         title = stringResource(R.string.music_tab_title),
         items = mapMusics(songList),
-        onClick = { position ->
-            playSongs(songList.map { it.id }, position)
+        onClick = { id ->
+            val queue = songList.map { it.id }
+            playSongs(queue, queue.indexOf(SongId(id)))
         },
         emptyStateMessage = stringResource(R.string.music_tab_empty_state_message),
-        onLongClick = { position ->
-            musicTabDialogState.value = MusicTabDialogState.Options(songList[position])
+        onLongClick = { id ->
+            musicTabDialogState.value = MusicTabDialogState.Options(songList.first { it.id == SongId(id) })
         }
     )
 }

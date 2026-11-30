@@ -6,6 +6,7 @@ import com.goesplayer.presentation.MusicListRouteConfig
 
 @Composable
 fun MusicListRoute(
+    onBack: () -> Unit,
     navigateToPlayer: () -> Unit,
     viewModel: MusicListViewModel,
     title: String,
@@ -27,6 +28,7 @@ fun MusicListRoute(
         }
 
     MusicListScreen(
+        onBack = onBack,
         onClickAction = { queue, startIndex ->
             viewModel.play(queue, startIndex)
             navigateToPlayer()

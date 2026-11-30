@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.goesplayer.R
 import com.goesplayer.playback.RepeatMode
 import com.goesplayer.presentation.PlayerViewState
@@ -60,7 +59,7 @@ fun PlayerScreen(
     position: Flow<Long>,
     changeProgressAction: (Long) -> Unit,
     playerViewState: State<PlayerViewState>,
-    navController: NavController,
+    onBack: () -> Unit,
 ) {
     when (val currentState = playerViewState.value) {
         is PlayerViewState.None, PlayerViewState.Loading -> {
@@ -70,7 +69,7 @@ fun PlayerScreen(
         is PlayerViewState.Success -> {
             Scaffold(topBar = {
                 TopAppBar(
-                    navigationIcon = { BackButton(navController) },
+                    navigationIcon = { BackButton(onBack) },
                     title = { Text(stringResource(R.string.app_name)) },
                     colors = TopAppBarDefaults.topAppBarColors().copy(
                         containerColor = MaterialTheme.colorScheme.background,

@@ -2,12 +2,11 @@ package com.goesplayer.presentation.player
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 
 @Composable
 fun PlayerRoute(
     viewModel: PlayerViewModel,
-    navController: NavController,
+    onBack: () -> Unit,
 ) {
     PlayerScreen(
         repeatAction = viewModel::cycleRepeatMode,
@@ -18,6 +17,6 @@ fun PlayerRoute(
         position = viewModel.position,
         changeProgressAction = viewModel::seekTo,
         playerViewState = viewModel.uiState.collectAsStateWithLifecycle(),
-        navController = navController,
+        onBack = onBack,
     )
 }

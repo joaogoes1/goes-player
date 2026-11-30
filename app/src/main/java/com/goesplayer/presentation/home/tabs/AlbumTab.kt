@@ -19,8 +19,8 @@ fun AlbumTab(
         title = stringResource(R.string.album_fragment_title),
         items = albumsList,
         emptyStateMessage = stringResource(R.string.album_tab_empty_state_message),
-        onClick = { position ->
-            val album = albumsList[position]
+        onClick = { index ->
+            val album = albumsList[index.toInt()]
             openAlbumMusics(
                 MusicListRouteConfig(
                     pageTitle = album.name,
@@ -36,10 +36,11 @@ private fun List<Song>.filterAlbums(): List<DoubleTextWithAlbumItemView> =
     this
         .filter { it.artist != "<unknown>" || it.album == "<unknown>" }
         .groupBy { it.artist to it.album }
-        .map { (key, songs) ->
+        .entries
+        .mapIndexed { index, (key, songs) ->
             val (artist, album) = key
             DoubleTextWithAlbumItemView(
-                key.hashCode().toLong(),
+                index.toLong(),
                 album,
                 artist,
                 songs.first().uri.toUri(),
