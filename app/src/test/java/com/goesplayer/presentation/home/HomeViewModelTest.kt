@@ -1,52 +1,23 @@
 package com.goesplayer.presentation.home
 
-import com.goesplayer.library.FakeLibraryRepository
+import com.goesplayer.core.testing.MainDispatcherRule
 import com.goesplayer.library.SongId
-import com.goesplayer.library.song
 import com.goesplayer.library.songIds
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlayerState
-import com.goesplayer.playlists.CreatePlaylistResult
-import com.goesplayer.playlists.FakePlaylistRepository
-import com.goesplayer.playlists.Playlist
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
     private val controller = FakePlaybackController()
-    private val library = FakeLibraryRepository().apply { songs.value = listOf(song(1)) }
-    private val playlists = FakePlaylistRepository(library)
-    private lateinit var viewModel: HomeViewModel
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = HomeViewModel(playlists, controller)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    private suspend fun createPlaylist(name: String): Playlist {
-        val id = (playlists.createPlaylist(name) as CreatePlaylistResult.Created).id
-        return Playlist(id, name)
-    }
+    private val viewModel by lazy { HomeViewModel(controller) }
 
     @Test
     fun playSongs_playsTheListFromTheClickedSong() {
@@ -73,61 +44,5 @@ class HomeViewModelTest {
         assertEquals(1, controller.skipToNextCount)
         assertEquals(1, controller.skipToPreviousCount)
         assertEquals(true, controller.state.value.isPlaying)
-    }
-
-    @Test
-    fun addSong_thatIsNew_isAddedWithAMessage() = runTest {
-        val rock = createPlaylist("Rock")
-
-        viewModel.addSongToPlaylist(song(1), rock)
-
-        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
-        assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
-    }
-
-    @Test
-    fun addSong_goneFromTheLibrary_showsAMessage() = runTest {
-        val rock = createPlaylist("Rock")
-
-        viewModel.addSongToPlaylist(song(2), rock)
-
-        assertEquals(emptyList<SongId>(), playlists.songsIn(rock.id))
-        assertEquals(HomeMessage.SongUnavailable, viewModel.userMessage.value)
-    }
-
-    @Test
-    fun addSong_alreadyInThePlaylist_asksFirst() = runTest {
-        val rock = createPlaylist("Rock")
-        playlists.addSong(rock.id, SongId(1))
-
-        viewModel.addSongToPlaylist(song(1), rock)
-
-        assertEquals(DuplicateSongPrompt(song(1), rock), viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
-    }
-
-    @Test
-    fun duplicateSong_confirmed_isAddedAgain() = runTest {
-        val rock = createPlaylist("Rock")
-        playlists.addSong(rock.id, SongId(1))
-        viewModel.addSongToPlaylist(song(1), rock)
-
-        viewModel.confirmDuplicateSong()
-
-        assertNull(viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1), SongId(1)), playlists.songsIn(rock.id))
-        assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
-    }
-
-    @Test
-    fun duplicateSong_dismissed_isNotAdded() = runTest {
-        val rock = createPlaylist("Rock")
-        playlists.addSong(rock.id, SongId(1))
-        viewModel.addSongToPlaylist(song(1), rock)
-
-        viewModel.dismissDuplicateSong()
-
-        assertNull(viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
     }
 }

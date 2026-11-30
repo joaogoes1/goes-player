@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,9 +35,6 @@ fun HomeScreen(
     snackbarHostState: SnackbarHostState,
     userMessage: HomeMessage?,
     onMessageShown: () -> Unit,
-    duplicateSongPrompt: DuplicateSongPrompt?,
-    onConfirmDuplicateSong: () -> Unit,
-    onDismissDuplicateSong: () -> Unit,
     navigateToPlayer: () -> Unit,
     skipToPreviousAction: () -> Unit,
     playOrPauseAction: () -> Unit,
@@ -52,9 +47,6 @@ fun HomeScreen(
         snackbarHostState = snackbarHostState,
         onMessageShown = onMessageShown,
     )
-    duplicateSongPrompt?.let {
-        DuplicateSongDialog(it, onConfirmDuplicateSong, onDismissDuplicateSong)
-    }
     val tabs = HomeTab.entries
     val pagerState = rememberPagerState(pageCount = { tabs.size })
 
@@ -119,28 +111,4 @@ fun HomeScreen(
 private fun HomeMessage.textRes(): Int = when (this) {
     HomeMessage.SongAddedToPlaylist -> R.string.add_music_to_playlist_success_message
     HomeMessage.SongUnavailable -> R.string.song_unavailable_message
-}
-
-@Composable
-private fun DuplicateSongDialog(
-    prompt: DuplicateSongPrompt,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF151515),
-        title = { Text(stringResource(R.string.duplicate_song_dialog_title)) },
-        text = { Text(stringResource(R.string.duplicate_song_dialog_text, prompt.song.title, prompt.playlist.name)) },
-        dismissButton = {
-            Button(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onPrimary)
-            }
-        },
-        confirmButton = {
-            Button(onClick = onConfirm) {
-                Text(stringResource(R.string.duplicate_song_dialog_confirm), color = MaterialTheme.colorScheme.onPrimary)
-            }
-        },
-    )
 }

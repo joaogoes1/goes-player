@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,6 +16,8 @@ import com.goesplayer.presentation.home.HomeRoute
 import com.goesplayer.presentation.player.PlayerRoute
 import com.goesplayer.library.impl.navigation.libraryGraph
 import com.goesplayer.library.toRoute
+import com.goesplayer.playlists.AddToPlaylistOutcome
+import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.PlaylistDetailRoute
 import com.goesplayer.playlists.impl.navigation.playlistsGraph
 
@@ -38,11 +41,17 @@ fun GoesPlayerNavGraph(
     ) {
         composable(
             route = GoesPlayerDestinations.HOME_ROUTE,
-        ) {
+        ) { entry ->
+            val addToPlaylistOutcome by remember(entry) {
+                entry.savedStateHandle.getStateFlow<AddToPlaylistOutcome?>(AddToPlaylistRoute.OUTCOME_KEY, null)
+            }.collectAsStateWithLifecycle()
             HomeRoute(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
                 navigateToCollection = { navController.navigate(it.toRoute()) },
                 navigateToPlaylistDetails = { id -> navController.navigate(PlaylistDetailRoute(id.value)) },
+                navigateToAddToPlaylist = { id -> navController.navigate(AddToPlaylistRoute(listOf(id.value))) },
+                addToPlaylistOutcome = addToPlaylistOutcome,
+                onAddToPlaylistOutcomeShown = { entry.savedStateHandle[AddToPlaylistRoute.OUTCOME_KEY] = null },
                 songs = songs,
                 homeViewModel = hiltViewModel(),
             )
@@ -67,6 +76,12 @@ fun GoesPlayerNavGraph(
         playlistsGraph(
             onBack = navController::navigateUp,
             onOpenPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
+            onAddToPlaylistFinished = { outcome ->
+                navController.popBackStack()
+                if (outcome != null) {
+                    navController.currentBackStackEntry?.savedStateHandle?.set(AddToPlaylistRoute.OUTCOME_KEY, outcome)
+                }
+            },
         )
     }
 }
