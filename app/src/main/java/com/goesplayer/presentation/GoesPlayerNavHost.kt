@@ -2,6 +2,8 @@ package com.goesplayer.presentation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,6 +26,7 @@ import com.goesplayer.playlists.impl.navigation.playlistsGraph
 import com.goesplayer.presentation.components.UserMessage
 
 private const val ADD_TO_PLAYLIST_MESSAGE_KEY = "add_to_playlist_message"
+private const val TRANSITION_DURATION_MS = 400
 
 object GoesPlayerDestinations {
     const val PLAYER_ROUTE = "player"
@@ -42,6 +45,10 @@ fun GoesPlayerNavGraph(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
+        enterTransition = { fadeIn(tween(TRANSITION_DURATION_MS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_DURATION_MS)) },
+        popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MS)) },
+        popExitTransition = { fadeOut(tween(TRANSITION_DURATION_MS)) },
     ) {
         composable(
             route = GoesPlayerDestinations.HOME_ROUTE,
@@ -66,7 +73,7 @@ fun GoesPlayerNavGraph(
             route = GoesPlayerDestinations.PLAYER_ROUTE,
             enterTransition = {
                 return@composable slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Up, tween(700)
+                    AnimatedContentTransitionScope.SlideDirection.Up, tween(TRANSITION_DURATION_MS)
                 )
             }
         ) {
