@@ -79,7 +79,7 @@ internal fun SongEntity.toSong(): Song =
         artistId = ArtistId(artistId),
         album = album.takeUnless { it == MediaStore.UNKNOWN_STRING },
         albumId = AlbumId(albumId),
-        genre = genre,
+        genre = genre.takeUnless { it == MediaStore.UNKNOWN_STRING },
         durationMs = durationMs,
         uri = mediaStoreUri(mediaStoreId),
         folderPath = folderPath,

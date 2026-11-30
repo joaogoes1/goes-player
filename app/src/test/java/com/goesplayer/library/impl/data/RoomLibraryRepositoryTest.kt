@@ -86,13 +86,14 @@ class RoomLibraryRepositoryTest {
     }
 
     @Test
-    fun song_withoutArtistOrAlbum_hasNoNames() = runBlocking {
-        insert(listOf(mediaStoreSong(19, artist = "<unknown>", album = "<unknown>")))
+    fun song_withoutArtistAlbumOrGenre_hasNoNames() = runBlocking {
+        insert(listOf(mediaStoreSong(19, artist = "<unknown>", album = "<unknown>", genre = "<unknown>")))
 
         val song = repository.observeSongs().first().single()
 
         assertEquals(null, song.artist)
         assertEquals(null, song.album)
+        assertEquals(null, song.genre)
     }
 
     @Test

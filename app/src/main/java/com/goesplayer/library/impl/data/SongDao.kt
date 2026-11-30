@@ -21,7 +21,7 @@ data class AlbumRow(
     val artworkMediaStoreId: Long,
 )
 
-data class GenreRow(val name: String, val songCount: Int)
+data class GenreRow(val name: String?, val songCount: Int)
 
 data class FolderRow(val path: String, val name: String, val songCount: Int)
 
@@ -42,8 +42,8 @@ interface SongDao {
     @Query("SELECT * FROM song WHERE album_id = :albumId ORDER BY title COLLATE NOCASE, id")
     fun observeByAlbum(albumId: Long): Flow<List<SongEntity>>
 
-    @Query("SELECT * FROM song WHERE genre = :genre ORDER BY title COLLATE NOCASE, id")
-    fun observeByGenre(genre: String): Flow<List<SongEntity>>
+    @Query("SELECT * FROM song WHERE NULLIF(genre, '$UNKNOWN') IS :genre ORDER BY title COLLATE NOCASE, id")
+    fun observeByGenre(genre: String?): Flow<List<SongEntity>>
 
     @Query("SELECT * FROM song WHERE folder_path = :folderPath ORDER BY title COLLATE NOCASE, id")
     fun observeByFolder(folderPath: String): Flow<List<SongEntity>>
@@ -65,8 +65,8 @@ interface SongDao {
     fun observeAlbums(): Flow<List<AlbumRow>>
 
     @Query(
-        "SELECT genre AS name, COUNT(*) AS songCount FROM song WHERE genre IS NOT NULL " +
-            "GROUP BY genre ORDER BY genre COLLATE NOCASE"
+        "SELECT NULLIF(genre, '$UNKNOWN') AS name, COUNT(*) AS songCount FROM song " +
+            "GROUP BY NULLIF(genre, '$UNKNOWN') ORDER BY name IS NULL, name COLLATE NOCASE, name"
     )
     fun observeGenres(): Flow<List<GenreRow>>
 

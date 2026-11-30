@@ -83,4 +83,5 @@ private fun CollectionTitle.text(): String = when (this) {
     is CollectionTitle.Named -> text
     CollectionTitle.UnknownArtist -> stringResource(R.string.unknown_artist)
     CollectionTitle.UnknownAlbum -> stringResource(R.string.unknown_album)
+    CollectionTitle.UnknownGenre -> stringResource(R.string.unknown_genre)
 }

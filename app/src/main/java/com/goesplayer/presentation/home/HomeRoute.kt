@@ -9,13 +9,13 @@ import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.albums.AlbumsTabRoute
 import com.goesplayer.library.impl.ui.artists.ArtistsTabRoute
+import com.goesplayer.library.impl.ui.genres.GenresTabRoute
 import com.goesplayer.library.impl.ui.songs.SongsTabRoute
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
 import com.goesplayer.presentation.components.UserMessage
 import com.goesplayer.presentation.home.tabs.FolderTab
-import com.goesplayer.presentation.home.tabs.GenreTab
 import com.goesplayer.presentation.home.tabs.StartTab
 
 @Composable
@@ -50,7 +50,7 @@ fun HomeRoute(
             )
             HomeTab.Artists -> ArtistsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Albums -> AlbumsTabRoute(onOpenCollection = navigateToCollection)
-            HomeTab.Genres -> GenreTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Genres -> GenresTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Folders -> FolderTab(openCollection = navigateToCollection, songList = songs)
         }
     }

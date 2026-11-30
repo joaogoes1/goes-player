@@ -65,7 +65,7 @@ class CollectionViewModel @Inject constructor(
             mapNotNull { it.artist }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownArtist
         is SongCollection.ByAlbum ->
             mapNotNull { it.album }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownAlbum
-        is SongCollection.ByGenre -> CollectionTitle.Named(collection.name)
+        is SongCollection.ByGenre -> collection.name?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownGenre
         is SongCollection.ByFolder -> CollectionTitle.Named(first().folderName ?: collection.path)
     }
 }

@@ -11,6 +11,7 @@ class CollectionRouteTest {
             SongCollection.ByArtist(ArtistId(7)),
             SongCollection.ByAlbum(AlbumId(-3)),
             SongCollection.ByGenre("Rock"),
+            SongCollection.ByGenre(null),
             SongCollection.ByFolder("Music/Teste A"),
         ).forEach { collection ->
             assertEquals(collection, collection.toRoute().toCollection())

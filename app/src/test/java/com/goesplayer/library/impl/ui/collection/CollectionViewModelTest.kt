@@ -120,6 +120,38 @@ class CollectionViewModelTest {
     }
 
     @Test
+    fun songsWithoutGenre_areTheUnknownGenre() = runTest {
+        library.songs.value = listOf(song(5, genre = null), song(6, genre = "Rock"))
+
+        val viewModel = viewModel(SongCollection.ByGenre(null))
+
+        assertEquals(CollectionTitle.UnknownGenre, viewModel.loaded().title)
+        assertEquals(songIds(5), viewModel.loaded().songs.map { it.id })
+    }
+
+    @Test
+    fun genreAndFolderNamedNull_openThemselves() = runTest {
+        library.songs.value = listOf(song(5, genre = "null", folderPath = "null"), song(6, genre = null))
+        library.folders.value = listOf(Folder("null", "null", 1))
+
+        val genre = viewModel(SongCollection.ByGenre("null"))
+        val folder = viewModel(SongCollection.ByFolder("null"))
+
+        assertEquals(CollectionTitle.Named("null"), genre.loaded().title)
+        assertEquals(songIds(5), genre.loaded().songs.map { it.id })
+        assertEquals(songIds(5), folder.loaded().songs.map { it.id })
+    }
+
+    @Test
+    fun emptyGenreName_isNotTheUnknownGenre() = runTest {
+        library.songs.value = listOf(song(5, genre = ""), song(6, genre = null))
+
+        val viewModel = viewModel(SongCollection.ByGenre(""))
+
+        assertEquals(songIds(5), viewModel.loaded().songs.map { it.id })
+    }
+
+    @Test
     fun albumWithoutATitle_isUnknown() = runTest {
         library.songs.value = listOf(song(5, album = null).copy(albumId = AlbumId(9)))
 

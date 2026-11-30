@@ -143,10 +143,28 @@ class SongDaoTest {
     }
 
     @Test
-    fun observeGenres_groupsByNameAndSkipsSongsWithoutGenre() = runBlocking {
-        insert(mediaStoreSong(1, genre = "Rock"), mediaStoreSong(2, genre = "jazz"), mediaStoreSong(3, genre = "Rock"), mediaStoreSong(4, genre = null))
+    fun observeGenres_groupsByNameWithSongsWithoutGenreLast() = runBlocking {
+        insert(
+            mediaStoreSong(1, genre = "Rock"),
+            mediaStoreSong(2, genre = "jazz"),
+            mediaStoreSong(3, genre = "Rock"),
+            mediaStoreSong(4, genre = null),
+            mediaStoreSong(5, genre = "<unknown>"),
+        )
 
-        assertEquals(listOf(GenreRow("jazz", 1), GenreRow("Rock", 2)), songDao.observeGenres().first())
+        assertEquals(
+            listOf(GenreRow("jazz", 1), GenreRow("Rock", 2), GenreRow(null, 2)),
+            songDao.observeGenres().first(),
+        )
+        assertEquals(listOf(4L, 5L), songDao.observeByGenre(null).first().map { it.mediaStoreId })
+    }
+
+    @Test
+    fun observeGenres_keepsCaseVariantsApart() = runBlocking {
+        insert(mediaStoreSong(1, genre = "rock"), mediaStoreSong(2, genre = "Rock"))
+
+        assertEquals(listOf(GenreRow("Rock", 1), GenreRow("rock", 1)), songDao.observeGenres().first())
+        assertEquals(listOf(1L), songDao.observeByGenre("rock").first().map { it.mediaStoreId })
     }
 
     @Test

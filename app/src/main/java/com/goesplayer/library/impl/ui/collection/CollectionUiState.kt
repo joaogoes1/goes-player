@@ -17,4 +17,5 @@ sealed interface CollectionTitle {
     data class Named(val text: String) : CollectionTitle
     data object UnknownArtist : CollectionTitle
     data object UnknownAlbum : CollectionTitle
+    data object UnknownGenre : CollectionTitle
 }

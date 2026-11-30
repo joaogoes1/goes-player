@@ -21,7 +21,7 @@ data class Album(
 )
 
 data class Genre(
-    val name: String,
+    val name: String?,
     val songCount: Int,
 )
 
@@ -34,6 +34,6 @@ data class Folder(
 sealed interface SongCollection {
     data class ByArtist(val id: ArtistId) : SongCollection
     data class ByAlbum(val id: AlbumId) : SongCollection
-    data class ByGenre(val name: String) : SongCollection
+    data class ByGenre(val name: String?) : SongCollection
     data class ByFolder(val path: String) : SongCollection
 }
