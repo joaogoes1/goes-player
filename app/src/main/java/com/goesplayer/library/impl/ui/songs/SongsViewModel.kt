@@ -32,7 +32,6 @@ class SongsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SongsUiState.Loading)
 
     fun play(songId: SongId) {
-        if (playbackController.state.value.nowPlaying?.songId == songId) return
         val songs = (uiState.value as? SongsUiState.Loaded)?.songs ?: return
         val queue = songs.map { it.id }
         val startIndex = queue.indexOf(songId)

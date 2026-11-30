@@ -3,7 +3,6 @@ package com.goesplayer.presentation.home
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.albums.AlbumsTabRoute
@@ -19,33 +18,23 @@ import com.goesplayer.presentation.home.tabs.StartTab
 
 @Composable
 fun HomeRoute(
-    navigateToPlayer: () -> Unit,
     navigateToCollection: (SongCollection) -> Unit,
     navigateToPlaylistDetails: (PlaylistId) -> Unit,
     navigateToAddToPlaylist: (SongId) -> Unit,
     addToPlaylistMessage: UserMessage<AddToPlaylistOutcome>?,
     onAddToPlaylistMessageShown: (Long) -> Unit,
-    homeViewModel: HomeViewModel,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     HomeScreen(
-        playerViewState = homeViewModel.playerViewState.collectAsStateWithLifecycle(),
         snackbarHostState = snackbarHostState,
         userMessage = addToPlaylistMessage,
         onMessageShown = onAddToPlaylistMessageShown,
-        navigateToPlayer = navigateToPlayer,
-        skipToPreviousAction = homeViewModel::skipToPrevious,
-        playOrPauseAction = homeViewModel::togglePlayPause,
-        skipToNextAction = homeViewModel::skipToNext,
     ) { tab ->
         when (tab) {
             HomeTab.Start -> StartTab()
             HomeTab.Playlists -> PlaylistsTabRoute(onOpenPlaylist = navigateToPlaylistDetails)
-            HomeTab.Songs -> SongsTabRoute(
-                onOpenPlayer = navigateToPlayer,
-                onOpenAddToPlaylist = navigateToAddToPlaylist,
-            )
+            HomeTab.Songs -> SongsTabRoute(onOpenAddToPlaylist = navigateToAddToPlaylist)
             HomeTab.Artists -> ArtistsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Albums -> AlbumsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Genres -> GenresTabRoute(onOpenCollection = navigateToCollection)

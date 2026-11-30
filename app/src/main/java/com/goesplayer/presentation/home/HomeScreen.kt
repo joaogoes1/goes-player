@@ -18,29 +18,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
 import com.goesplayer.playlists.AddToPlaylistOutcome
-import com.goesplayer.presentation.PlayerViewState
-import com.goesplayer.presentation.components.MiniPlayer
 import com.goesplayer.presentation.components.UserMessage
 import com.goesplayer.presentation.components.UserMessageEffect
 import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
-    playerViewState: State<PlayerViewState>,
     snackbarHostState: SnackbarHostState,
     userMessage: UserMessage<AddToPlaylistOutcome>?,
     onMessageShown: (Long) -> Unit,
-    navigateToPlayer: () -> Unit,
-    skipToPreviousAction: () -> Unit,
-    playOrPauseAction: () -> Unit,
-    skipToNextAction: () -> Unit,
     tabContent: @Composable (HomeTab) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -68,15 +60,6 @@ fun HomeScreen(
                 },
             )
         },
-        bottomBar = {
-            MiniPlayer(
-                skipToPreviousAction,
-                playOrPauseAction,
-                skipToNextAction,
-                navigateToPlayer,
-                playerViewState,
-            )
-        }
     ) { innerPadding ->
         Column(
             modifier = Modifier

@@ -30,17 +30,13 @@ import com.goesplayer.presentation.components.LoadingScreen
 @Composable
 fun PlaylistDetailRoute(
     onBack: () -> Unit,
-    onOpenPlayer: () -> Unit,
     viewModel: PlaylistDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     PlaylistDetailScreen(
         uiState = uiState,
         onBack = onBack,
-        onEntryClick = { position ->
-            viewModel.play(position)
-            onOpenPlayer()
-        },
+        onEntryClick = viewModel::play,
         onEntryLongClick = viewModel::requestRemove,
         onConfirmRemove = viewModel::confirmRemove,
         onDismissRemove = viewModel::dismissRemove,

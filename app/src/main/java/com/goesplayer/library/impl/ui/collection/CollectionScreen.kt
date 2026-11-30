@@ -24,17 +24,13 @@ import com.goesplayer.presentation.components.LoadingScreen
 @Composable
 fun CollectionRoute(
     onBack: () -> Unit,
-    onOpenPlayer: () -> Unit,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CollectionScreen(
         uiState = uiState,
         onBack = onBack,
-        onSongClick = { songId ->
-            viewModel.play(songId)
-            onOpenPlayer()
-        },
+        onSongClick = viewModel::play,
     )
 }
 

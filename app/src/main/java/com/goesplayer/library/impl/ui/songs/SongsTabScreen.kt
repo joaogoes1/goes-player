@@ -21,17 +21,13 @@ import com.goesplayer.presentation.components.LoadingScreen
 
 @Composable
 fun SongsTabRoute(
-    onOpenPlayer: () -> Unit,
     onOpenAddToPlaylist: (SongId) -> Unit,
     viewModel: SongsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SongsTabScreen(
         uiState = uiState,
-        onSongClick = { songId ->
-            viewModel.play(songId)
-            onOpenPlayer()
-        },
+        onSongClick = viewModel::play,
         onSongLongClick = viewModel::openOptions,
         onAddToPlaylistClick = { songId ->
             viewModel.dismissOptions()

@@ -8,8 +8,6 @@ import com.goesplayer.library.song
 import com.goesplayer.library.songIds
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.FakePlaybackController.PlayCall
-import com.goesplayer.playback.NowPlaying
-import com.goesplayer.playback.PlayerState
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,16 +41,6 @@ class SongsViewModelTest {
         viewModel.play(SongId(1))
 
         assertEquals(listOf(PlayCall(songIds(3, 1, 2), 1)), controller.playCalls)
-    }
-
-    @Test
-    fun play_theSongAlreadyPlaying_keepsTheQueue() = runTest {
-        collectInBackground(viewModel.uiState)
-        controller.setState(PlayerState(nowPlaying = NowPlaying(SongId(1), "Song", "Artist", null)))
-
-        viewModel.play(SongId(1))
-
-        assertEquals(emptyList<PlayCall>(), controller.playCalls)
     }
 
     @Test

@@ -11,11 +11,10 @@ import com.goesplayer.playlists.impl.ui.detail.PlaylistDetailRoute
 
 fun NavGraphBuilder.playlistsGraph(
     onBack: () -> Unit,
-    onOpenPlayer: () -> Unit,
     onAddToPlaylistFinished: (AddToPlaylistOutcome?) -> Unit,
 ) {
     composable<PlaylistDetailRoute> {
-        PlaylistDetailRoute(onBack = onBack, onOpenPlayer = onOpenPlayer)
+        PlaylistDetailRoute(onBack = onBack)
     }
     dialog<AddToPlaylistRoute> {
         AddToPlaylistRoute(onFinish = onAddToPlaylistFinished)
