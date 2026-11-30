@@ -11,15 +11,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
-import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.ui.toItemView
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
-import com.goesplayer.presentation.components.DoubleTextWithAlbumItemView
 import com.goesplayer.presentation.components.LoadingScreen
 
 @Composable
@@ -74,12 +72,3 @@ fun CollectionScreen(
         }
     }
 }
-
-private fun Song.toItemView() =
-    DoubleTextWithAlbumItemView(
-        id = id.value,
-        name = title,
-        artist = artist,
-        uri = uri.toUri(),
-        thumb = null,
-    )
