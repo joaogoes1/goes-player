@@ -11,6 +11,7 @@ import com.goesplayer.library.impl.ui.songs.SongsTabRoute
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
+import com.goesplayer.presentation.components.UserMessage
 import com.goesplayer.presentation.home.tabs.AlbumTab
 import com.goesplayer.presentation.home.tabs.ArtistTab
 import com.goesplayer.presentation.home.tabs.FolderTab
@@ -23,8 +24,8 @@ fun HomeRoute(
     navigateToCollection: (SongCollection) -> Unit,
     navigateToPlaylistDetails: (PlaylistId) -> Unit,
     navigateToAddToPlaylist: (SongId) -> Unit,
-    addToPlaylistOutcome: AddToPlaylistOutcome?,
-    onAddToPlaylistOutcomeShown: () -> Unit,
+    addToPlaylistMessage: UserMessage<AddToPlaylistOutcome>?,
+    onAddToPlaylistMessageShown: (Long) -> Unit,
     songs: List<Song>,
     homeViewModel: HomeViewModel,
 ) {
@@ -33,8 +34,8 @@ fun HomeRoute(
     HomeScreen(
         playerViewState = homeViewModel.playerViewState.collectAsStateWithLifecycle(),
         snackbarHostState = snackbarHostState,
-        userMessage = addToPlaylistOutcome?.toHomeMessage(),
-        onMessageShown = onAddToPlaylistOutcomeShown,
+        userMessage = addToPlaylistMessage,
+        onMessageShown = onAddToPlaylistMessageShown,
         navigateToPlayer = navigateToPlayer,
         skipToPreviousAction = homeViewModel::skipToPrevious,
         playOrPauseAction = homeViewModel::togglePlayPause,
@@ -53,9 +54,4 @@ fun HomeRoute(
             HomeTab.Folders -> FolderTab(openCollection = navigateToCollection, songList = songs)
         }
     }
-}
-
-private fun AddToPlaylistOutcome.toHomeMessage(): HomeMessage = when (this) {
-    AddToPlaylistOutcome.Added -> HomeMessage.SongAddedToPlaylist
-    AddToPlaylistOutcome.SongUnavailable -> HomeMessage.SongUnavailable
 }

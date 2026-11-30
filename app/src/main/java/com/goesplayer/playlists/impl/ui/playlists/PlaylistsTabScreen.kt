@@ -46,7 +46,8 @@ fun PlaylistsTabRoute(
     val userMessage = (uiState as? PlaylistsUiState.Loaded)?.userMessage
     val snackbarHostState = remember { SnackbarHostState() }
     UserMessageEffect(
-        message = userMessage?.let { stringResource(it.textRes()) },
+        message = userMessage,
+        text = userMessage?.let { stringResource(it.type.textRes()) },
         snackbarHostState = snackbarHostState,
         onMessageShown = viewModel::onMessageShown,
     )

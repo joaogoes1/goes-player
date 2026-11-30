@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -51,6 +52,7 @@ fun SongsTabScreen(
     when (uiState) {
         SongsUiState.Loading -> LoadingScreen()
         is SongsUiState.Loaded -> {
+            val items = remember(uiState.songs) { uiState.songs.map { it.toItemView() } }
             uiState.optionsSong?.let { song ->
                 SongOptionsDialog(
                     onAddToPlaylistClick = { onAddToPlaylistClick(song.id) },
@@ -59,7 +61,7 @@ fun SongsTabScreen(
             }
             DoubleTextWithAlbumArtList(
                 title = stringResource(R.string.music_tab_title),
-                items = uiState.songs.map { it.toItemView() },
+                items = items,
                 onClick = { id -> onSongClick(SongId(id)) },
                 onLongClick = { id -> onSongLongClick(SongId(id)) },
                 emptyStateMessage = stringResource(R.string.music_tab_empty_state_message),

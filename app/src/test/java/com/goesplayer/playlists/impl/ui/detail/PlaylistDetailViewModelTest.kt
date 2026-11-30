@@ -98,6 +98,18 @@ class PlaylistDetailViewModelTest {
     }
 
     @Test
+    fun removeRequest_ofAnEntryThatDisappears_isForgotten() = runTest {
+        val viewModel = viewModel()
+        viewModel.requestRemove(position = 2)
+
+        playlists.removeEntry(playlistId, 2)
+        playlists.addSong(playlistId, SongId(3))
+
+        assertEquals(songIds(2, 1, 3), viewModel.loaded().entries.map { it.song.id })
+        assertNull(viewModel.loaded().entryToRemove)
+    }
+
+    @Test
     fun remove_dismissed_keepsTheSong() = runTest {
         val viewModel = viewModel()
 

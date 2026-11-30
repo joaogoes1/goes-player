@@ -56,6 +56,15 @@ class SongsViewModelTest {
     }
 
     @Test
+    fun play_aSongNotInTheList_doesNothing() = runTest {
+        collectInBackground(viewModel.uiState)
+
+        viewModel.play(SongId(9))
+
+        assertEquals(emptyList<PlayCall>(), controller.playCalls)
+    }
+
+    @Test
     fun options_openForTheSongAndClose() = runTest {
         collectInBackground(viewModel.uiState)
 

@@ -2,6 +2,7 @@ package com.goesplayer.playlists
 
 import com.goesplayer.library.FakeLibraryRepository
 import com.goesplayer.library.SongId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,6 +17,7 @@ class FakePlaylistRepository(
 
     val playlists = MutableStateFlow(emptyList<Playlist>())
     val entries = MutableStateFlow(emptyMap<PlaylistId, List<Entry>>())
+    var writeGate: CompletableDeferred<Unit>? = null
     private var nextId = 1L
 
     fun songsIn(id: PlaylistId): List<SongId> = entries.value[id].orEmpty().map { it.songId }
@@ -34,6 +36,7 @@ class FakePlaylistRepository(
         }
 
     override suspend fun createPlaylist(name: String): CreatePlaylistResult {
+        writeGate?.await()
         val trimmed = name.trim()
         return when {
             trimmed.isEmpty() -> CreatePlaylistResult.EmptyName
@@ -52,6 +55,8 @@ class FakePlaylistRepository(
     }
 
     override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
+        writeGate?.await()
+        if (playlists.value.none { it.id == id }) return AddToPlaylistResult.PlaylistUnavailable
         if (library.songs.value.none { it.id == songId }) return AddToPlaylistResult.SongUnavailable
         val current = entries.value[id].orEmpty()
         if (!allowDuplicate && current.any { it.songId == songId }) return AddToPlaylistResult.AlreadyInPlaylist

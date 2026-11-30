@@ -81,6 +81,21 @@ class CollectionViewModelTest {
     }
 
     @Test
+    fun folderWithAUniqueName_showsItsName() = runTest {
+        library.folders.value = listOf(Folder("Music/Samsung", "Samsung", 1))
+        library.songs.value = listOf(song(4, folderPath = "Music/Samsung"))
+
+        assertEquals("Samsung", viewModel(SongCollection.ByFolder("Music/Samsung")).loaded().title)
+    }
+
+    @Test
+    fun folderNotYetGrouped_usesTheSongFolderName() = runTest {
+        library.folders.value = emptyList()
+
+        assertEquals("Teste A", viewModel(SongCollection.ByFolder("Download/Teste A")).loaded().title)
+    }
+
+    @Test
     fun collectionWithoutSongs_isGone() = runTest {
         val viewModel = viewModel(SongCollection.ByArtist(ArtistId(1)))
 

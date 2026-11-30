@@ -5,8 +5,11 @@ import com.goesplayer.core.testing.collectInBackground
 import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.FakePlaylistRepository
 import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.PlaylistId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -91,9 +94,92 @@ class PlaylistsViewModelTest {
 
         assertEquals(PlaylistsDialog.None, state.dialog)
         assertEquals(emptyList<Playlist>(), state.playlists)
-        assertEquals(PlaylistsMessage.PlaylistDeleted, state.userMessage)
-        viewModel.onMessageShown()
+        val message = state.userMessage
+        assertEquals(PlaylistsMessage.PlaylistDeleted, message?.type)
+        viewModel.onMessageShown(message!!.id)
         assertNull(state.userMessage)
+    }
+
+    @Test
+    fun secondDelete_whileTheFirstMessageShows_isANewMessage() = runTest {
+        collectInBackground(viewModel.uiState)
+        val rock = createPlaylist("Rock")
+        val pop = createPlaylist("Pop")
+        viewModel.requestDelete(rock.id)
+        viewModel.confirmDelete()
+        val first = state.userMessage!!
+
+        viewModel.requestDelete(pop.id)
+        viewModel.confirmDelete()
+        val second = state.userMessage!!
+        viewModel.onMessageShown(first.id)
+
+        assertNotEquals(first.id, second.id)
+        assertEquals(second, state.userMessage)
+    }
+
+    @Test
+    fun cancel_whileCreating_keepsTheDialogClosed() = runTest {
+        collectInBackground(viewModel.uiState)
+        playlists.writeGate = CompletableDeferred()
+        viewModel.openCreateDialog()
+
+        viewModel.createPlaylist("")
+        viewModel.dismissDialog()
+        playlists.writeGate!!.complete(Unit)
+
+        assertEquals(PlaylistsDialog.None, state.dialog)
+    }
+
+    @Test
+    fun reopen_whileAnOldCreateIsPending_keepsTheNewDialog() = runTest {
+        collectInBackground(viewModel.uiState)
+        playlists.writeGate = CompletableDeferred()
+        viewModel.openCreateDialog()
+        viewModel.createPlaylist("Rock")
+        viewModel.dismissDialog()
+
+        viewModel.openCreateDialog()
+        playlists.writeGate!!.complete(Unit)
+
+        assertEquals(PlaylistsDialog.Create(), state.dialog)
+    }
+
+    @Test
+    fun editingTheName_whileCreateIsPending_ignoresTheOldResult() = runTest {
+        collectInBackground(viewModel.uiState)
+        createPlaylist("Rock")
+        playlists.writeGate = CompletableDeferred()
+        viewModel.openCreateDialog()
+        viewModel.createPlaylist("Rock")
+
+        viewModel.onNameChange()
+        playlists.writeGate!!.complete(Unit)
+
+        assertEquals(PlaylistsDialog.Create(), state.dialog)
+    }
+
+    @Test
+    fun confirmTwice_createsOnceAndKeepsTheDialogClosed() = runTest {
+        collectInBackground(viewModel.uiState)
+        playlists.writeGate = CompletableDeferred()
+        viewModel.openCreateDialog()
+
+        viewModel.createPlaylist("Rock")
+        viewModel.createPlaylist("Rock 2")
+        playlists.writeGate!!.complete(Unit)
+
+        assertEquals(PlaylistsDialog.None, state.dialog)
+        assertEquals(listOf("Rock"), state.playlists.map { it.name })
+    }
+
+    @Test
+    fun requestDelete_ofAnUnknownPlaylist_opensNothing() = runTest {
+        collectInBackground(viewModel.uiState)
+
+        viewModel.requestDelete(PlaylistId(99))
+
+        assertEquals(PlaylistsDialog.None, state.dialog)
     }
 
     @Test

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistRepository
+import com.goesplayer.presentation.components.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +23,8 @@ class PlaylistsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<PlaylistsDialog>(PlaylistsDialog.None)
-    private val userMessage = MutableStateFlow<PlaylistsMessage?>(null)
+    private val userMessage = MutableStateFlow<UserMessage<PlaylistsMessage>?>(null)
+    private var createJob: Job? = null
 
     val uiState: StateFlow<PlaylistsUiState> = combine(
         playlistRepository.observePlaylists(),
@@ -32,15 +35,18 @@ class PlaylistsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaylistsUiState.Loading)
 
     fun openCreateDialog() {
+        createJob?.cancel()
         dialog.value = PlaylistsDialog.Create()
     }
 
     fun onNameChange() {
+        createJob?.cancel()
         dialog.update { if (it is PlaylistsDialog.Create) PlaylistsDialog.Create() else it }
     }
 
     fun createPlaylist(name: String) {
-        viewModelScope.launch {
+        if (createJob?.isActive == true) return
+        createJob = viewModelScope.launch {
             dialog.value = when (playlistRepository.createPlaylist(name)) {
                 is CreatePlaylistResult.Created -> PlaylistsDialog.None
                 CreatePlaylistResult.EmptyName -> PlaylistsDialog.Create(PlaylistNameError.Empty)
@@ -60,15 +66,16 @@ class PlaylistsViewModel @Inject constructor(
         dialog.value = PlaylistsDialog.None
         viewModelScope.launch {
             playlistRepository.deletePlaylist(playlist.id)
-            userMessage.value = PlaylistsMessage.PlaylistDeleted
+            userMessage.value = UserMessage(PlaylistsMessage.PlaylistDeleted)
         }
     }
 
     fun dismissDialog() {
+        createJob?.cancel()
         dialog.value = PlaylistsDialog.None
     }
 
-    fun onMessageShown() {
-        userMessage.value = null
+    fun onMessageShown(id: Long) {
+        userMessage.update { if (it?.id == id) null else it }
     }
 }

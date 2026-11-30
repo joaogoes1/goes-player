@@ -8,15 +8,16 @@ import androidx.compose.runtime.rememberUpdatedState
 
 @Composable
 fun UserMessageEffect(
-    message: String?,
+    message: UserMessage<*>?,
+    text: String?,
     snackbarHostState: SnackbarHostState,
-    onMessageShown: () -> Unit,
+    onMessageShown: (Long) -> Unit,
 ) {
     val currentOnMessageShown by rememberUpdatedState(onMessageShown)
-    LaunchedEffect(message) {
-        if (message != null) {
-            snackbarHostState.showSnackbar(message)
-            currentOnMessageShown()
+    LaunchedEffect(message?.id) {
+        if (message != null && text != null) {
+            snackbarHostState.showSnackbar(text)
+            currentOnMessageShown(message.id)
         }
     }
 }

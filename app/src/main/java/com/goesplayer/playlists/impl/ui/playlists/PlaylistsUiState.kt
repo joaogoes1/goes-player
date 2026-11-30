@@ -1,6 +1,7 @@
 package com.goesplayer.playlists.impl.ui.playlists
 
 import com.goesplayer.playlists.Playlist
+import com.goesplayer.presentation.components.UserMessage
 
 sealed interface PlaylistsUiState {
     data object Loading : PlaylistsUiState
@@ -8,7 +9,7 @@ sealed interface PlaylistsUiState {
     data class Loaded(
         val playlists: List<Playlist>,
         val dialog: PlaylistsDialog = PlaylistsDialog.None,
-        val userMessage: PlaylistsMessage? = null,
+        val userMessage: UserMessage<PlaylistsMessage>? = null,
     ) : PlaylistsUiState
 }
 

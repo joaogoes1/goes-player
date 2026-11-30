@@ -11,6 +11,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -64,6 +65,7 @@ fun PlaylistDetailScreen(
         }
 
         is PlaylistDetailUiState.Loaded -> {
+            val items = remember(uiState.entries) { uiState.entries.map { it.toItemView() } }
             uiState.entryToRemove?.let {
                 RemoveEntryDialog(it, uiState.name, onConfirmRemove, onDismissRemove)
             }
@@ -92,7 +94,7 @@ fun PlaylistDetailScreen(
                         onLongClick = { position -> onEntryLongClick(position.toInt()) },
                         title = stringResource(R.string.songs_list_title),
                         emptyStateMessage = "",
-                        items = uiState.entries.map { it.toItemView() },
+                        items = items,
                     )
                 }
             }

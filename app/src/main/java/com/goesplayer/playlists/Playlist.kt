@@ -25,4 +25,5 @@ sealed interface AddToPlaylistResult {
     data object Added : AddToPlaylistResult
     data object AlreadyInPlaylist : AddToPlaylistResult
     data object SongUnavailable : AddToPlaylistResult
+    data object PlaylistUnavailable : AddToPlaylistResult
 }

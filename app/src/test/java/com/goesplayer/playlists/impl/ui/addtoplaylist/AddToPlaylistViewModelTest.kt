@@ -13,6 +13,7 @@ import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.FakePlaylistRepository
 import com.goesplayer.playlists.Playlist
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -105,7 +106,6 @@ class AddToPlaylistViewModelTest {
 
         viewModel.confirmDuplicates()
 
-        assertNull(viewModel.state.duplicatePrompt)
         assertEquals(songIds(1, 1), playlists.songsIn(rock.id))
         assertEquals(Finished(AddToPlaylistOutcome.Added), viewModel.state.finished)
     }
@@ -137,6 +137,90 @@ class AddToPlaylistViewModelTest {
 
         assertEquals(songIds(1, 2), playlists.songsIn(rock.id))
         assertEquals(Finished(AddToPlaylistOutcome.Added), viewModel.state.finished)
+    }
+
+    @Test
+    fun confirmTwice_addsOnce() = runTest {
+        val rock = createPlaylist("Rock")
+        val viewModel = viewModel(1)
+        viewModel.select(rock.id)
+
+        viewModel.confirm()
+        viewModel.confirm()
+
+        assertEquals(songIds(1), playlists.songsIn(rock.id))
+    }
+
+    @Test
+    fun selectedPlaylistDeleted_clearsTheSelection() = runTest {
+        val rock = createPlaylist("Rock")
+        val viewModel = viewModel(1)
+        viewModel.select(rock.id)
+
+        playlists.deletePlaylist(rock.id)
+        viewModel.confirm()
+
+        assertNull(viewModel.state.selectedId)
+        assertNull(viewModel.state.finished)
+    }
+
+    @Test
+    fun severalRepeatedSongs_areListedInThePrompt() = runTest {
+        val rock = createPlaylist("Rock")
+        playlists.addSong(rock.id, SongId(1))
+        playlists.addSong(rock.id, SongId(2))
+        val viewModel = viewModel(1, 2)
+        viewModel.select(rock.id)
+
+        viewModel.confirm()
+
+        assertEquals(DuplicatePrompt(listOf("Máscara", "Equalize"), "Rock"), viewModel.state.duplicatePrompt)
+    }
+
+    @Test
+    fun duplicatePrompt_staysUntilTheSongsAreSaved() = runTest {
+        val rock = createPlaylist("Rock")
+        playlists.addSong(rock.id, SongId(1))
+        val viewModel = viewModel(1)
+        viewModel.select(rock.id)
+        viewModel.confirm()
+        playlists.writeGate = CompletableDeferred()
+
+        viewModel.confirmDuplicates()
+        viewModel.confirmDuplicates()
+        viewModel.dismissDuplicates()
+
+        assertEquals(DuplicatePrompt(listOf("Máscara"), "Rock"), viewModel.state.duplicatePrompt)
+        assertNull(viewModel.state.finished)
+        playlists.writeGate!!.complete(Unit)
+        assertEquals(songIds(1, 1), playlists.songsIn(rock.id))
+        assertEquals(Finished(AddToPlaylistOutcome.Added), viewModel.state.finished)
+    }
+
+    @Test
+    fun newAndDeletedSongsTogether_finishWithAdded() = runTest {
+        val rock = createPlaylist("Rock")
+        val viewModel = viewModel(3, 1)
+        viewModel.select(rock.id)
+
+        viewModel.confirm()
+
+        assertEquals(songIds(1), playlists.songsIn(rock.id))
+        assertEquals(Finished(AddToPlaylistOutcome.Added), viewModel.state.finished)
+    }
+
+    @Test
+    fun playlistDeletedWhileAdding_finishesWithoutAMessage() = runTest {
+        val rock = createPlaylist("Rock")
+        val viewModel = viewModel(1)
+        viewModel.select(rock.id)
+        playlists.writeGate = CompletableDeferred()
+
+        viewModel.confirm()
+        playlists.deletePlaylist(rock.id)
+        playlists.writeGate!!.complete(Unit)
+
+        assertEquals(Finished(null), viewModel.state.finished)
     }
 
     @Test

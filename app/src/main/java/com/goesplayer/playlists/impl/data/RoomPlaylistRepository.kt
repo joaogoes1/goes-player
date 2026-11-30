@@ -51,7 +51,11 @@ class RoomPlaylistRepository @Inject constructor(
         val added = try {
             playlistDao.addSong(id.value, songId.value, allowDuplicate)
         } catch (_: SQLiteConstraintException) {
-            return AddToPlaylistResult.SongUnavailable
+            return if (playlistDao.exists(id.value)) {
+                AddToPlaylistResult.SongUnavailable
+            } else {
+                AddToPlaylistResult.PlaylistUnavailable
+            }
         }
         return if (added) AddToPlaylistResult.Added else AddToPlaylistResult.AlreadyInPlaylist
     }

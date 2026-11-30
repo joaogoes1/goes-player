@@ -33,6 +33,9 @@ interface PlaylistDao {
         return true
     }
 
+    @Query("SELECT EXISTS(SELECT 1 FROM playlist WHERE id = :id)")
+    suspend fun exists(id: Long): Boolean
+
     @Query("SELECT EXISTS(SELECT 1 FROM playlist_entry WHERE playlist_id = :playlistId AND song_id = :songId)")
     suspend fun contains(playlistId: Long, songId: Long): Boolean
 

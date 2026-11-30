@@ -37,6 +37,7 @@ class AddToPlaylistViewModel @Inject constructor(
     private var pendingDuplicates = emptyList<SongId>()
     private var addedAny = false
     private var unavailableAny = false
+    private var playlistGone = false
 
     val uiState: StateFlow<AddToPlaylistUiState> = combine(
         playlistRepository.observePlaylists(),
@@ -62,10 +63,15 @@ class AddToPlaylistViewModel @Inject constructor(
         if (targetPlaylist != null) return
         targetPlaylist = playlist
         viewModelScope.launch {
-            val duplicates = songIds.filter { songId ->
-                record(playlistRepository.addSong(playlist.id, songId)) == AddToPlaylistResult.AlreadyInPlaylist
+            val duplicates = mutableListOf<SongId>()
+            for (songId in songIds) {
+                when (record(playlistRepository.addSong(playlist.id, songId))) {
+                    AddToPlaylistResult.AlreadyInPlaylist -> duplicates += songId
+                    AddToPlaylistResult.PlaylistUnavailable -> break
+                    AddToPlaylistResult.Added, AddToPlaylistResult.SongUnavailable -> Unit
+                }
             }
-            if (duplicates.isEmpty()) {
+            if (duplicates.isEmpty() || playlistGone) {
                 finish()
             } else {
                 pendingDuplicates = duplicates
@@ -77,15 +83,21 @@ class AddToPlaylistViewModel @Inject constructor(
 
     fun confirmDuplicates() {
         val playlist = targetPlaylist ?: return
-        duplicatePrompt.value = null
+        val duplicates = pendingDuplicates.ifEmpty { return }
+        pendingDuplicates = emptyList()
         viewModelScope.launch {
-            pendingDuplicates.forEach { record(playlistRepository.addSong(playlist.id, it, allowDuplicate = true)) }
+            for (songId in duplicates) {
+                if (record(playlistRepository.addSong(playlist.id, songId, allowDuplicate = true)) ==
+                    AddToPlaylistResult.PlaylistUnavailable
+                ) break
+            }
             finish()
         }
     }
 
     fun dismissDuplicates() {
-        duplicatePrompt.value = null
+        if (pendingDuplicates.isEmpty()) return
+        pendingDuplicates = emptyList()
         finish()
     }
 
@@ -93,6 +105,7 @@ class AddToPlaylistViewModel @Inject constructor(
         when (result) {
             AddToPlaylistResult.Added -> addedAny = true
             AddToPlaylistResult.SongUnavailable -> unavailableAny = true
+            AddToPlaylistResult.PlaylistUnavailable -> playlistGone = true
             AddToPlaylistResult.AlreadyInPlaylist -> Unit
         }
         return result

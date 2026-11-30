@@ -9,6 +9,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,24 +52,27 @@ fun CollectionScreen(
             LoadingScreen()
         }
 
-        is CollectionUiState.Loaded -> Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text(uiState.title) },
-                    colors = TopAppBarDefaults.topAppBarColors().copy(
-                        containerColor = MaterialTheme.colorScheme.background,
-                    ),
-                    navigationIcon = { BackButton(onBack) },
+        is CollectionUiState.Loaded -> {
+            val items = remember(uiState.songs) { uiState.songs.map { it.toItemView() } }
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = { Text(uiState.title) },
+                        colors = TopAppBarDefaults.topAppBarColors().copy(
+                            containerColor = MaterialTheme.colorScheme.background,
+                        ),
+                        navigationIcon = { BackButton(onBack) },
+                    )
+                }
+            ) { innerPadding ->
+                DoubleTextWithAlbumArtList(
+                    modifier = Modifier.padding(innerPadding),
+                    onClick = { id -> onSongClick(SongId(id)) },
+                    title = stringResource(R.string.songs_list_title),
+                    emptyStateMessage = "",
+                    items = items,
                 )
             }
-        ) { innerPadding ->
-            DoubleTextWithAlbumArtList(
-                modifier = Modifier.padding(innerPadding),
-                onClick = { id -> onSongClick(SongId(id)) },
-                title = stringResource(R.string.songs_list_title),
-                emptyStateMessage = "",
-                items = uiState.songs.map { it.toItemView() },
-            )
         }
     }
 }

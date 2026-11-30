@@ -152,6 +152,14 @@ class RoomPlaylistRepositoryTest {
     }
 
     @Test
+    fun addSong_toADeletedPlaylist_isPlaylistUnavailable() = runBlocking {
+        val id = create("Favoritas")
+        repository.deletePlaylist(id)
+
+        assertEquals(AddToPlaylistResult.PlaylistUnavailable, repository.addSong(id, songIds[0]))
+    }
+
+    @Test
     fun removeEntry_removesOnlyThatPosition() = runBlocking {
         val id = create("Favoritas")
         repository.addSong(id, songIds[0])

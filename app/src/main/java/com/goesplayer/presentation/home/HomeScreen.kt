@@ -24,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
+import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.components.MiniPlayer
+import com.goesplayer.presentation.components.UserMessage
 import com.goesplayer.presentation.components.UserMessageEffect
 import kotlinx.coroutines.launch
 
@@ -33,8 +35,8 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     playerViewState: State<PlayerViewState>,
     snackbarHostState: SnackbarHostState,
-    userMessage: HomeMessage?,
-    onMessageShown: () -> Unit,
+    userMessage: UserMessage<AddToPlaylistOutcome>?,
+    onMessageShown: (Long) -> Unit,
     navigateToPlayer: () -> Unit,
     skipToPreviousAction: () -> Unit,
     playOrPauseAction: () -> Unit,
@@ -43,7 +45,8 @@ fun HomeScreen(
 ) {
     val scope = rememberCoroutineScope()
     UserMessageEffect(
-        message = userMessage?.let { stringResource(it.textRes()) },
+        message = userMessage,
+        text = userMessage?.let { stringResource(it.type.textRes()) },
         snackbarHostState = snackbarHostState,
         onMessageShown = onMessageShown,
     )
@@ -108,7 +111,7 @@ fun HomeScreen(
     }
 }
 
-private fun HomeMessage.textRes(): Int = when (this) {
-    HomeMessage.SongAddedToPlaylist -> R.string.add_music_to_playlist_success_message
-    HomeMessage.SongUnavailable -> R.string.song_unavailable_message
+private fun AddToPlaylistOutcome.textRes(): Int = when (this) {
+    AddToPlaylistOutcome.Added -> R.string.add_music_to_playlist_success_message
+    AddToPlaylistOutcome.SongUnavailable -> R.string.song_unavailable_message
 }

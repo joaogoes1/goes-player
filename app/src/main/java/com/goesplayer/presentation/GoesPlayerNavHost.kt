@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -20,6 +21,9 @@ import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.PlaylistDetailRoute
 import com.goesplayer.playlists.impl.navigation.playlistsGraph
+import com.goesplayer.presentation.components.UserMessage
+
+private const val ADD_TO_PLAYLIST_MESSAGE_KEY = "add_to_playlist_message"
 
 object GoesPlayerDestinations {
     const val PLAYER_ROUTE = "player"
@@ -42,16 +46,18 @@ fun GoesPlayerNavGraph(
         composable(
             route = GoesPlayerDestinations.HOME_ROUTE,
         ) { entry ->
-            val addToPlaylistOutcome by remember(entry) {
-                entry.savedStateHandle.getStateFlow<AddToPlaylistOutcome?>(AddToPlaylistRoute.OUTCOME_KEY, null)
+            val addToPlaylistMessage by remember(entry) {
+                entry.savedStateHandle.getStateFlow<UserMessage<AddToPlaylistOutcome>?>(ADD_TO_PLAYLIST_MESSAGE_KEY, null)
             }.collectAsStateWithLifecycle()
             HomeRoute(
                 navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
                 navigateToCollection = { navController.navigate(it.toRoute()) },
                 navigateToPlaylistDetails = { id -> navController.navigate(PlaylistDetailRoute(id.value)) },
                 navigateToAddToPlaylist = { id -> navController.navigate(AddToPlaylistRoute(listOf(id.value))) },
-                addToPlaylistOutcome = addToPlaylistOutcome,
-                onAddToPlaylistOutcomeShown = { entry.savedStateHandle[AddToPlaylistRoute.OUTCOME_KEY] = null },
+                addToPlaylistMessage = addToPlaylistMessage,
+                onAddToPlaylistMessageShown = { id ->
+                    entry.savedStateHandle.clearMessageIfShown(ADD_TO_PLAYLIST_MESSAGE_KEY, id)
+                },
                 songs = songs,
                 homeViewModel = hiltViewModel(),
             )
@@ -77,11 +83,15 @@ fun GoesPlayerNavGraph(
             onBack = navController::navigateUp,
             onOpenPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
             onAddToPlaylistFinished = { outcome ->
-                navController.popBackStack()
                 if (outcome != null) {
-                    navController.currentBackStackEntry?.savedStateHandle?.set(AddToPlaylistRoute.OUTCOME_KEY, outcome)
+                    navController.previousBackStackEntry?.savedStateHandle?.set(ADD_TO_PLAYLIST_MESSAGE_KEY, UserMessage(outcome))
                 }
+                navController.popBackStack<AddToPlaylistRoute>(inclusive = true)
             },
         )
     }
+}
+
+private fun SavedStateHandle.clearMessageIfShown(key: String, id: Long) {
+    if (get<UserMessage<*>>(key)?.id == id) set(key, null)
 }
