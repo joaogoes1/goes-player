@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -23,10 +24,11 @@ fun AlbumImage(
     modifier: Modifier = Modifier,
     albumUri: Uri?,
 ) {
-    val albumArt = albumUri?.retrieveImage(LocalContext.current)
+    val context = LocalContext.current
+    val albumArt = remember(albumUri) { albumUri?.retrieveImage(context)?.asImageBitmap() }
     if (albumArt != null) {
         Image(
-            bitmap = albumArt.asImageBitmap(),
+            bitmap = albumArt,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier

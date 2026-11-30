@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -55,6 +56,69 @@ class MediaPlaybackControllerTest {
         assertEquals(listOf("10", "20", "30"), player.mediaIds())
         assertEquals(1, player.currentMediaItemIndex)
         assertTrue(player.isPlaying)
+    }
+
+    @Test
+    fun play_theCurrentSongOfTheSameQueue_keepsPlayingWhereItIs() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        player.seekTo(1, 3_000)
+
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.currentPosition >= 3_000)
+        assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun play_theCurrentSongOfTheSameQueue_resumesWhenPaused() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        player.seekTo(1, 3_000)
+        player.pause()
+
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+
+        assertTrue(player.playWhenReady)
+        assertTrue(player.currentPosition >= 3_000)
+    }
+
+    @Test
+    fun play_anotherSongOrQueue_replacesTheQueue() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        player.seekTo(1, 3_000)
+
+        controller.play(songIds(10, 20, 30), startIndex = 2)
+        assertEquals(2, player.currentMediaItemIndex)
+        assertEquals(0, player.currentPosition)
+
+        controller.play(songIds(20, 30), startIndex = 1)
+        assertEquals(listOf("20", "30"), player.mediaIds())
+        assertEquals(1, player.currentMediaItemIndex)
+    }
+
+    @Test
+    fun afterEveryoneStopsObserving_commandsGoToANewConnection() = runTest {
+        val reconnected = TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
+            .setMediaSourceFactory(FakeMediaSourceFactory())
+            .build()
+        val connections = ArrayDeque(listOf<Player>(player, reconnected))
+        val controller = controller(flow { emit(connections.removeFirst()); awaitCancellation() })
+        val observer = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        controller.toggleShuffle()
+
+        observer.cancel()
+        advanceTimeBy(11_000)
+        controller.toggleShuffle()
+
+        assertTrue(player.shuffleModeEnabled)
+        assertTrue(reconnected.shuffleModeEnabled)
+        reconnected.release()
     }
 
     @Test

@@ -14,14 +14,14 @@ internal fun String.toSongIdOrNull(): SongId? = toLongOrNull()?.let(::SongId)
  * A capa é só a uri do arquivo: o `BitmapLoader` do serviço extrai a imagem embutida quando precisa.
  * Bytes de capa nunca vão no [MediaItem].
  */
-internal fun Song.toMediaItem(): MediaItem =
+internal fun Song.toMediaItem(unknownArtist: String): MediaItem =
     MediaItem.Builder()
         .setMediaId(id.toMediaId())
         .setUri(uri)
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)
-                .setArtist(artist)
+                .setArtist(artist ?: unknownArtist)
                 .setAlbumTitle(album)
                 .setArtworkUri(uri.toUri())
                 .setIsBrowsable(false)

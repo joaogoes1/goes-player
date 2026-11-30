@@ -19,7 +19,7 @@ class MediaItemsTest {
 
     @Test
     fun toMediaItem_usesSongIdAsMediaIdAndFileUri() {
-        val item = music.toMediaItem()
+        val item = music.toMediaItem("Artista desconhecido")
 
         assertEquals("42", item.mediaId)
         assertEquals(songUri, item.localConfiguration?.uri)
@@ -27,7 +27,7 @@ class MediaItemsTest {
 
     @Test
     fun toMediaItem_carriesMetadataWithoutArtworkBytes() {
-        val metadata = music.toMediaItem().mediaMetadata
+        val metadata = music.toMediaItem("Artista desconhecido").mediaMetadata
 
         assertEquals("Title", metadata.title)
         assertEquals("Artist", metadata.artist)
@@ -35,6 +35,13 @@ class MediaItemsTest {
         assertEquals(songUri, metadata.artworkUri)
         assertEquals(MediaMetadata.MEDIA_TYPE_MUSIC, metadata.mediaType)
         assertNull(metadata.artworkData)
+    }
+
+    @Test
+    fun toMediaItem_withoutArtist_usesTheUnknownLabel() {
+        val metadata = music.copy(artist = null).toMediaItem("Artista desconhecido").mediaMetadata
+
+        assertEquals("Artista desconhecido", metadata.artist)
     }
 
     @Test

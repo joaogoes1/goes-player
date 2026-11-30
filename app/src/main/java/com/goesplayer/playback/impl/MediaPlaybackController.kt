@@ -41,7 +41,7 @@ class MediaPlaybackController internal constructor(
     private val scope = applicationScope + mainDispatcher
 
     private val player: Flow<Player> = playerConnection
-        .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+        .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS, replayExpirationMillis = 0), replay = 1)
 
     private val commands = Channel<Player.() -> Unit>(Channel.UNLIMITED)
 
@@ -69,13 +69,18 @@ class MediaPlaybackController internal constructor(
         .distinctUntilChanged()
         .flowOn(mainDispatcher)
 
+    @OptIn(UnstableApi::class)
     override fun play(queue: List<SongId>, startIndex: Int) {
         require(startIndex in queue.indices) { "startIndex $startIndex outside a queue of ${queue.size}" }
-        val mediaItems = queue.map { MediaItem.Builder().setMediaId(it.toMediaId()).build() }
+        val mediaIds = queue.map { it.toMediaId() }
         send {
-            setMediaItems(mediaItems, startIndex, C.TIME_UNSET)
-            prepare()
-            play()
+            if (hasQueue(mediaIds, startIndex)) {
+                Util.handlePlayButtonAction(this)
+            } else {
+                setMediaItems(mediaIds.map { MediaItem.Builder().setMediaId(it).build() }, startIndex, C.TIME_UNSET)
+                prepare()
+                play()
+            }
         }
     }
 
@@ -107,6 +112,11 @@ class MediaPlaybackController internal constructor(
         const val POSITION_INTERVAL_MS = 200L
     }
 }
+
+private fun Player.hasQueue(mediaIds: List<String>, startIndex: Int): Boolean =
+    currentMediaItemIndex == startIndex &&
+        mediaItemCount == mediaIds.size &&
+        mediaIds.indices.all { getMediaItemAt(it).mediaId == mediaIds[it] }
 
 private fun Player.states(): Flow<PlayerState> = callbackFlow {
     val listener = object : Player.Listener {

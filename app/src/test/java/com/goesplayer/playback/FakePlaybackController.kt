@@ -17,6 +17,7 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
 
     private val mutablePosition = MutableStateFlow(0L)
     override val position: Flow<Long> = mutablePosition.asStateFlow()
+    val currentPosition: Long get() = mutablePosition.value
 
     val playCalls = mutableListOf<PlayCall>()
     var skipToNextCount = 0
@@ -49,8 +50,12 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
         skipToPreviousCount++
     }
 
+    var appliesSeeks = true
+    val seekCalls = mutableListOf<Long>()
+
     override fun seekTo(positionMs: Long) {
-        mutablePosition.value = positionMs
+        seekCalls += positionMs
+        if (appliesSeeks) mutablePosition.value = positionMs
     }
 
     override fun toggleShuffle() {

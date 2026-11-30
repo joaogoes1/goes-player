@@ -1,4 +1,4 @@
-package com.goesplayer.presentation.player
+package com.goesplayer.playback.impl.ui.player
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
@@ -31,42 +31,70 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
 import com.goesplayer.playback.RepeatMode
-import com.goesplayer.presentation.PlayerViewState
+import com.goesplayer.presentation.components.AlbumImage
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.PlayPauseButtonIcon
-import com.goesplayer.presentation.components.AlbumImage
-import kotlinx.coroutines.flow.Flow
+
+@Composable
+fun PlayerRoute(
+    onBack: () -> Unit,
+    viewModel: PlayerViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.onSeekCancelled() }
+    }
+    if (uiState is PlayerUiState.Empty) {
+        LaunchedEffect(Unit) { onBack() }
+    }
+    PlayerScreen(
+        uiState = uiState,
+        onBack = onBack,
+        onSeekChange = viewModel::onSeekChange,
+        onSeekFinished = viewModel::onSeekFinished,
+        onShuffleClick = viewModel::toggleShuffle,
+        onPreviousClick = viewModel::skipToPrevious,
+        onPlayPauseClick = viewModel::togglePlayPause,
+        onNextClick = viewModel::skipToNext,
+        onRepeatClick = viewModel::cycleRepeatMode,
+    )
+}
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun PlayerScreen(
-    repeatAction: () -> Unit,
-    skipPreviousAction: () -> Unit,
-    playPauseAction: () -> Unit,
-    skipNextAction: () -> Unit,
-    shuffleAction: () -> Unit,
-    position: Flow<Long>,
-    changeProgressAction: (Long) -> Unit,
-    playerViewState: State<PlayerViewState>,
+    uiState: PlayerUiState,
     onBack: () -> Unit,
+    onSeekChange: (Long) -> Unit,
+    onSeekFinished: () -> Unit,
+    onShuffleClick: () -> Unit,
+    onPreviousClick: () -> Unit,
+    onPlayPauseClick: () -> Unit,
+    onNextClick: () -> Unit,
+    onRepeatClick: () -> Unit,
 ) {
-    when (val currentState = playerViewState.value) {
-        is PlayerViewState.None, PlayerViewState.Loading -> {
-            LoadingScreen()
-        }
+    when (uiState) {
+        PlayerUiState.Loading,
+        PlayerUiState.Empty -> LoadingScreen()
 
-        is PlayerViewState.Success -> {
+        is PlayerUiState.Playing -> {
+            val artworkUri = remember(uiState.artworkUri) { uiState.artworkUri?.toUri() }
             Scaffold(topBar = {
                 TopAppBar(
                     navigationIcon = { BackButton(onBack) },
@@ -88,35 +116,36 @@ fun PlayerScreen(
                     ) {
                         AlbumImage(
                             modifier = Modifier.fillMaxSize(),
-                            albumUri = currentState.album,
+                            albumUri = artworkUri,
                         )
                     }
                     Text(
-                        text = currentState.songName,
+                        text = uiState.title,
                         modifier = Modifier
                             .padding(vertical = 4.dp)
                             .align(Alignment.CenterHorizontally),
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
-                        text = currentState.artist ?: stringResource(R.string.unknown_artist),
+                        text = uiState.artist ?: stringResource(R.string.unknown_artist),
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     PlayerSlider(
-                        changeProgressAction = changeProgressAction,
-                        position = position,
-                        durationMs = currentState.durationInMs,
+                        positionMs = uiState.positionMs,
+                        durationMs = uiState.durationMs,
+                        onSeekChange = onSeekChange,
+                        onSeekFinished = onSeekFinished,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
                         IconButton(
-                            onClick = shuffleAction,
+                            onClick = onShuffleClick,
                             colors = IconButtonDefaults.iconButtonColors().copy(
                                 containerColor = Color.Transparent,
-                                contentColor = if (currentState.isShuffleEnabled) MaterialTheme.colorScheme.primary
+                                contentColor = if (uiState.shuffleEnabled) MaterialTheme.colorScheme.primary
                                 else Color.White,
                             )
                         ) {
@@ -127,7 +156,7 @@ fun PlayerScreen(
                         }
                         Row(modifier = Modifier.padding(bottom = 32.dp)) {
                             IconButton(
-                                onClick = skipPreviousAction,
+                                onClick = onPreviousClick,
                                 colors = IconButtonDefaults.iconButtonColors().copy(
                                     containerColor = Color.Transparent,
                                     contentColor = Color.White,
@@ -139,15 +168,15 @@ fun PlayerScreen(
                                 )
                             }
                             IconButton(
-                                onClick = playPauseAction,
+                                onClick = onPlayPauseClick,
                                 colors = IconButtonDefaults.iconButtonColors().copy(
                                     containerColor = MaterialTheme.colorScheme.primary,
                                 )
                             ) {
-                                PlayPauseButtonIcon(currentState.isPlaying)
+                                PlayPauseButtonIcon(uiState.isPlaying)
                             }
                             IconButton(
-                                onClick = skipNextAction,
+                                onClick = onNextClick,
                                 colors = IconButtonDefaults.iconButtonColors().copy(
                                     containerColor = Color.Transparent,
                                     contentColor = Color.White,
@@ -160,15 +189,15 @@ fun PlayerScreen(
                             }
                         }
                         IconButton(
-                            onClick = repeatAction,
+                            onClick = onRepeatClick,
                             colors = IconButtonDefaults.iconButtonColors().copy(
                                 containerColor = Color.Transparent,
-                                contentColor = if (currentState.repeatMode == RepeatMode.Off) Color.White
+                                contentColor = if (uiState.repeatMode == RepeatMode.Off) Color.White
                                 else MaterialTheme.colorScheme.primary,
                             )
                         ) {
                             Icon(
-                                if (currentState.repeatMode == RepeatMode.One) Icons.Filled.RepeatOne
+                                if (uiState.repeatMode == RepeatMode.One) Icons.Filled.RepeatOne
                                 else Icons.Filled.Repeat,
                                 contentDescription = stringResource(R.string.repeat_button_content_description)
                             )
@@ -182,29 +211,18 @@ fun PlayerScreen(
 
 @Composable
 private fun PlayerSlider(
-    changeProgressAction: (Long) -> Unit,
-    position: Flow<Long>,
+    positionMs: Long,
     durationMs: Long,
+    onSeekChange: (Long) -> Unit,
+    onSeekFinished: () -> Unit,
 ) {
-    val sliderState = remember(durationMs) {
-        SliderState(
-            0F,
-            0,
-            0F..durationMs.toFloat(),
-        )
-    }
-    LaunchedEffect(sliderState, position) {
-        position.collect { sliderState.value = it.toFloat() }
-    }
+    val sliderState = remember(durationMs) { SliderState(positionMs.toFloat(), 0, 0F..durationMs.toFloat()) }
+    SideEffect { sliderState.value = positionMs.toFloat() }
     Slider(
         state = sliderState,
+        onValueChange = { onSeekChange(it.toLong()) },
+        onValueChangeFinished = onSeekFinished,
         modifier = Modifier.padding(16.dp),
-        onValueChange = {
-            sliderState.value = it
-        },
-        onValueChangeFinished = {
-            changeProgressAction(sliderState.value.toLong())
-        },
         thumb = {
             Box(
                 Modifier
@@ -226,6 +244,6 @@ private fun PlayerSlider(
                     inactiveTrackColor = Color.White,
                 ),
             )
-        }
+        },
     )
 }

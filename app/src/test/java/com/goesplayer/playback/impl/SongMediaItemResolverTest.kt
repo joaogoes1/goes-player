@@ -3,6 +3,7 @@ package com.goesplayer.playback.impl
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.library.FakeLibraryRepository
 import com.goesplayer.library.song
 import kotlinx.coroutines.runBlocking
@@ -15,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 class SongMediaItemResolverTest {
 
     private val library = FakeLibraryRepository().apply { songs.value = listOf(song(1), song(2), song(3)) }
-    private val resolver = SongMediaItemResolver(library)
+    private val resolver = SongMediaItemResolver(ApplicationProvider.getApplicationContext(), library)
 
     private fun request(vararg ids: String) = ids.map { MediaItem.Builder().setMediaId(it).build() }
 

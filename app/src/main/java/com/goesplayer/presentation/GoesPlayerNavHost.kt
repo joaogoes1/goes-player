@@ -1,6 +1,5 @@
 package com.goesplayer.presentation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,9 +15,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.goesplayer.presentation.home.HomeRoute
-import com.goesplayer.presentation.player.PlayerRoute
 import com.goesplayer.library.impl.navigation.libraryGraph
 import com.goesplayer.library.toRoute
+import com.goesplayer.playback.PlayerRoute
+import com.goesplayer.playback.impl.navigation.playerGraph
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.PlaylistDetailRoute
@@ -29,7 +29,6 @@ private const val ADD_TO_PLAYLIST_MESSAGE_KEY = "add_to_playlist_message"
 private const val TRANSITION_DURATION_MS = 400
 
 object GoesPlayerDestinations {
-    const val PLAYER_ROUTE = "player"
     const val HOME_ROUTE = "home"
 }
 
@@ -55,7 +54,7 @@ fun GoesPlayerNavGraph(
                 entry.savedStateHandle.getStateFlow<UserMessage<AddToPlaylistOutcome>?>(ADD_TO_PLAYLIST_MESSAGE_KEY, null)
             }.collectAsStateWithLifecycle()
             HomeRoute(
-                navigateToPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
+                navigateToPlayer = { navController.navigate(PlayerRoute) },
                 navigateToCollection = { navController.navigate(it.toRoute()) },
                 navigateToPlaylistDetails = { id -> navController.navigate(PlaylistDetailRoute(id.value)) },
                 navigateToAddToPlaylist = { id -> navController.navigate(AddToPlaylistRoute(listOf(id.value))) },
@@ -66,26 +65,17 @@ fun GoesPlayerNavGraph(
                 homeViewModel = hiltViewModel(),
             )
         }
-        composable(
-            route = GoesPlayerDestinations.PLAYER_ROUTE,
-            enterTransition = {
-                return@composable slideIntoContainer(
-                    AnimatedContentTransitionScope.SlideDirection.Up, tween(TRANSITION_DURATION_MS)
-                )
-            }
-        ) {
-            PlayerRoute(
-                viewModel = hiltViewModel(),
-                onBack = navController::navigateUp,
-            )
-        }
+        playerGraph(
+            onBack = navController::navigateUp,
+            transitionDurationMs = TRANSITION_DURATION_MS,
+        )
         libraryGraph(
             onBack = navController::navigateUp,
-            onOpenPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
+            onOpenPlayer = { navController.navigate(PlayerRoute) },
         )
         playlistsGraph(
             onBack = navController::navigateUp,
-            onOpenPlayer = { navController.navigate(GoesPlayerDestinations.PLAYER_ROUTE) },
+            onOpenPlayer = { navController.navigate(PlayerRoute) },
             onAddToPlaylistFinished = { outcome ->
                 if (outcome != null) {
                     navController.previousBackStackEntry?.savedStateHandle?.set(ADD_TO_PLAYLIST_MESSAGE_KEY, UserMessage(outcome))

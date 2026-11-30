@@ -1,16 +1,20 @@
 package com.goesplayer.playback.impl
 
+import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
+import com.goesplayer.R
 import com.goesplayer.library.LibraryRepository
 import com.goesplayer.library.SongId
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 @OptIn(UnstableApi::class)
 class SongMediaItemResolver @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val libraryRepository: LibraryRepository,
 ) {
     suspend fun resolve(mediaItems: List<MediaItem>): List<MediaItem> {
@@ -25,10 +29,12 @@ class SongMediaItemResolver @Inject constructor(
     ): MediaItemsWithStartPosition =
         resolveQueue(mediaItems, startIndex, startPositionMs, findSongs(mediaItems))
 
-    private suspend fun findSongs(mediaItems: List<MediaItem>): Map<SongId, MediaItem> =
-        libraryRepository
+    private suspend fun findSongs(mediaItems: List<MediaItem>): Map<SongId, MediaItem> {
+        val unknownArtist = context.getString(R.string.unknown_artist)
+        return libraryRepository
             .getSongs(mediaItems.mapNotNull { it.mediaId.toSongIdOrNull() })
-            .associate { it.id to it.toMediaItem() }
+            .associate { it.id to it.toMediaItem(unknownArtist) }
+    }
 }
 
 @OptIn(UnstableApi::class)
