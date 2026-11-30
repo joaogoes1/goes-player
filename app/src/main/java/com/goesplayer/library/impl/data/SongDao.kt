@@ -43,7 +43,7 @@ interface SongDao {
 
     @Query(
         "SELECT artist_id AS id, MIN(artist) AS name, COUNT(*) AS songCount FROM song " +
-            "GROUP BY artist_id ORDER BY name COLLATE NOCASE"
+            "GROUP BY artist_id ORDER BY name COLLATE NOCASE, id"
     )
     fun observeArtists(): Flow<List<ArtistRow>>
 

@@ -7,13 +7,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.library.Song
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.ui.artists.ArtistsTabRoute
 import com.goesplayer.library.impl.ui.songs.SongsTabRoute
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
 import com.goesplayer.presentation.components.UserMessage
 import com.goesplayer.presentation.home.tabs.AlbumTab
-import com.goesplayer.presentation.home.tabs.ArtistTab
 import com.goesplayer.presentation.home.tabs.FolderTab
 import com.goesplayer.presentation.home.tabs.GenreTab
 import com.goesplayer.presentation.home.tabs.StartTab
@@ -48,7 +48,7 @@ fun HomeRoute(
                 onOpenPlayer = navigateToPlayer,
                 onOpenAddToPlaylist = navigateToAddToPlaylist,
             )
-            HomeTab.Artists -> ArtistTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Artists -> ArtistsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Albums -> AlbumTab(openCollection = navigateToCollection, songList = songs)
             HomeTab.Genres -> GenreTab(openCollection = navigateToCollection, songList = songs)
             HomeTab.Folders -> FolderTab(openCollection = navigateToCollection, songList = songs)

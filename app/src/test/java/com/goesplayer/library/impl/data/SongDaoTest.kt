@@ -94,6 +94,16 @@ class SongDaoTest {
     }
 
     @Test
+    fun observeArtists_withTheSameName_areOrderedById() = runBlocking {
+        insert(
+            mediaStoreSong(1, artist = "Pitty", artistId = 9),
+            mediaStoreSong(2, artist = "Pitty", artistId = 4),
+        )
+
+        assertEquals(listOf(4L, 9L), songDao.observeArtists().first().map { it.id })
+    }
+
+    @Test
     fun observeAlbums_groupsByAlbumId() = runBlocking {
         insert(
             mediaStoreSong(1, album = "B", albumId = 20, artist = "Zeca"),
