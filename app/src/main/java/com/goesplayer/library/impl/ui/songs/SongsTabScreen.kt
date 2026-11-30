@@ -52,7 +52,10 @@ fun SongsTabScreen(
     when (uiState) {
         SongsUiState.Loading -> LoadingScreen()
         is SongsUiState.Loaded -> {
-            val items = remember(uiState.songs) { uiState.songs.map { it.toItemView() } }
+            val unknownArtist = stringResource(R.string.unknown_artist)
+            val items = remember(uiState.songs, unknownArtist) {
+                uiState.songs.map { it.toItemView(unknownArtist) }
+            }
             uiState.optionsSong?.let { song ->
                 SongOptionsDialog(
                     onAddToPlaylistClick = { onAddToPlaylistClick(song.id) },

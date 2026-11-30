@@ -55,20 +55,20 @@ class CollectionViewModelTest {
     fun artist_showsItsNameAndSongs() = runTest {
         val viewModel = viewModel(SongCollection.ByArtist(ArtistId(1)))
 
-        assertEquals("Pitty", viewModel.loaded().title)
+        assertEquals(CollectionTitle.Named("Pitty"), viewModel.loaded().title)
         assertEquals(songIds(1, 2), viewModel.loaded().songs.map { it.id })
     }
 
     @Test
     fun album_showsItsTitle() = runTest {
-        assertEquals("Outro Álbum", viewModel(SongCollection.ByAlbum(AlbumId(2))).loaded().title)
+        assertEquals(CollectionTitle.Named("Outro Álbum"), viewModel(SongCollection.ByAlbum(AlbumId(2))).loaded().title)
     }
 
     @Test
     fun genre_showsItsName() = runTest {
         val viewModel = viewModel(SongCollection.ByGenre("Pop"))
 
-        assertEquals("Pop", viewModel.loaded().title)
+        assertEquals(CollectionTitle.Named("Pop"), viewModel.loaded().title)
         assertEquals(songIds(3), viewModel.loaded().songs.map { it.id })
     }
 
@@ -76,7 +76,7 @@ class CollectionViewModelTest {
     fun folderWithARepeatedName_showsTheNameThatTellsItApart() = runTest {
         val viewModel = viewModel(SongCollection.ByFolder("Music/Teste A"))
 
-        assertEquals("Music/Teste A", viewModel.loaded().title)
+        assertEquals(CollectionTitle.Named("Music/Teste A"), viewModel.loaded().title)
         assertEquals(songIds(1, 2), viewModel.loaded().songs.map { it.id })
     }
 
@@ -85,14 +85,45 @@ class CollectionViewModelTest {
         library.folders.value = listOf(Folder("Music/Samsung", "Samsung", 1))
         library.songs.value = listOf(song(4, folderPath = "Music/Samsung"))
 
-        assertEquals("Samsung", viewModel(SongCollection.ByFolder("Music/Samsung")).loaded().title)
+        val title = viewModel(SongCollection.ByFolder("Music/Samsung")).loaded().title
+
+        assertEquals(CollectionTitle.Named("Samsung"), title)
     }
 
     @Test
     fun folderNotYetGrouped_usesTheSongFolderName() = runTest {
         library.folders.value = emptyList()
 
-        assertEquals("Teste A", viewModel(SongCollection.ByFolder("Download/Teste A")).loaded().title)
+        val title = viewModel(SongCollection.ByFolder("Download/Teste A")).loaded().title
+
+        assertEquals(CollectionTitle.Named("Teste A"), title)
+    }
+
+    @Test
+    fun artistWithoutAName_isUnknown() = runTest {
+        library.songs.value = listOf(song(5, artist = null).copy(artistId = ArtistId(9)))
+
+        assertEquals(CollectionTitle.UnknownArtist, viewModel(SongCollection.ByArtist(ArtistId(9))).loaded().title)
+    }
+
+    @Test
+    fun artistTitle_usesTheSmallestNameEvenIfTheFirstSongHasNone() = runTest {
+        library.songs.value = listOf(
+            song(5, title = "A", artist = null).copy(artistId = ArtistId(9)),
+            song(6, title = "B", artist = "Pitty").copy(artistId = ArtistId(9)),
+            song(7, title = "C", artist = "PITTY").copy(artistId = ArtistId(9)),
+        )
+
+        val title = viewModel(SongCollection.ByArtist(ArtistId(9))).loaded().title
+
+        assertEquals(CollectionTitle.Named("PITTY"), title)
+    }
+
+    @Test
+    fun albumWithoutATitle_isUnknown() = runTest {
+        library.songs.value = listOf(song(5, album = null).copy(albumId = AlbumId(9)))
+
+        assertEquals(CollectionTitle.UnknownAlbum, viewModel(SongCollection.ByAlbum(AlbumId(9))).loaded().title)
     }
 
     @Test

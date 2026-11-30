@@ -30,12 +30,12 @@ class ArtistsViewModelTest {
     }
 
     @Test
-    fun unknownArtist_isHidden() = runTest {
+    fun unknownArtist_isShown() = runTest {
         collectInBackground(viewModel.uiState)
 
-        library.artists.value = listOf(Artist(ArtistId(1), "<unknown>", 2), Artist(ArtistId(2), "Pitty", 3))
+        library.artists.value = listOf(Artist(ArtistId(1), null, 2), Artist(ArtistId(2), "Pitty", 3))
 
-        assertEquals(listOf("Pitty"), viewModel.loaded().artists.map { it.name })
+        assertEquals(listOf(null, "Pitty"), viewModel.loaded().artists.map { it.name })
     }
 
     @Test

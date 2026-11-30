@@ -55,7 +55,9 @@ class RoomLibraryRepository @Inject constructor(
         songDao.observeArtists().map { rows -> rows.map { Artist(ArtistId(it.id), it.name, it.songCount) } }
 
     override fun observeAlbums(): Flow<List<Album>> =
-        songDao.observeAlbums().map { rows -> rows.map { Album(AlbumId(it.id), it.title, it.artist, it.songCount) } }
+        songDao.observeAlbums().map { rows ->
+            rows.map { Album(AlbumId(it.id), it.title, it.artist, it.songCount, mediaStoreUri(it.artworkMediaStoreId)) }
+        }
 
     override fun observeGenres(): Flow<List<Genre>> =
         songDao.observeGenres().map { rows -> rows.map { Genre(it.name, it.songCount) } }
@@ -73,13 +75,16 @@ internal fun SongEntity.toSong(): Song =
     Song(
         id = SongId(id),
         title = title,
-        artist = artist,
+        artist = artist.takeUnless { it == MediaStore.UNKNOWN_STRING },
         artistId = ArtistId(artistId),
-        album = album,
+        album = album.takeUnless { it == MediaStore.UNKNOWN_STRING },
         albumId = AlbumId(albumId),
         genre = genre,
         durationMs = durationMs,
-        uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaStoreId).toString(),
+        uri = mediaStoreUri(mediaStoreId),
         folderPath = folderPath,
         folderName = folderName,
     )
+
+private fun mediaStoreUri(mediaStoreId: Long): String =
+    ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaStoreId).toString()

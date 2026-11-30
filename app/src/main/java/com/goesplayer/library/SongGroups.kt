@@ -8,15 +8,16 @@ value class AlbumId(val value: Long)
 
 data class Artist(
     val id: ArtistId,
-    val name: String,
+    val name: String?,
     val songCount: Int,
 )
 
 data class Album(
     val id: AlbumId,
-    val title: String,
-    val artist: String,
+    val title: String?,
+    val artist: String?,
     val songCount: Int,
+    val artworkUri: String,
 )
 
 data class Genre(

@@ -1,6 +1,5 @@
 package com.goesplayer.library.impl.ui.artists
 
-import android.provider.MediaStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.goesplayer.library.LibraryRepository
@@ -17,8 +16,6 @@ class ArtistsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<ArtistsUiState> = libraryRepository.observeArtists()
-        .map { artists ->
-            ArtistsUiState.Loaded(artists = artists.filter { it.name != MediaStore.UNKNOWN_STRING })
-        }
+        .map { artists -> ArtistsUiState.Loaded(artists = artists) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArtistsUiState.Loading)
 }

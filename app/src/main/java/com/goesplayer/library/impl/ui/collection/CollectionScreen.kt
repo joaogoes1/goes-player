@@ -53,11 +53,12 @@ fun CollectionScreen(
         }
 
         is CollectionUiState.Loaded -> {
-            val items = remember(uiState.songs) { uiState.songs.map { it.toItemView() } }
+            val unknownArtist = stringResource(R.string.unknown_artist)
+            val items = remember(uiState.songs, unknownArtist) { uiState.songs.map { it.toItemView(unknownArtist) } }
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text(uiState.title) },
+                        title = { Text(uiState.title.text()) },
                         colors = TopAppBarDefaults.topAppBarColors().copy(
                             containerColor = MaterialTheme.colorScheme.background,
                         ),
@@ -75,4 +76,11 @@ fun CollectionScreen(
             }
         }
     }
+}
+
+@Composable
+private fun CollectionTitle.text(): String = when (this) {
+    is CollectionTitle.Named -> text
+    CollectionTitle.UnknownArtist -> stringResource(R.string.unknown_artist)
+    CollectionTitle.UnknownAlbum -> stringResource(R.string.unknown_album)
 }

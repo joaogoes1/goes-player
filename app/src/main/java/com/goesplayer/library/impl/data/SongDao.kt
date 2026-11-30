@@ -1,5 +1,6 @@
 package com.goesplayer.library.impl.data
 
+import android.provider.MediaStore
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -10,9 +11,15 @@ import com.goesplayer.core.database.library.LibrarySyncStateEntity
 import com.goesplayer.core.database.library.SongEntity
 import kotlinx.coroutines.flow.Flow
 
-data class ArtistRow(val id: Long, val name: String, val songCount: Int)
+data class ArtistRow(val id: Long, val name: String?, val songCount: Int)
 
-data class AlbumRow(val id: Long, val title: String, val artist: String, val songCount: Int)
+data class AlbumRow(
+    val id: Long,
+    val title: String?,
+    val artist: String?,
+    val songCount: Int,
+    val artworkMediaStoreId: Long,
+)
 
 data class GenreRow(val name: String, val songCount: Int)
 
@@ -42,14 +49,18 @@ interface SongDao {
     fun observeByFolder(folderPath: String): Flow<List<SongEntity>>
 
     @Query(
-        "SELECT artist_id AS id, MIN(artist) AS name, COUNT(*) AS songCount FROM song " +
-            "GROUP BY artist_id ORDER BY name COLLATE NOCASE, id"
+        "SELECT artist_id AS id, MIN(NULLIF(artist, '$UNKNOWN')) AS name, COUNT(*) AS songCount FROM song " +
+            "GROUP BY artist_id ORDER BY name IS NULL, name COLLATE NOCASE, id"
     )
     fun observeArtists(): Flow<List<ArtistRow>>
 
     @Query(
-        "SELECT album_id AS id, MIN(album) AS title, MIN(artist) AS artist, COUNT(*) AS songCount FROM song " +
-            "GROUP BY album_id ORDER BY title COLLATE NOCASE"
+        "SELECT album_id AS id, MIN(NULLIF(album, '$UNKNOWN')) AS title, " +
+            "MIN(NULLIF(artist, '$UNKNOWN')) AS artist, COUNT(*) AS songCount, " +
+            "(SELECT cover.media_store_id FROM song AS cover WHERE cover.album_id = song.album_id " +
+            "ORDER BY cover.title COLLATE NOCASE, cover.id LIMIT 1) AS artworkMediaStoreId " +
+            "FROM song GROUP BY album_id " +
+            "ORDER BY MIN(NULLIF(album, '$UNKNOWN')) IS NULL, title COLLATE NOCASE, id"
     )
     fun observeAlbums(): Flow<List<AlbumRow>>
 
@@ -97,5 +108,6 @@ interface SongDao {
 
     companion object {
         const val MAX_IDS_PER_QUERY = 500
+        private const val UNKNOWN = MediaStore.UNKNOWN_STRING
     }
 }

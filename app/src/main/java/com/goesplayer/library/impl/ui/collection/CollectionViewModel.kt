@@ -45,7 +45,10 @@ class CollectionViewModel @Inject constructor(
         if (songs.isEmpty()) {
             CollectionUiState.Gone
         } else {
-            CollectionUiState.Loaded(title = folderTitle ?: songs.title(), songs = songs)
+            CollectionUiState.Loaded(
+                title = folderTitle?.let(CollectionTitle::Named) ?: songs.title(),
+                songs = songs,
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CollectionUiState.Loading)
 
@@ -57,10 +60,12 @@ class CollectionViewModel @Inject constructor(
         playbackController.play(queue, startIndex)
     }
 
-    private fun List<Song>.title(): String = when (collection) {
-        is SongCollection.ByArtist -> first().artist
-        is SongCollection.ByAlbum -> first().album
-        is SongCollection.ByGenre -> collection.name
-        is SongCollection.ByFolder -> first().folderName ?: collection.path
+    private fun List<Song>.title(): CollectionTitle = when (collection) {
+        is SongCollection.ByArtist ->
+            mapNotNull { it.artist }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownArtist
+        is SongCollection.ByAlbum ->
+            mapNotNull { it.album }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownAlbum
+        is SongCollection.ByGenre -> CollectionTitle.Named(collection.name)
+        is SongCollection.ByFolder -> CollectionTitle.Named(first().folderName ?: collection.path)
     }
 }

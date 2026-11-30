@@ -94,24 +94,52 @@ class SongDaoTest {
     }
 
     @Test
-    fun observeArtists_withTheSameName_areOrderedById() = runBlocking {
+    fun observeAlbums_groupsByAlbumId() = runBlocking {
         insert(
-            mediaStoreSong(1, artist = "Pitty", artistId = 9),
-            mediaStoreSong(2, artist = "Pitty", artistId = 4),
+            mediaStoreSong(11, album = "B", albumId = 20, artist = "Zeca"),
+            mediaStoreSong(12, album = "B", albumId = 20, artist = "Zeca"),
+            mediaStoreSong(13, album = "A", albumId = 21, artist = "Ana"),
         )
 
-        assertEquals(listOf(4L, 9L), songDao.observeArtists().first().map { it.id })
+        assertEquals(
+            listOf(AlbumRow(21, "A", "Ana", 1, 13), AlbumRow(20, "B", "Zeca", 2, 11)),
+            songDao.observeAlbums().first(),
+        )
     }
 
     @Test
-    fun observeAlbums_groupsByAlbumId() = runBlocking {
+    fun unknownNames_onlyWhenNoSongHasOne() = runBlocking {
         insert(
-            mediaStoreSong(1, album = "B", albumId = 20, artist = "Zeca"),
-            mediaStoreSong(2, album = "B", albumId = 20, artist = "Zeca"),
-            mediaStoreSong(3, album = "A", albumId = 21, artist = "Ana"),
+            mediaStoreSong(11, artist = "<unknown>", artistId = 3, album = "Mix", albumId = 20),
+            mediaStoreSong(12, artist = "Pitty", artistId = 3, album = "Mix", albumId = 20),
+            mediaStoreSong(13, artist = "<unknown>", artistId = 4, album = "<unknown>", albumId = 21),
         )
 
-        assertEquals(listOf(AlbumRow(21, "A", "Ana", 1), AlbumRow(20, "B", "Zeca", 2)), songDao.observeAlbums().first())
+        assertEquals(listOf(ArtistRow(3, "Pitty", 2), ArtistRow(4, null, 1)), songDao.observeArtists().first())
+        val albums = songDao.observeAlbums().first()
+        assertEquals(listOf("Mix" to "Pitty", null to null), albums.map { it.title to it.artist })
+    }
+
+    @Test
+    fun unknownNames_comeLast() = runBlocking {
+        insert(
+            mediaStoreSong(11, artist = "<unknown>", artistId = 1, album = "<unknown>", albumId = 1),
+            mediaStoreSong(12, artist = "Zeca", artistId = 2, album = "Zumbi", albumId = 2),
+            mediaStoreSong(13, artist = "ana", artistId = 3, album = "abertura", albumId = 3),
+        )
+
+        assertEquals(listOf("ana", "Zeca", null), songDao.observeArtists().first().map { it.name })
+        assertEquals(listOf("abertura", "Zumbi", null), songDao.observeAlbums().first().map { it.title })
+    }
+
+    @Test
+    fun observeAlbums_artworkComesFromTheFirstSongByTitle() = runBlocking {
+        insert(
+            mediaStoreSong(5, title = "Zumbi", albumId = 20),
+            mediaStoreSong(9, title = "abertura", albumId = 20),
+        )
+
+        assertEquals(9L, songDao.observeAlbums().first().single().artworkMediaStoreId)
     }
 
     @Test

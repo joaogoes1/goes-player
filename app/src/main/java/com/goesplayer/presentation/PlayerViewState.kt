@@ -10,7 +10,7 @@ sealed class PlayerViewState {
     data object Loading : PlayerViewState()
     data class Success(
         val songName: String,
-        val artist: String,
+        val artist: String?,
         val album: Uri?,
         val durationInMs: Long,
         val isPlaying: Boolean,

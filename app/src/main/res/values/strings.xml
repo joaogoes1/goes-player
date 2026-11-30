@@ -44,6 +44,8 @@
     <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
     <string name="duplicate_song_dialog_title">Música já está na playlist</string>
     <string name="duplicate_song_dialog_text">%1$s já está na playlist %2$s. Deseja adicionar de novo?</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_album">Álbum desconhecido</string>
     <string name="songs_list_title">Músicas</string>
     <string name="remove_from_playlist_dialog_title">Remover da playlist</string>
     <string name="remove_from_playlist_dialog_text">Remover %1$s da playlist %2$s?</string>

@@ -99,7 +99,7 @@ fun PlayerScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                     Text(
-                        text = currentState.artist,
+                        text = currentState.artist ?: stringResource(R.string.unknown_artist),
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         style = MaterialTheme.typography.titleSmall,
                     )

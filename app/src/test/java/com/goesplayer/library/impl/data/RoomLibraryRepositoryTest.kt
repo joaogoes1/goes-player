@@ -3,6 +3,7 @@ package com.goesplayer.library.impl.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.Album
 import com.goesplayer.library.AlbumId
 import com.goesplayer.library.Artist
 import com.goesplayer.library.ArtistId
@@ -85,6 +86,16 @@ class RoomLibraryRepositoryTest {
     }
 
     @Test
+    fun song_withoutArtistOrAlbum_hasNoNames() = runBlocking {
+        insert(listOf(mediaStoreSong(19, artist = "<unknown>", album = "<unknown>")))
+
+        val song = repository.observeSongs().first().single()
+
+        assertEquals(null, song.artist)
+        assertEquals(null, song.album)
+    }
+
+    @Test
     fun songsOfACollection() = runBlocking {
         insert(
             listOf(
@@ -107,5 +118,20 @@ class RoomLibraryRepositoryTest {
         insert(listOf(mediaStoreSong(1, artist = "Ana", artistId = 5), mediaStoreSong(2, artist = "Ana", artistId = 5)))
 
         assertEquals(listOf(Artist(ArtistId(5), "Ana", 2)), repository.observeArtists().first())
+    }
+
+    @Test
+    fun albums_useTheArtworkOfTheirFirstSong() = runBlocking {
+        insert(
+            listOf(
+                mediaStoreSong(31, title = "A", album = "Admirável", albumId = 6),
+                mediaStoreSong(19, title = "B", album = "Admirável", albumId = 6),
+            )
+        )
+
+        assertEquals(
+            listOf(Album(AlbumId(6), "Admirável", "Artist", 2, "content://media/external/audio/media/31")),
+            repository.observeAlbums().first(),
+        )
     }
 }

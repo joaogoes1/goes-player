@@ -65,7 +65,10 @@ fun PlaylistDetailScreen(
         }
 
         is PlaylistDetailUiState.Loaded -> {
-            val items = remember(uiState.entries) { uiState.entries.map { it.toItemView() } }
+            val unknownArtist = stringResource(R.string.unknown_artist)
+            val items = remember(uiState.entries, unknownArtist) {
+                uiState.entries.map { it.toItemView(unknownArtist) }
+            }
             uiState.entryToRemove?.let {
                 RemoveEntryDialog(it, uiState.name, onConfirmRemove, onDismissRemove)
             }
@@ -102,11 +105,11 @@ fun PlaylistDetailScreen(
     }
 }
 
-private fun PlaylistEntry.toItemView() =
+private fun PlaylistEntry.toItemView(unknownArtist: String) =
     DoubleTextWithAlbumItemView(
         id = position.toLong(),
         name = song.title,
-        artist = song.artist,
+        artist = song.artist ?: unknownArtist,
         uri = song.uri.toUri(),
         thumb = null,
     )

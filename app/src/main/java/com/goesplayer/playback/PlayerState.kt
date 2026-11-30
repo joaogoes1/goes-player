@@ -13,7 +13,7 @@ data class PlayerState(
 data class NowPlaying(
     val songId: SongId,
     val title: String,
-    val artist: String,
+    val artist: String?,
     val artworkUri: String?,
 )
 

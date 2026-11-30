@@ -136,7 +136,7 @@ private fun MediaItem.toNowPlaying(): NowPlaying? {
     return NowPlaying(
         songId = songId,
         title = mediaMetadata.title?.toString().orEmpty(),
-        artist = mediaMetadata.artist?.toString().orEmpty(),
+        artist = mediaMetadata.artist?.toString(),
         artworkUri = mediaMetadata.artworkUri?.toString(),
     )
 }

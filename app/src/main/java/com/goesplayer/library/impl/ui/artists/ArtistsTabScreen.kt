@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
-import com.goesplayer.library.Artist
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongCollection
 import com.goesplayer.presentation.components.LoadingScreen
@@ -32,11 +31,12 @@ fun ArtistsTabScreen(
     when (uiState) {
         ArtistsUiState.Loading -> LoadingScreen()
         is ArtistsUiState.Loaded -> {
+            val unknownArtist = stringResource(R.string.unknown_artist)
             SingleTextList(
                 title = stringResource(R.string.artist_fragment_title),
                 items = uiState.artists,
                 key = { it.id.value },
-                text = Artist::name,
+                text = { it.name ?: unknownArtist },
                 emptyStateMessage = stringResource(R.string.artist_tab_empty_state_message),
                 onClick = { onArtistClick(it.id) },
             )

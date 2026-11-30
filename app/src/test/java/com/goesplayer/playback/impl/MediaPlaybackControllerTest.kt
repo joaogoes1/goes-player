@@ -127,7 +127,7 @@ class MediaPlaybackControllerTest {
         deliverPlayerEvents()
 
         val state = controller.state.value
-        assertEquals(NowPlaying(SongId(7), "", "", null), state.nowPlaying)
+        assertEquals(NowPlaying(SongId(7), "", null, null), state.nowPlaying)
         assertTrue(state.isPlaying)
         assertTrue(state.shuffleEnabled)
         assertTrue(state.durationMs > 0)

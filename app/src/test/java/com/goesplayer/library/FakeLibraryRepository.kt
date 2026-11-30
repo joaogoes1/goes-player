@@ -44,8 +44,8 @@ class FakeLibraryRepository : LibraryRepository {
 fun song(
     id: Long,
     title: String = "Song $id",
-    artist: String = "Artist",
-    album: String = "Album",
+    artist: String? = "Artist",
+    album: String? = "Album",
     genre: String? = "Rock",
     folderPath: String? = "Music",
 ) = Song(

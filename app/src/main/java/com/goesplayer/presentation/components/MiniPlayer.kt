@@ -75,7 +75,7 @@ fun MiniPlayer(
                         style = MaterialTheme.typography.labelLarge,
                     )
                     Text(
-                        currentState.artist,
+                        currentState.artist ?: stringResource(R.string.unknown_artist),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
