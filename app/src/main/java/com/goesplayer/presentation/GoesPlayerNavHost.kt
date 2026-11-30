@@ -35,12 +35,10 @@ object GoesPlayerDestinations {
 
 @Composable
 fun GoesPlayerNavGraph(
-    activityViewModel: MainActivityViewModel,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: String = GoesPlayerDestinations.HOME_ROUTE,
 ) {
-    val songs by activityViewModel.songs.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -65,7 +63,6 @@ fun GoesPlayerNavGraph(
                 onAddToPlaylistMessageShown = { id ->
                     entry.savedStateHandle.clearMessageIfShown(ADD_TO_PLAYLIST_MESSAGE_KEY, id)
                 },
-                songs = songs,
                 homeViewModel = hiltViewModel(),
             )
         }

@@ -4,18 +4,17 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.goesplayer.library.Song
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.albums.AlbumsTabRoute
 import com.goesplayer.library.impl.ui.artists.ArtistsTabRoute
+import com.goesplayer.library.impl.ui.folders.FoldersTabRoute
 import com.goesplayer.library.impl.ui.genres.GenresTabRoute
 import com.goesplayer.library.impl.ui.songs.SongsTabRoute
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
 import com.goesplayer.presentation.components.UserMessage
-import com.goesplayer.presentation.home.tabs.FolderTab
 import com.goesplayer.presentation.home.tabs.StartTab
 
 @Composable
@@ -26,7 +25,6 @@ fun HomeRoute(
     navigateToAddToPlaylist: (SongId) -> Unit,
     addToPlaylistMessage: UserMessage<AddToPlaylistOutcome>?,
     onAddToPlaylistMessageShown: (Long) -> Unit,
-    songs: List<Song>,
     homeViewModel: HomeViewModel,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -51,7 +49,7 @@ fun HomeRoute(
             HomeTab.Artists -> ArtistsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Albums -> AlbumsTabRoute(onOpenCollection = navigateToCollection)
             HomeTab.Genres -> GenresTabRoute(onOpenCollection = navigateToCollection)
-            HomeTab.Folders -> FolderTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Folders -> FoldersTabRoute(onOpenCollection = navigateToCollection)
         }
     }
 }

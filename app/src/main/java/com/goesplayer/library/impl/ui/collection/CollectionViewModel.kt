@@ -9,7 +9,7 @@ import com.goesplayer.library.LibraryRepository
 import com.goesplayer.library.Song
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
-import com.goesplayer.library.impl.ui.displayNames
+import com.goesplayer.library.impl.ui.withDisplayNames
 import com.goesplayer.library.toCollection
 import com.goesplayer.playback.PlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,7 +33,7 @@ class CollectionViewModel @Inject constructor(
 
     private val folderTitle: Flow<String?> = when (collection) {
         is SongCollection.ByFolder -> libraryRepository.observeFolders().map { folders ->
-            folders.zip(folders.displayNames()).firstOrNull { (folder, _) -> folder.path == collection.path }?.second
+            folders.withDisplayNames().firstOrNull { (folder, _) -> folder.path == collection.path }?.second
         }
         else -> flowOf(null)
     }

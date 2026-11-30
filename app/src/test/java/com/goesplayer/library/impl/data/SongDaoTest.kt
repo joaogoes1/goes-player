@@ -168,6 +168,13 @@ class SongDaoTest {
     }
 
     @Test
+    fun observeFolders_ignoreCaseWhenOrdering() = runBlocking {
+        insert(mediaStoreSong(1, folderPath = "Music/beta"), mediaStoreSong(2, folderPath = "Music/Alpha"))
+
+        assertEquals(listOf("Alpha", "beta"), songDao.observeFolders().first().map { it.name })
+    }
+
+    @Test
     fun observeFolders_groupsByPathAndSkipsSongsWithoutFolder() = runBlocking {
         insert(
             mediaStoreSong(1, folderPath = "Music/Teste A"),

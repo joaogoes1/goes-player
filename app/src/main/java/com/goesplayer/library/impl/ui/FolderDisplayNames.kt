@@ -2,6 +2,8 @@ package com.goesplayer.library.impl.ui
 
 import com.goesplayer.library.Folder
 
+internal fun List<Folder>.withDisplayNames(): List<Pair<Folder, String>> = zip(displayNames())
+
 internal fun List<Folder>.displayNames(): List<String> {
     val segmentsByPath = associate { folder ->
         folder.path to folder.path.split('/').filter { it.isNotEmpty() }
