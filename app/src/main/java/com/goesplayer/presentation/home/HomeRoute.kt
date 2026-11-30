@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.library.Song
+import com.goesplayer.library.SongCollection
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsTabRoute
-import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.home.tabs.AlbumTab
 import com.goesplayer.presentation.home.tabs.ArtistTab
 import com.goesplayer.presentation.home.tabs.FolderTab
@@ -19,7 +19,7 @@ import com.goesplayer.presentation.home.tabs.StartTab
 @Composable
 fun HomeRoute(
     navigateToPlayer: () -> Unit,
-    navigateToMusicList: (MusicListRouteConfig) -> Unit,
+    navigateToCollection: (SongCollection) -> Unit,
     navigateToPlaylistDetails: (PlaylistId) -> Unit,
     songs: List<Song>,
     homeViewModel: HomeViewModel,
@@ -53,10 +53,10 @@ fun HomeRoute(
                 getPlaylistsAction = homeViewModel::getPlaylist,
                 songList = songs,
             )
-            HomeTab.Artists -> ArtistTab(openArtistMusics = navigateToMusicList, songList = songs)
-            HomeTab.Albums -> AlbumTab(openAlbumMusics = navigateToMusicList, songList = songs)
-            HomeTab.Genres -> GenreTab(openGenreMusics = navigateToMusicList, songList = songs)
-            HomeTab.Folders -> FolderTab(openFolderMusics = navigateToMusicList, songList = songs)
+            HomeTab.Artists -> ArtistTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Albums -> AlbumTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Genres -> GenreTab(openCollection = navigateToCollection, songList = songs)
+            HomeTab.Folders -> FolderTab(openCollection = navigateToCollection, songList = songs)
         }
     }
 }

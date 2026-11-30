@@ -4,13 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
 import com.goesplayer.library.Song
-import com.goesplayer.library.impl.data.MusicFolder
-import com.goesplayer.presentation.MusicListRouteConfig
+import com.goesplayer.library.Folder
+import com.goesplayer.library.SongCollection
+import com.goesplayer.library.impl.ui.displayNames
 import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun FolderTab(
-    openFolderMusics: (MusicListRouteConfig) -> Unit,
+    openCollection: (SongCollection) -> Unit,
     songList: List<Song>,
 ) {
     val foldersList = songList.filterFolders()
@@ -21,35 +22,13 @@ fun FolderTab(
         key = { (folder, _) -> folder.path },
         text = { (_, name) -> name },
         emptyStateMessage = stringResource(R.string.folder_tab_empty_state_message),
-        onClick = { (folder, name) ->
-            openFolderMusics(MusicListRouteConfig(pageTitle = name, folder = folder.path))
-        },
+        onClick = { (folder, _) -> openCollection(SongCollection.ByFolder(folder.path)) },
     )
 }
 
-private fun List<Song>.filterFolders(): List<MusicFolder> =
+private fun List<Song>.filterFolders(): List<Folder> =
     this
-        .mapNotNull { music ->
-            val path = music.folderPath ?: return@mapNotNull null
-            MusicFolder(path = path, name = music.folderName ?: path)
-        }
-        .distinctBy { it.path }
-        .sortedWith(compareBy<MusicFolder> { it.name.lowercase() }.thenBy { it.path })
-
-internal fun List<MusicFolder>.displayNames(): List<String> {
-    val segmentsByPath = associate { folder ->
-        folder.path to folder.path.split('/').filter { it.isNotEmpty() }
-    }
-    val foldersByName = groupBy { it.name }
-    return map { folder ->
-        val others = foldersByName.getValue(folder.name).filter { it.path != folder.path }
-        if (others.isEmpty()) return@map folder.name
-
-        val segments = segmentsByPath.getValue(folder.path)
-        val otherSegments = others.map { segmentsByPath.getValue(it.path) }
-        val size = (1..segments.size).firstOrNull { size ->
-            otherSegments.none { it.takeLast(size) == segments.takeLast(size) }
-        } ?: segments.size
-        segments.takeLast(size).joinToString("/").ifEmpty { folder.name }
-    }
-}
+        .filter { it.folderPath != null }
+        .groupBy { it.folderPath!! }
+        .map { (path, songs) -> Folder(path = path, name = songs.first().folderName ?: path, songCount = songs.size) }
+        .sortedWith(compareBy<Folder> { it.name.lowercase() }.thenBy { it.path })

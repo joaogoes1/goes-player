@@ -1,12 +1,12 @@
-package com.goesplayer.presentation.home.tabs
+package com.goesplayer.library.impl.ui
 
-import com.goesplayer.library.impl.data.MusicFolder
+import com.goesplayer.library.Folder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FolderDisplayNamesTest {
 
-    private fun folder(path: String) = MusicFolder(path = path, name = path.substringAfterLast('/'))
+    private fun folder(path: String) = Folder(path = path, name = path.substringAfterLast('/'), songCount = 1)
 
     @Test
     fun uniqueNames_areShownAsIs() {

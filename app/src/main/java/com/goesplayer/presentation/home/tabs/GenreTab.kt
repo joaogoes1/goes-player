@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
 import com.goesplayer.library.Song
-import com.goesplayer.presentation.MusicListRouteConfig
+import com.goesplayer.library.SongCollection
 import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun GenreTab(
-    openGenreMusics: (MusicListRouteConfig) -> Unit,
+    openCollection: (SongCollection) -> Unit,
     songList: List<Song>,
 ) {
     val genresList = songList.filterGenres()
@@ -19,9 +19,7 @@ fun GenreTab(
         key = { it },
         text = { it },
         emptyStateMessage = stringResource(R.string.genre_tab_empty_state_message),
-        onClick = { genre ->
-            openGenreMusics(MusicListRouteConfig(pageTitle = genre, genre = genre))
-        },
+        onClick = { openCollection(SongCollection.ByGenre(it)) },
     )
 }
 

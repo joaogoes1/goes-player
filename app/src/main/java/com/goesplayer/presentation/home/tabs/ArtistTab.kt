@@ -4,30 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
 import com.goesplayer.library.Song
-import com.goesplayer.presentation.MusicListRouteConfig
+import com.goesplayer.library.SongCollection
 import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun ArtistTab(
-    openArtistMusics: (MusicListRouteConfig) -> Unit,
+    openCollection: (SongCollection) -> Unit,
     songList: List<Song>
 ) {
-    val artistsList = songList.filterAlbums()
+    val artistsList = songList.filterArtists()
     SingleTextList(
         title = stringResource(R.string.artist_fragment_title),
         items = artistsList,
-        key = { it },
-        text = { it },
+        key = { it.artistId.value },
+        text = { it.artist },
         emptyStateMessage = stringResource(R.string.artist_tab_empty_state_message),
-        onClick = { artist ->
-            openArtistMusics(MusicListRouteConfig(pageTitle = artist, artist = artist))
-        },
+        onClick = { openCollection(SongCollection.ByArtist(it.artistId)) },
     )
 }
 
-private fun List<Song>.filterAlbums() =
+private fun List<Song>.filterArtists() =
     this
-        .map { it.artist }
-        .filter { it != "<unknown>" }
-        .sortedBy { it }
-        .distinct()
+        .filter { it.artist != "<unknown>" }
+        .distinctBy { it.artistId }
+        .sortedBy { it.artist }

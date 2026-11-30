@@ -10,8 +10,8 @@ import androidx.compose.ui.test.performClick
 import com.goesplayer.AppTheme
 import com.goesplayer.R
 import com.goesplayer.library.Song
+import com.goesplayer.library.SongCollection
 import com.goesplayer.library.song
-import com.goesplayer.presentation.MusicListRouteConfig
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +24,7 @@ class FolderTabTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val openedFolders = mutableListOf<MusicListRouteConfig>()
+    private val openedFolders = mutableListOf<SongCollection>()
 
     private fun music(id: Long, folderPath: String?, folderName: String?) =
         song(id, folderPath = folderPath).copy(folderName = folderName)
@@ -33,7 +33,7 @@ class FolderTabTest {
         composeTestRule.setContent {
             AppTheme {
                 FolderTab(
-                    openFolderMusics = { openedFolders += it },
+                    openCollection = { openedFolders += it },
                     songList = songs,
                 )
             }
@@ -60,25 +60,25 @@ class FolderTabTest {
     }
 
     @Test
-    fun clickOnFolder_opensItsSongsWithTheSameLabel() {
+    fun clickOnRepeatedFolderName_opensThatFolder() {
         setTab(songsOnDevice)
 
         composeTestRule.onNodeWithText("Music/Teste A").performClick()
 
         assertEquals(
-            listOf(MusicListRouteConfig(pageTitle = "Music/Teste A", folder = "Music/Teste A")),
+            listOf(SongCollection.ByFolder("Music/Teste A")),
             openedFolders,
         )
     }
 
     @Test
-    fun clickOnUniqueFolder_usesItsName() {
+    fun clickOnUniqueFolder_opensThatFolder() {
         setTab(songsOnDevice)
 
         composeTestRule.onNodeWithText("Samsung").performClick()
 
         assertEquals(
-            listOf(MusicListRouteConfig(pageTitle = "Samsung", folder = "Music/Samsung")),
+            listOf(SongCollection.ByFolder("Music/Samsung")),
             openedFolders,
         )
     }
