@@ -17,16 +17,12 @@ fun FolderTab(
     val folderNames = foldersList.displayNames()
     SingleTextList(
         title = stringResource(R.string.folder_fragment_title),
-        items = folderNames,
+        items = foldersList.zip(folderNames),
+        key = { (folder, _) -> folder.path },
+        text = { (_, name) -> name },
         emptyStateMessage = stringResource(R.string.folder_tab_empty_state_message),
-        onClick = { position ->
-            val folder = foldersList[position]
-            openFolderMusics(
-                MusicListRouteConfig(
-                    pageTitle = folderNames[position],
-                    folder = folder.path,
-                )
-            )
+        onClick = { (folder, name) ->
+            openFolderMusics(MusicListRouteConfig(pageTitle = name, folder = folder.path))
         },
     )
 }

@@ -16,11 +16,11 @@ fun ArtistTab(
     SingleTextList(
         title = stringResource(R.string.artist_fragment_title),
         items = artistsList,
+        key = { it },
+        text = { it },
         emptyStateMessage = stringResource(R.string.artist_tab_empty_state_message),
-        onClick = { position ->
-            openArtistMusics(
-                MusicListRouteConfig(pageTitle = artistsList[position], artist = artistsList[position])
-            )
+        onClick = { artist ->
+            openArtistMusics(MusicListRouteConfig(pageTitle = artist, artist = artist))
         },
     )
 }

@@ -33,7 +33,7 @@ import com.goesplayer.R
 import com.goesplayer.presentation.components.AlbumImage
 
 @Composable
-fun HomeTab() {
+fun StartTab() {
     Box(modifier = Modifier.fillMaxSize())  {
         Column(
             modifier = Modifier

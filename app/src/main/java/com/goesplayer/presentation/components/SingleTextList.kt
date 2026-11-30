@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,14 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SingleTextList(
-    onClick: (Int) -> Unit = {},
-    onLongClick: (Int) -> Unit = {},
+fun <T> SingleTextList(
     title: String,
     emptyStateMessage: String,
-    items: List<String>,
+    items: List<T>,
+    key: (T) -> Any,
+    text: (T) -> String,
+    onClick: (T) -> Unit = {},
+    onLongClick: (T) -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -43,21 +43,21 @@ fun SingleTextList(
             )
             if (items.isNotEmpty()) {
                 LazyColumn {
-                    itemsIndexed(items) { index, item ->
+                    itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .combinedClickable(
                                     onClick = {
-                                        onClick(index)
+                                        onClick(item)
                                     },
                                     onLongClick = {
-                                        onLongClick(index)
+                                        onLongClick(item)
                                     },
                                 )
                         ) {
                             Text(
-                                item,
+                                text(item),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         }

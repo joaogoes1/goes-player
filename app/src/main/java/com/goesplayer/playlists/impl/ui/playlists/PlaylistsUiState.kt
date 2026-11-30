@@ -1,0 +1,23 @@
+package com.goesplayer.playlists.impl.ui.playlists
+
+import com.goesplayer.playlists.Playlist
+
+sealed interface PlaylistsUiState {
+    data object Loading : PlaylistsUiState
+
+    data class Loaded(
+        val playlists: List<Playlist>,
+        val dialog: PlaylistsDialog = PlaylistsDialog.None,
+        val userMessage: PlaylistsMessage? = null,
+    ) : PlaylistsUiState
+}
+
+sealed interface PlaylistsDialog {
+    data object None : PlaylistsDialog
+    data class Create(val nameError: PlaylistNameError? = null) : PlaylistsDialog
+    data class ConfirmDelete(val playlist: Playlist) : PlaylistsDialog
+}
+
+enum class PlaylistNameError { Empty, Duplicate }
+
+enum class PlaylistsMessage { PlaylistDeleted }

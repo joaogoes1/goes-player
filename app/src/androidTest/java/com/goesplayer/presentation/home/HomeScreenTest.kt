@@ -1,6 +1,7 @@
 package com.goesplayer.presentation.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -10,15 +11,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import com.goesplayer.AppTheme
 import com.goesplayer.R
-import com.goesplayer.library.Song
-import com.goesplayer.library.SongId
 import com.goesplayer.playback.RepeatMode
-import com.goesplayer.playlists.Playlist
-import com.goesplayer.playlists.PlaylistId
-import com.goesplayer.presentation.MusicListRouteConfig
 import com.goesplayer.presentation.PlayerViewState
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import org.junit.Rule
 import org.junit.Test
 
@@ -91,41 +85,21 @@ class HomeScreenTest {
 
     @Composable
     private fun InitHomeScreen(
-        playSongs: (List<SongId>, Int) -> Unit = { _, _ -> },
-        createPlaylistAction: (String) -> Unit = {},
-        deletePlaylistAction: (PlaylistId) -> Boolean = { false },
-        showPlaylistDetailsAction: (Playlist) -> Unit = {},
-        addMusicToPlaylistAction: (Song, Playlist) -> Unit = { _, _ -> },
-        getPlaylistsAction: () -> Flow<SearchPlaylistsState> = { flow {} },
-        navigateToMusicList: (MusicListRouteConfig) -> Unit = {},
-        navigateToPlayer: () -> Unit = {},
-        skipToPreviousAction: () -> Unit = {},
-        playOrPauseAction: () -> Unit = {},
-        skipToNextAction: () -> Unit = {},
-        songList: List<Song> = emptyList(),
         playerViewState: State<PlayerViewState> = remember { derivedStateOf { PlayerViewState.None } },
-        playlistTabViewState: State<PlaylistTabViewState> = remember { derivedStateOf { PlaylistTabViewState.Loading } },
     ) {
         HomeScreen(
-            playSongs = playSongs,
-            createPlaylistAction = createPlaylistAction,
-            deletePlaylistAction = deletePlaylistAction,
-            showPlaylistDetailsAction = showPlaylistDetailsAction,
-            addMusicToPlaylistAction = addMusicToPlaylistAction,
-            getPlaylistsAction = getPlaylistsAction,
-            navigateToMusicList = navigateToMusicList,
-            navigateToPlayer = navigateToPlayer,
-            skipToPreviousAction = skipToPreviousAction,
-            playOrPauseAction = playOrPauseAction,
-            skipToNextAction = skipToNextAction,
-            songList = songList,
             playerViewState = playerViewState,
-            playlistTabViewState = playlistTabViewState,
+            snackbarHostState = remember { SnackbarHostState() },
             userMessage = null,
             onMessageShown = {},
             duplicateSongPrompt = null,
             onConfirmDuplicateSong = {},
             onDismissDuplicateSong = {},
+            navigateToPlayer = {},
+            skipToPreviousAction = {},
+            playOrPauseAction = {},
+            skipToNextAction = {},
+            tabContent = {},
         )
     }
 }

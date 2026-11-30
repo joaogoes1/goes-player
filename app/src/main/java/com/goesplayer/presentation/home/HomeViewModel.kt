@@ -6,9 +6,7 @@ import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
 import com.goesplayer.playback.PlaybackController
 import com.goesplayer.playlists.AddToPlaylistResult
-import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.Playlist
-import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistRepository
 import com.goesplayer.presentation.PlayerViewState
 import com.goesplayer.presentation.toPlayerViewState
@@ -31,10 +29,6 @@ class HomeViewModel @Inject constructor(
     private val playbackController: PlaybackController,
 ) : ViewModel() {
 
-    val playlistTabViewState: StateFlow<PlaylistTabViewState> = playlistRepository.observePlaylists()
-        .map<List<Playlist>, PlaylistTabViewState> { PlaylistTabViewState.Success(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaylistTabViewState.Loading)
-
     val playerViewState: StateFlow<PlayerViewState> = playbackController.state
         .map { it.toPlayerViewState() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerViewState.Loading)
@@ -55,21 +49,6 @@ class HomeViewModel @Inject constructor(
     fun skipToPrevious() = playbackController.skipToPrevious()
 
     fun skipToNext() = playbackController.skipToNext()
-
-    fun deletePlaylist(playlistId: PlaylistId): Boolean {
-        viewModelScope.launch { playlistRepository.deletePlaylist(playlistId) }
-        return true
-    }
-
-    fun createPlaylist(playlistName: String) {
-        viewModelScope.launch {
-            _userMessage.value = when (playlistRepository.createPlaylist(playlistName)) {
-                is CreatePlaylistResult.Created -> null
-                CreatePlaylistResult.EmptyName -> HomeMessage.PlaylistNameEmpty
-                CreatePlaylistResult.DuplicateName -> HomeMessage.PlaylistNameDuplicate
-            }
-        }
-    }
 
     fun addSongToPlaylist(song: Song, playlist: Playlist) {
         viewModelScope.launch {

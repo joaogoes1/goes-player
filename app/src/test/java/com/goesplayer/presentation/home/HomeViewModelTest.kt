@@ -11,7 +11,6 @@ import com.goesplayer.playback.PlayerState
 import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.FakePlaylistRepository
 import com.goesplayer.playlists.Playlist
-import com.goesplayer.playlists.PlaylistId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -77,31 +76,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun playlistTab_followsThePlaylists() = runTest {
-        val rock = createPlaylist("Rock")
-
-        assertEquals(PlaylistTabViewState.Success(listOf(rock)), viewModel.playlistTabViewState.first { it is PlaylistTabViewState.Success })
-    }
-
-    @Test
-    fun createPlaylist_withBlankName_showsAMessage() {
-        viewModel.createPlaylist("  ")
-
-        assertEquals(HomeMessage.PlaylistNameEmpty, viewModel.userMessage.value)
-    }
-
-    @Test
-    fun createPlaylist_withATakenName_showsAMessage() = runTest {
-        createPlaylist("Rock")
-
-        viewModel.createPlaylist("rock")
-
-        assertEquals(HomeMessage.PlaylistNameDuplicate, viewModel.userMessage.value)
-        viewModel.onMessageShown()
-        assertNull(viewModel.userMessage.value)
-    }
-
-    @Test
     fun addSong_thatIsNew_isAddedWithAMessage() = runTest {
         val rock = createPlaylist("Rock")
 
@@ -155,14 +129,5 @@ class HomeViewModelTest {
 
         assertNull(viewModel.duplicateSongPrompt.value)
         assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
-    }
-
-    @Test
-    fun deletePlaylist_removesIt() = runTest {
-        val rock = createPlaylist("Rock")
-
-        viewModel.deletePlaylist(rock.id)
-
-        assertEquals(emptyList<PlaylistId>(), playlists.playlists.value.map { it.id })
     }
 }

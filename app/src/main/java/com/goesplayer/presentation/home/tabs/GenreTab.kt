@@ -16,14 +16,11 @@ fun GenreTab(
     SingleTextList(
         title = stringResource(R.string.genre_fragment_title),
         items = genresList,
+        key = { it },
+        text = { it },
         emptyStateMessage = stringResource(R.string.genre_tab_empty_state_message),
-        onClick = { position ->
-            openGenreMusics(
-                MusicListRouteConfig(
-                    pageTitle = genresList[position],
-                    genre = genresList[position],
-                )
-            )
+        onClick = { genre ->
+            openGenreMusics(MusicListRouteConfig(pageTitle = genre, genre = genre))
         },
     )
 }

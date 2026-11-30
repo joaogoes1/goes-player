@@ -4,8 +4,6 @@ import com.goesplayer.library.Song
 import com.goesplayer.playlists.Playlist
 
 enum class HomeMessage {
-    PlaylistNameEmpty,
-    PlaylistNameDuplicate,
     SongAddedToPlaylist,
     SongUnavailable,
 }
