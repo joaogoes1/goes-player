@@ -1,5 +1,6 @@
 package com.goesplayer.presentation.home
 
+import com.goesplayer.library.FakeLibraryRepository
 import com.goesplayer.library.SongId
 import com.goesplayer.library.song
 import com.goesplayer.library.songIds
@@ -28,7 +29,8 @@ import org.junit.Test
 class HomeViewModelTest {
 
     private val controller = FakePlaybackController()
-    private val playlists = FakePlaylistRepository()
+    private val library = FakeLibraryRepository().apply { songs.value = listOf(song(1)) }
+    private val playlists = FakePlaylistRepository(library)
     private lateinit var viewModel: HomeViewModel
 
     @Before
@@ -105,8 +107,18 @@ class HomeViewModelTest {
 
         viewModel.addSongToPlaylist(song(1), rock)
 
-        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
         assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
+    }
+
+    @Test
+    fun addSong_goneFromTheLibrary_showsAMessage() = runTest {
+        val rock = createPlaylist("Rock")
+
+        viewModel.addSongToPlaylist(song(2), rock)
+
+        assertEquals(emptyList<SongId>(), playlists.songsIn(rock.id))
+        assertEquals(HomeMessage.SongUnavailable, viewModel.userMessage.value)
     }
 
     @Test
@@ -117,7 +129,7 @@ class HomeViewModelTest {
         viewModel.addSongToPlaylist(song(1), rock)
 
         assertEquals(DuplicateSongPrompt(song(1), rock), viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
     }
 
     @Test
@@ -129,7 +141,7 @@ class HomeViewModelTest {
         viewModel.confirmDuplicateSong()
 
         assertNull(viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1), SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(listOf(SongId(1), SongId(1)), playlists.songsIn(rock.id))
         assertEquals(HomeMessage.SongAddedToPlaylist, viewModel.userMessage.value)
     }
 
@@ -142,7 +154,7 @@ class HomeViewModelTest {
         viewModel.dismissDuplicateSong()
 
         assertNull(viewModel.duplicateSongPrompt.value)
-        assertEquals(listOf(SongId(1)), playlists.entries.value[rock.id])
+        assertEquals(listOf(SongId(1)), playlists.songsIn(rock.id))
     }
 
     @Test

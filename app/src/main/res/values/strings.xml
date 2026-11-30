@@ -45,5 +45,6 @@
     <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
     <string name="duplicate_song_dialog_title">Música já está na playlist</string>
     <string name="duplicate_song_dialog_text">%1$s já está na playlist %2$s. Deseja adicionar de novo?</string>
+    <string name="song_unavailable_message">Essa música não está mais no aparelho</string>
     <string name="duplicate_song_dialog_confirm">Adicionar de novo</string>
 </resources>

@@ -140,4 +140,39 @@ class RoomPlaylistRepositoryTest {
 
         assertEquals(listOf("Novo"), repository.observeEntries(id).first().map { it.song.title })
     }
+
+    @Test
+    fun addSong_deletedBySync_isSongUnavailable() = runBlocking {
+        val id = create("Favoritas")
+        database.songDao().applySync(LibrarySyncPlan(emptyList(), emptyList(), listOf(songIds[1].value)), "1")
+
+        assertEquals(AddToPlaylistResult.SongUnavailable, repository.addSong(id, songIds[1]))
+        assertEquals(emptyList<SongId>(), entrySongs(id))
+        assertEquals(AddToPlaylistResult.Added, repository.addSong(id, songIds[0]))
+    }
+
+    @Test
+    fun removeEntry_removesOnlyThatPosition() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+        repository.addSong(id, songIds[1])
+        repository.addSong(id, songIds[0], allowDuplicate = true)
+
+        repository.removeEntry(id, position = 0)
+
+        assertEquals(listOf(songIds[1], songIds[0]), entrySongs(id))
+        assertEquals(listOf(1, 2), repository.observeEntries(id).first().map { it.position })
+    }
+
+    @Test
+    fun addSong_afterARemoval_goesToTheEnd() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+        repository.addSong(id, songIds[1])
+        repository.removeEntry(id, position = 1)
+
+        repository.addSong(id, songIds[2])
+
+        assertEquals(listOf(songIds[0], songIds[2]), entrySongs(id))
+    }
 }

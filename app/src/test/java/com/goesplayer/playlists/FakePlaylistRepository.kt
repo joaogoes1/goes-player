@@ -11,9 +11,14 @@ import kotlinx.coroutines.flow.update
 class FakePlaylistRepository(
     private val library: FakeLibraryRepository = FakeLibraryRepository(),
 ) : PlaylistRepository {
+
+    data class Entry(val position: Int, val songId: SongId)
+
     val playlists = MutableStateFlow(emptyList<Playlist>())
-    val entries = MutableStateFlow(emptyMap<PlaylistId, List<SongId>>())
+    val entries = MutableStateFlow(emptyMap<PlaylistId, List<Entry>>())
     private var nextId = 1L
+
+    fun songsIn(id: PlaylistId): List<SongId> = entries.value[id].orEmpty().map { it.songId }
 
     override fun observePlaylists(): Flow<List<Playlist>> = playlists
 
@@ -23,8 +28,8 @@ class FakePlaylistRepository(
     override fun observeEntries(id: PlaylistId): Flow<List<PlaylistEntry>> =
         combine(entries, library.songs) { entries, songs ->
             val byId = songs.associateBy { it.id }
-            entries[id].orEmpty().mapIndexedNotNull { position, songId ->
-                byId[songId]?.let { PlaylistEntry(position, it) }
+            entries[id].orEmpty().mapNotNull { entry ->
+                byId[entry.songId]?.let { PlaylistEntry(entry.position, it) }
             }
         }
 
@@ -47,9 +52,17 @@ class FakePlaylistRepository(
     }
 
     override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
+        if (library.songs.value.none { it.id == songId }) return AddToPlaylistResult.SongUnavailable
         val current = entries.value[id].orEmpty()
-        if (!allowDuplicate && songId in current) return AddToPlaylistResult.AlreadyInPlaylist
-        entries.update { it + (id to current + songId) }
+        if (!allowDuplicate && current.any { it.songId == songId }) return AddToPlaylistResult.AlreadyInPlaylist
+        val position = (current.maxOfOrNull { it.position } ?: -1) + 1
+        entries.update { it + (id to current + Entry(position, songId)) }
         return AddToPlaylistResult.Added
+    }
+
+    override suspend fun removeEntry(id: PlaylistId, position: Int) {
+        entries.update { entries ->
+            entries + (id to entries[id].orEmpty().filterNot { it.position == position })
+        }
     }
 }

@@ -41,4 +41,7 @@ interface PlaylistDao {
 
     @Insert
     suspend fun insertEntry(entry: PlaylistEntryEntity)
+
+    @Query("DELETE FROM playlist_entry WHERE playlist_id = :playlistId AND position = :position")
+    suspend fun deleteEntry(playlistId: Long, position: Int)
 }

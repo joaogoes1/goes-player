@@ -15,4 +15,6 @@ interface PlaylistRepository {
     suspend fun deletePlaylist(id: PlaylistId)
 
     suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean = false): AddToPlaylistResult
+
+    suspend fun removeEntry(id: PlaylistId, position: Int)
 }

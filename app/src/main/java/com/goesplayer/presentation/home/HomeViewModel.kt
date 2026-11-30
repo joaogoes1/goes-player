@@ -76,6 +76,7 @@ class HomeViewModel @Inject constructor(
             when (playlistRepository.addSong(playlist.id, song.id)) {
                 AddToPlaylistResult.Added -> _userMessage.value = HomeMessage.SongAddedToPlaylist
                 AddToPlaylistResult.AlreadyInPlaylist -> _duplicateSongPrompt.value = DuplicateSongPrompt(song, playlist)
+                AddToPlaylistResult.SongUnavailable -> _userMessage.value = HomeMessage.SongUnavailable
             }
         }
     }
@@ -84,8 +85,10 @@ class HomeViewModel @Inject constructor(
         val prompt = _duplicateSongPrompt.value ?: return
         _duplicateSongPrompt.value = null
         viewModelScope.launch {
-            playlistRepository.addSong(prompt.playlist.id, prompt.song.id, allowDuplicate = true)
-            _userMessage.value = HomeMessage.SongAddedToPlaylist
+            _userMessage.value = when (playlistRepository.addSong(prompt.playlist.id, prompt.song.id, allowDuplicate = true)) {
+                AddToPlaylistResult.SongUnavailable -> HomeMessage.SongUnavailable
+                else -> HomeMessage.SongAddedToPlaylist
+            }
         }
     }
 

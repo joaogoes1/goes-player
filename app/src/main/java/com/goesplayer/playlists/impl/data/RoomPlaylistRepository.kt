@@ -1,5 +1,6 @@
 package com.goesplayer.playlists.impl.data
 
+import android.database.sqlite.SQLiteConstraintException
 import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.library.LibraryRepository
 import com.goesplayer.library.SongId
@@ -46,12 +47,16 @@ class RoomPlaylistRepository @Inject constructor(
 
     override suspend fun deletePlaylist(id: PlaylistId) = playlistDao.delete(id.value)
 
-    override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult =
-        if (playlistDao.addSong(id.value, songId.value, allowDuplicate)) {
-            AddToPlaylistResult.Added
-        } else {
-            AddToPlaylistResult.AlreadyInPlaylist
+    override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
+        val added = try {
+            playlistDao.addSong(id.value, songId.value, allowDuplicate)
+        } catch (_: SQLiteConstraintException) {
+            return AddToPlaylistResult.SongUnavailable
         }
+        return if (added) AddToPlaylistResult.Added else AddToPlaylistResult.AlreadyInPlaylist
+    }
+
+    override suspend fun removeEntry(id: PlaylistId, position: Int) = playlistDao.deleteEntry(id.value, position)
 
     private fun PlaylistEntity.toPlaylist() = Playlist(PlaylistId(id), name)
 }

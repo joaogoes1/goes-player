@@ -217,6 +217,7 @@ private fun HomeMessage.textRes(): Int = when (this) {
     HomeMessage.PlaylistNameEmpty -> R.string.playlist_name_empty_message
     HomeMessage.PlaylistNameDuplicate -> R.string.playlist_name_duplicate_message
     HomeMessage.SongAddedToPlaylist -> R.string.add_music_to_playlist_success_message
+    HomeMessage.SongUnavailable -> R.string.song_unavailable_message
 }
 
 @Composable

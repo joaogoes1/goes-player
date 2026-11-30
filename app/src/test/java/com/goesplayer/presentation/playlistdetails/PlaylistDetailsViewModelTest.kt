@@ -40,6 +40,7 @@ class PlaylistDetailsViewModelTest {
     }
 
     private suspend fun viewModelFor(name: String): PlaylistDetailsViewModel {
+        library.songs.value = listOf(song(1), song(2))
         val id = (playlists.createPlaylist(name) as CreatePlaylistResult.Created).id
         playlists.addSong(id, SongId(2))
         playlists.addSong(id, SongId(1))
@@ -52,7 +53,6 @@ class PlaylistDetailsViewModelTest {
 
     @Test
     fun showsTheSongsOfThePlaylistInOrder() = runTest {
-        library.songs.value = listOf(song(1), song(2))
         val viewModel = viewModelFor("Rock")
 
         val state = viewModel.viewState.first { it !is PlaylistDetailsViewState.Loading }
@@ -63,6 +63,7 @@ class PlaylistDetailsViewModelTest {
     @Test
     fun songsGoneFromTheLibrary_leaveThePlaylistEmpty() = runTest {
         val viewModel = viewModelFor("Rock")
+        library.songs.value = emptyList()
 
         assertEquals(PlaylistDetailsViewState.Empty, viewModel.viewState.first { it !is PlaylistDetailsViewState.Loading })
     }

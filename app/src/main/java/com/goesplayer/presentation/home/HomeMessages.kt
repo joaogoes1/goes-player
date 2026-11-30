@@ -7,6 +7,7 @@ enum class HomeMessage {
     PlaylistNameEmpty,
     PlaylistNameDuplicate,
     SongAddedToPlaylist,
+    SongUnavailable,
 }
 
 data class DuplicateSongPrompt(
