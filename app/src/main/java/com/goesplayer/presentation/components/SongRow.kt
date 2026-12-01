@@ -36,6 +36,12 @@ import com.goesplayer.core.designsystem.Spacing
 
 enum class SongRowPlayback { None, Paused, Playing }
 
+fun songRowPlayback(isCurrent: Boolean, isPlaying: Boolean): SongRowPlayback = when {
+    !isCurrent -> SongRowPlayback.None
+    isPlaying -> SongRowPlayback.Playing
+    else -> SongRowPlayback.Paused
+}
+
 @Composable
 fun SongRow(
     title: String,

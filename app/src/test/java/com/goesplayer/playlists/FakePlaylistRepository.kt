@@ -20,6 +20,7 @@ class FakePlaylistRepository(
     val deleted = mutableListOf<PlaylistId>()
     var writeGate: CompletableDeferred<Unit>? = null
     var deleteGate: CompletableDeferred<Unit>? = null
+    var removeGate: CompletableDeferred<Unit>? = null
     private var nextId = 1L
 
     fun songsIn(id: PlaylistId): List<SongId> = entries.value[id].orEmpty().map { it.songId }
@@ -73,6 +74,7 @@ class FakePlaylistRepository(
     }
 
     override suspend fun removeEntry(id: PlaylistId, position: Int) {
+        removeGate?.await()
         entries.update { entries ->
             entries + (id to entries[id].orEmpty().filterNot { it.position == position })
         }

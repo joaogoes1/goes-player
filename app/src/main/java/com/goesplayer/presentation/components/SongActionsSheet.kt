@@ -20,6 +20,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -84,6 +86,7 @@ fun SongAction(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    color: Color = LocalContentColor.current,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -94,8 +97,8 @@ fun SongAction(
             .heightIn(min = 56.dp)
             .padding(horizontal = Spacing.large, vertical = Spacing.small),
     ) {
-        Icon(icon, contentDescription = null)
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
+        Icon(icon, contentDescription = null, tint = color)
+        Text(text = text, style = MaterialTheme.typography.bodyLarge, color = color)
     }
 }
 

@@ -12,7 +12,16 @@ import com.goesplayer.playlists.AddToPlaylistResult
 import com.goesplayer.playlists.CreatePlaylistResult
 import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistId
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,6 +37,7 @@ class RoomPlaylistRepositoryTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: RoomPlaylistRepository
     private lateinit var songIds: List<SongId>
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Before
     fun setUp() {
@@ -35,7 +45,7 @@ class RoomPlaylistRepositoryTest {
             .inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        repository = RoomPlaylistRepository(database.playlistDao(), RoomLibraryRepository(database.songDao()))
+        repository = repository(database.playlistDao())
         runBlocking {
             val songs = listOf(mediaStoreSong(1), mediaStoreSong(2), mediaStoreSong(3))
             database.songDao().applySync(planLibrarySync(emptyList(), songs, mediaStoreRebuilt = false), "1")
@@ -45,8 +55,12 @@ class RoomPlaylistRepositoryTest {
 
     @After
     fun tearDown() {
+        applicationScope.cancel()
         database.close()
     }
+
+    private fun repository(dao: PlaylistDao) =
+        RoomPlaylistRepository(dao, RoomLibraryRepository(database.songDao()), applicationScope)
 
     private suspend fun create(name: String): PlaylistId =
         (repository.createPlaylist(name) as CreatePlaylistResult.Created).id
@@ -197,5 +211,54 @@ class RoomPlaylistRepositoryTest {
         repository.addSong(id, songIds[2])
 
         assertEquals(listOf(songIds[0], songIds[2]), entrySongs(id))
+    }
+
+    @Test
+    fun deletePlaylist_finishesEvenIfTheCallerIsCancelled() = runBlocking {
+        create("Favoritas")
+        val id = create("Domingo")
+
+        cancelWhileWriting { it.deletePlaylist(id) }
+
+        assertEquals(listOf("Favoritas"), repository.observePlaylists().first().map { it.name })
+    }
+
+    @Test
+    fun removeEntry_finishesEvenIfTheCallerIsCancelled() = runBlocking {
+        val id = create("Favoritas")
+        repository.addSong(id, songIds[0])
+        repository.addSong(id, songIds[1])
+
+        cancelWhileWriting { it.removeEntry(id, position = 0) }
+
+        assertEquals(listOf(songIds[1]), entrySongs(id))
+    }
+
+    private suspend fun CoroutineScope.cancelWhileWriting(write: suspend (RoomPlaylistRepository) -> Unit) {
+        val dao = GatedPlaylistDao(database.playlistDao())
+        val caller = launch(start = CoroutineStart.UNDISPATCHED) { write(repository(dao)) }
+        dao.started.await()
+
+        caller.cancelAndJoin()
+        dao.gate.complete(Unit)
+
+        applicationScope.coroutineContext.job.children.forEach { it.join() }
+    }
+
+    private class GatedPlaylistDao(private val dao: PlaylistDao) : PlaylistDao by dao {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+
+        override suspend fun delete(id: Long) {
+            started.complete(Unit)
+            gate.await()
+            dao.delete(id)
+        }
+
+        override suspend fun deleteEntry(playlistId: Long, position: Int) {
+            started.complete(Unit)
+            gate.await()
+            dao.deleteEntry(playlistId, position)
+        }
     }
 }

@@ -27,10 +27,10 @@ import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.SongOptions
-import com.goesplayer.library.impl.ui.playbackOf
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.SongRow
+import com.goesplayer.presentation.components.songRowPlayback
 
 @Composable
 fun CollectionRoute(
@@ -151,6 +151,7 @@ private fun SongList(
     onArtistClick: (ArtistId) -> Unit,
 ) {
     val unknownArtist = stringResource(R.string.unknown_artist)
+    val currentSong = uiState.currentSong
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = Spacing.small),
@@ -171,7 +172,10 @@ private fun SongList(
                 artist = song.artist ?: unknownArtist,
                 durationMs = song.durationMs,
                 artworkUri = song.uri,
-                playback = uiState.currentSong.playbackOf(song.id),
+                playback = songRowPlayback(
+                    isCurrent = song.id == currentSong?.id,
+                    isPlaying = currentSong?.isPlaying == true,
+                ),
                 onClick = { onSongClick(song.id) },
                 onOptionsClick = { onSongOptionsClick(song.id) },
             )

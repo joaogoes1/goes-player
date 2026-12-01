@@ -8,6 +8,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import com.goesplayer.home.StartRoute
 import com.goesplayer.home.impl.navigation.homeGraph
+import com.goesplayer.library.SongCollection
+import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.navigation.libraryGraph
 import com.goesplayer.library.toRoute
 import com.goesplayer.playback.PlayerRoute
@@ -24,6 +26,8 @@ fun GoesPlayerNavGraph() {
     val navigationState = rememberAppNavigationState()
     val navController = navigationState.navController
     val userMessageHostState = rememberUserMessageHostState()
+    val onOpenCollection: (SongCollection) -> Unit = { navController.navigate(it.toRoute()) }
+    val onOpenAddToPlaylist: (SongId) -> Unit = { navController.navigate(AddToPlaylistRoute(listOf(it.value))) }
     AppNavHost(
         navigationState = navigationState,
         userMessageHostState = userMessageHostState,
@@ -32,13 +36,15 @@ fun GoesPlayerNavGraph() {
         homeGraph()
         libraryGraph(
             onBack = navController::navigateUp,
-            onOpenCollection = { navController.navigate(it.toRoute()) },
-            onOpenAddToPlaylist = { navController.navigate(AddToPlaylistRoute(listOf(it.value))) },
+            onOpenCollection = onOpenCollection,
+            onOpenAddToPlaylist = onOpenAddToPlaylist,
         )
         playlistsGraph(
             userMessageHostState = userMessageHostState,
             onBack = navController::navigateUp,
             onOpenPlaylist = { navController.navigate(PlaylistDetailRoute(it.value)) },
+            onOpenCollection = onOpenCollection,
+            onOpenAddToPlaylist = onOpenAddToPlaylist,
             onAddToPlaylistFinished = { navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
         )
         playerGraph(

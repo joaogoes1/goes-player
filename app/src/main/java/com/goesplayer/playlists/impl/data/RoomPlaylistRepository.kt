@@ -1,6 +1,7 @@
 package com.goesplayer.playlists.impl.data
 
 import android.database.sqlite.SQLiteConstraintException
+import com.goesplayer.core.common.ApplicationScope
 import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.library.LibraryRepository
 import com.goesplayer.library.SongId
@@ -10,7 +11,9 @@ import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistEntry
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -19,6 +22,7 @@ import javax.inject.Inject
 class RoomPlaylistRepository @Inject constructor(
     private val playlistDao: PlaylistDao,
     private val libraryRepository: LibraryRepository,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : PlaylistRepository {
 
     override fun observePlaylists(): Flow<List<Playlist>> =
@@ -45,7 +49,8 @@ class RoomPlaylistRepository @Inject constructor(
         return if (id == -1L) CreatePlaylistResult.DuplicateName else CreatePlaylistResult.Created(PlaylistId(id))
     }
 
-    override suspend fun deletePlaylist(id: PlaylistId) = playlistDao.delete(id.value)
+    override suspend fun deletePlaylist(id: PlaylistId) =
+        applicationScope.async { playlistDao.delete(id.value) }.await()
 
     override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
         val added = try {
@@ -60,7 +65,8 @@ class RoomPlaylistRepository @Inject constructor(
         return if (added) AddToPlaylistResult.Added else AddToPlaylistResult.AlreadyInPlaylist
     }
 
-    override suspend fun removeEntry(id: PlaylistId, position: Int) = playlistDao.deleteEntry(id.value, position)
+    override suspend fun removeEntry(id: PlaylistId, position: Int) =
+        applicationScope.async { playlistDao.deleteEntry(id.value, position) }.await()
 
     private fun PlaylistWithCount.toPlaylist() = Playlist(PlaylistId(id), name, songCount)
 }

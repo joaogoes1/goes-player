@@ -14,13 +14,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,13 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.Spacing
+import com.goesplayer.playlists.impl.ui.PlaylistOptionsMenu
+import com.goesplayer.playlists.impl.ui.playlistSongCount
 import com.goesplayer.presentation.components.CollectionTexts
 
 @Composable
@@ -75,7 +72,7 @@ internal fun PlaylistRow(
             CollectionTexts(
                 title = name,
                 details = emptyList(),
-                count = songCountText(songCount),
+                count = playlistSongCount(songCount),
                 titleStyle = MaterialTheme.typography.titleMedium,
                 titleMaxLines = 2,
                 largeFontTitleMaxLines = Int.MAX_VALUE,
@@ -90,7 +87,7 @@ internal fun PlaylistRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            OptionsMenu(
+            PlaylistOptionsMenu(
                 isOpen = optionsOpen,
                 onDismiss = { optionsOpen = false },
                 onDeleteClick = {
@@ -126,14 +123,6 @@ internal fun NewPlaylistRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun songCountText(songCount: Int): String =
-    if (songCount == 0) {
-        stringResource(R.string.playlist_without_songs)
-    } else {
-        pluralStringResource(R.plurals.song_count, songCount, songCount)
-    }
-
-@Composable
 private fun RowIcon(icon: ImageVector, color: Color, background: Color) {
     Box(
         contentAlignment = Alignment.Center,
@@ -142,26 +131,5 @@ private fun RowIcon(icon: ImageVector, color: Color, background: Color) {
             .background(background, MaterialTheme.shapes.medium),
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(28.dp))
-    }
-}
-
-@Composable
-private fun OptionsMenu(
-    isOpen: Boolean,
-    onDismiss: () -> Unit,
-    onDeleteClick: () -> Unit,
-) {
-    val danger = MaterialTheme.colorScheme.error
-    DropdownMenu(
-        expanded = isOpen,
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.delete_playlist_button)) },
-            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-            onClick = onDeleteClick,
-            colors = MenuDefaults.itemColors(textColor = danger, leadingIconColor = danger),
-        )
     }
 }

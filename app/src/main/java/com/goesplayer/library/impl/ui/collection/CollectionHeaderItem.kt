@@ -20,12 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,9 +38,8 @@ import com.goesplayer.library.impl.ui.artists.ArtistAvatar
 import com.goesplayer.presentation.components.AlbumImage
 import com.goesplayer.presentation.components.CollectionIconAvatar
 import com.goesplayer.presentation.components.PlayButtons
-import com.goesplayer.presentation.components.roundTotalDuration
-import com.goesplayer.presentation.components.shortDuration
-import com.goesplayer.presentation.components.spokenDuration
+import com.goesplayer.presentation.components.SongTotalsText
+import com.goesplayer.presentation.components.isLowWindow
 
 @Composable
 internal fun CollectionHeaderItem(
@@ -79,7 +75,11 @@ internal fun CollectionHeaderItem(
                 if (header is CollectionHeader.Album) {
                     AlbumArtistText(artist = header.artist, onArtistClick = onArtistClick)
                 }
-                CountText(songCount = songCount, totalDurationMs = totalDurationMs)
+                SongTotalsText(
+                    count = pluralStringResource(R.plurals.song_count, songCount, songCount),
+                    totalDurationMs = totalDurationMs,
+                    textAlign = TextAlign.Center,
+                )
             }
             PlayButtons(
                 onPlayClick = onPlayClick,
@@ -93,8 +93,7 @@ internal fun CollectionHeaderItem(
 
 @Composable
 private fun CollectionImage(header: CollectionHeader) {
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val isLowWindow = windowHeight < LOW_WINDOW_HEIGHT
+    val isLowWindow = isLowWindow()
     val coverSize = if (isLowWindow) 72.dp else 208.dp
     val avatarSize = if (isLowWindow) 72.dp else 128.dp
     when (header) {
@@ -150,27 +149,9 @@ private fun AlbumArtistText(artist: AlbumArtist?, onArtistClick: (ArtistId) -> U
 }
 
 @Composable
-private fun CountText(songCount: Int, totalDurationMs: Long) {
-    val count = pluralStringResource(R.plurals.song_count, songCount, songCount)
-    val duration = roundTotalDuration(totalDurationMs)
-    val text = duration?.let { stringResource(R.string.collection_details, count, shortDuration(it)) } ?: count
-    val description =
-        duration?.let { stringResource(R.string.collection_content_description, count, spokenDuration(it)) } ?: count
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { contentDescription = description },
-    )
-}
-
-@Composable
 private fun CollectionHeader.titleText(): String = when (this) {
     is CollectionHeader.Artist -> name ?: stringResource(R.string.unknown_artist)
     is CollectionHeader.Album -> title ?: stringResource(R.string.unknown_album)
     is CollectionHeader.Genre -> name ?: stringResource(R.string.unknown_genre)
     is CollectionHeader.Folder -> name
 }
-
-private val LOW_WINDOW_HEIGHT = 480.dp

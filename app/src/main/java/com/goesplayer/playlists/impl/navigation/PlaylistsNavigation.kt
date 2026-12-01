@@ -3,6 +3,8 @@ package com.goesplayer.playlists.impl.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import com.goesplayer.library.SongCollection
+import com.goesplayer.library.SongId
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.PlaylistDetailRoute
 import com.goesplayer.playlists.PlaylistId
@@ -16,6 +18,8 @@ fun NavGraphBuilder.playlistsGraph(
     userMessageHostState: UserMessageHostState,
     onBack: () -> Unit,
     onOpenPlaylist: (PlaylistId) -> Unit,
+    onOpenCollection: (SongCollection) -> Unit,
+    onOpenAddToPlaylist: (SongId) -> Unit,
     onAddToPlaylistFinished: () -> Unit,
 ) {
     composable<PlaylistsRoute> {
@@ -25,7 +29,12 @@ fun NavGraphBuilder.playlistsGraph(
         )
     }
     composable<PlaylistDetailRoute> {
-        PlaylistDetailRoute(onBack = onBack)
+        PlaylistDetailRoute(
+            userMessageHostState = userMessageHostState,
+            onBack = onBack,
+            onOpenCollection = onOpenCollection,
+            onOpenAddToPlaylist = onOpenAddToPlaylist,
+        )
     }
     dialog<AddToPlaylistRoute> {
         AddToPlaylistRoute(
