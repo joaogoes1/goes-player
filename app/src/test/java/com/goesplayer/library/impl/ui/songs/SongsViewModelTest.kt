@@ -77,6 +77,19 @@ class SongsViewModelTest {
         viewModel.openOptions(SongId(2))
 
         library.songs.value = listOf(song(1))
+        assertNull(viewModel.loaded().optionsSong)
+
+        library.songs.value = listOf(song(1), song(2))
+        assertNull(viewModel.loaded().optionsSong)
+    }
+
+    @Test
+    fun options_doNotReopenAfterTheLibraryWasEmpty() = runTest {
+        collectInBackground(viewModel.uiState)
+        viewModel.openOptions(SongId(2))
+
+        library.songs.value = emptyList()
+        library.songs.value = listOf(song(2))
 
         assertNull(viewModel.loaded().optionsSong)
     }

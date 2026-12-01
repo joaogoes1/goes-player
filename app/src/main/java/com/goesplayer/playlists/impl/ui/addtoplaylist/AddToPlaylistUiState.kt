@@ -1,6 +1,5 @@
 package com.goesplayer.playlists.impl.ui.addtoplaylist
 
-import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistId
 
@@ -19,5 +18,7 @@ data class DuplicatePrompt(
     val songTitles: List<String>,
     val playlistName: String,
 )
+
+enum class AddToPlaylistOutcome { Added, SongUnavailable }
 
 data class Finished(val outcome: AddToPlaylistOutcome?)

@@ -2,6 +2,9 @@ package com.goesplayer.library.impl.ui.artists
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
 import com.goesplayer.core.designsystem.AppColorScheme
 import com.goesplayer.core.designsystem.AppTheme
 import org.junit.Assert.assertEquals
@@ -43,10 +47,10 @@ class ArtistAvatarTest {
         }
     }
 
-    private fun rowsWith(color: Color): List<Int> {
+    private fun rowsWith(color: Color, size: Int = 48): List<Int> {
         val pixels = composeTestRule.onNodeWithTag("avatar").captureToImage().toPixelMap()
-        assertEquals(48, pixels.width)
-        assertEquals(48, pixels.height)
+        assertEquals(size, pixels.width)
+        assertEquals(size, pixels.height)
         return (0 until pixels.height).filter { y -> (0 until pixels.width).any { x -> pixels[x, y] == color } }
     }
 
@@ -68,6 +72,23 @@ class ArtistAvatarTest {
         setAvatar("Hilda Hilst", fontScale = 2f)
 
         assertInitialsFit()
+    }
+
+    @Test
+    fun initialsAndIcon_growWithTheAvatar() {
+        var name: String? by mutableStateOf("Hilda Hilst")
+        composeTestRule.setContent {
+            AppTheme { Box(Modifier.testTag("avatar")) { ArtistAvatar(name, size = 144.dp) } }
+        }
+
+        val initials = rowsWith(AppColorScheme.onSurface, size = 144)
+        assertTrue("$initials", initials.size in 24..60)
+        assertEquals(72f, (initials.first() + initials.last()) / 2f, 6f)
+
+        name = null
+
+        val icon = rowsWith(AppColorScheme.onSurfaceVariant, size = 144)
+        assertTrue("$icon", icon.size in 40..72)
     }
 
     @Test

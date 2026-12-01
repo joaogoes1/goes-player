@@ -11,11 +11,14 @@ import com.goesplayer.library.impl.ui.toLibraryContent
 import com.goesplayer.playback.PlaybackController
 import com.goesplayer.playback.currentSong
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,8 +30,12 @@ class SongsViewModel @Inject constructor(
 
     private val optionsSongId = MutableStateFlow<SongId?>(null)
 
+    private val songs: Flow<List<Song>> = libraryRepository.observeSongs().onEach { songs ->
+        optionsSongId.update { id -> id?.takeIf { songs.any { song -> song.id == id } } }
+    }
+
     val uiState: StateFlow<SongsUiState> = combine(
-        libraryRepository.observeSongs().toLibraryContent(librarySynchronizer.status),
+        songs.toLibraryContent(librarySynchronizer.status),
         playbackController.currentSong,
         optionsSongId,
     ) { content, currentSong, optionsSongId ->
@@ -43,17 +50,17 @@ class SongsViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SongsUiState.Loading)
 
-    private val songs: List<Song>
-        get() = (uiState.value as? SongsUiState.Loaded)?.songs.orEmpty()
+    private val queue: List<SongId>
+        get() = (uiState.value as? SongsUiState.Loaded)?.songs.orEmpty().map { it.id }
 
     fun play(songId: SongId) {
-        val queue = songs.map { it.id }
+        val queue = queue
         val startIndex = queue.indexOf(songId)
         if (startIndex < 0) return
         playbackController.play(queue, startIndex)
     }
 
-    fun playShuffled() = playbackController.playShuffled(songs.map { it.id })
+    fun playShuffled() = playbackController.playShuffled(queue)
 
     fun requestSync() = librarySynchronizer.requestSync()
 

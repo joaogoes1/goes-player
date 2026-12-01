@@ -18,8 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goesplayer.core.designsystem.Spacing
+
+val CollectionAvatarSize = 48.dp
 
 @Composable
 fun CollectionRow(
@@ -59,11 +62,11 @@ fun CollectionRow(
 }
 
 @Composable
-fun CollectionAvatar(content: @Composable () -> Unit) {
+fun CollectionAvatar(size: Dp = CollectionAvatarSize, content: @Composable () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(48.dp)
+            .size(size)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
     ) {
         content()
@@ -71,12 +74,13 @@ fun CollectionAvatar(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun CollectionIconAvatar(icon: ImageVector) {
-    CollectionAvatar {
+fun CollectionIconAvatar(icon: ImageVector, size: Dp = CollectionAvatarSize) {
+    CollectionAvatar(size) {
         Icon(
             icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size / 2),
         )
     }
 }

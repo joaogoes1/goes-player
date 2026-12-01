@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -38,12 +35,11 @@ import com.goesplayer.library.ArtistId
 import com.goesplayer.library.Song
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.ui.SongOptions
+import com.goesplayer.library.impl.ui.playbackOf
 import com.goesplayer.playback.CurrentSong
 import com.goesplayer.presentation.components.LoadingScreen
-import com.goesplayer.presentation.components.SongAction
-import com.goesplayer.presentation.components.SongActionsSheet
 import com.goesplayer.presentation.components.SongRow
-import com.goesplayer.presentation.components.SongRowPlayback
 
 @Composable
 fun SongsTabRoute(
@@ -105,9 +101,11 @@ fun SongsTabScreen(
             uiState.optionsSong?.let { song ->
                 SongOptions(
                     song = song,
-                    onAddToPlaylistClick = { onAddToPlaylistClick(song.id) },
-                    onAlbumClick = { onAlbumClick(song.albumId) },
-                    onArtistClick = { onArtistClick(song.artistId) },
+                    canOpenAlbum = song.album != null,
+                    canOpenArtist = song.artist != null,
+                    onAddToPlaylistClick = onAddToPlaylistClick,
+                    onAlbumClick = onAlbumClick,
+                    onArtistClick = onArtistClick,
                     onDismiss = onDismissOptions,
                 )
             }
@@ -174,49 +172,6 @@ private fun SongListHeader(songCount: Int, onShuffleClick: () -> Unit) {
             Text(stringResource(R.string.play_shuffled_button))
         }
     }
-}
-
-@Composable
-private fun SongOptions(
-    song: Song,
-    onAddToPlaylistClick: () -> Unit,
-    onAlbumClick: () -> Unit,
-    onArtistClick: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val artist = song.artist ?: stringResource(R.string.unknown_artist)
-    SongActionsSheet(
-        title = song.title,
-        subtitle = song.album?.let { stringResource(R.string.song_subtitle, artist, it) } ?: artist,
-        artworkUri = song.uri,
-        onDismiss = onDismiss,
-    ) {
-        SongAction(
-            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-            text = stringResource(R.string.music_tab_add_to_playlist_dialog_option),
-            onClick = onAddToPlaylistClick,
-        )
-        if (song.album != null) {
-            SongAction(
-                icon = Icons.Filled.Album,
-                text = stringResource(R.string.song_options_open_album),
-                onClick = onAlbumClick,
-            )
-        }
-        if (song.artist != null) {
-            SongAction(
-                icon = Icons.Filled.Person,
-                text = stringResource(R.string.song_options_open_artist),
-                onClick = onArtistClick,
-            )
-        }
-    }
-}
-
-private fun CurrentSong?.playbackOf(songId: SongId): SongRowPlayback = when {
-    this?.id != songId -> SongRowPlayback.None
-    isPlaying -> SongRowPlayback.Playing
-    else -> SongRowPlayback.Paused
 }
 
 private const val HEADER = "header"

@@ -26,18 +26,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
-import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.components.DialogSurface
+import com.goesplayer.presentation.components.UserMessageHostState
 
 @Composable
 fun AddToPlaylistRoute(
-    onFinish: (AddToPlaylistOutcome?) -> Unit,
+    userMessageHostState: UserMessageHostState,
+    onFinish: () -> Unit,
     viewModel: AddToPlaylistViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     (uiState as? AddToPlaylistUiState.Loaded)?.finished?.let { finished ->
-        LaunchedEffect(finished) { onFinish(finished.outcome) }
+        val message = finished.outcome?.let { stringResource(it.textRes()) }
+        LaunchedEffect(finished) {
+            message?.let(userMessageHostState::show)
+            onFinish()
+        }
     }
     AddToPlaylistScreen(
         uiState = uiState,
@@ -160,4 +165,9 @@ private fun DuplicateSongsDialog(
             }
         },
     )
+}
+
+private fun AddToPlaylistOutcome.textRes(): Int = when (this) {
+    AddToPlaylistOutcome.Added -> R.string.add_music_to_playlist_success_message
+    AddToPlaylistOutcome.SongUnavailable -> R.string.song_unavailable_message
 }

@@ -21,6 +21,10 @@ fun NavGraphBuilder.libraryGraph(
         )
     }
     composable<CollectionRoute> {
-        CollectionRoute(onBack = onBack)
+        CollectionRoute(
+            onBack = onBack,
+            onOpenCollection = onOpenCollection,
+            onOpenAddToPlaylist = onOpenAddToPlaylist,
+        )
     }
 }

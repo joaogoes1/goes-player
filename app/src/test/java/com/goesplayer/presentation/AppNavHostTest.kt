@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,6 +29,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
@@ -33,16 +39,25 @@ import com.goesplayer.core.designsystem.AppTheme
 import com.goesplayer.home.StartRoute
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.CollectionRoute
+import com.goesplayer.library.FakeLibraryRepository
 import com.goesplayer.library.LibraryRoute
 import com.goesplayer.library.SongCollection
+import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.ui.collection.CollectionScreen
+import com.goesplayer.library.impl.ui.collection.CollectionUiState
 import com.goesplayer.library.impl.ui.library.LibraryScreen
 import com.goesplayer.library.impl.ui.library.LibrarySection
+import com.goesplayer.library.song
 import com.goesplayer.library.toRoute
 import com.goesplayer.playback.PlayerRoute
-import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.AddToPlaylistRoute
+import com.goesplayer.playlists.FakePlaylistRepository
+import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistDetailRoute
+import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistsRoute
+import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistRoute
+import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistViewModel
 import com.goesplayer.presentation.components.UserMessageHostState
 import com.goesplayer.presentation.components.rememberUserMessageHostState
 import org.junit.Assert.assertEquals
@@ -65,6 +80,10 @@ class AppNavHostTest {
     private val restorationTester by lazy { StateRestorationTester(composeTestRule) }
     private lateinit var state: AppNavigationState
     private var miniPlayerAppeared = false
+    private var collectionGone by mutableStateOf(false)
+
+    private val library = FakeLibraryRepository().apply { songs.value = listOf(song(1)) }
+    private val playlists = FakePlaylistRepository(library).apply { playlists.value = listOf(PLAYLIST) }
     private lateinit var userMessageHostState: UserMessageHostState
 
     @Before
@@ -95,15 +114,40 @@ class AppNavHostTest {
     private fun NavGraphBuilder.testGraph() {
         composable<StartRoute> { Text("start screen") }
         composable<LibraryRoute> { LibraryScreen { section -> Text("section ${section.name}") } }
-        composable<CollectionRoute> { Text("collection screen") }
+        composable<CollectionRoute> {
+            if (collectionGone) GoneCollection() else Text("collection screen")
+        }
         composable<PlaylistsRoute> { Text("playlists screen") }
         composable<PlaylistDetailRoute> { Text("playlist screen") }
         composable<PlayerRoute> { Text("player screen") }
         dialog<AddToPlaylistRoute> {
-            TextButton(onClick = { state.navController.finishAddToPlaylist(AddToPlaylistOutcome.Added) }) {
-                Text("add")
-            }
+            AddToPlaylistRoute(
+                userMessageHostState = userMessageHostState,
+                onFinish = { state.navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
+                viewModel = viewModel { AddToPlaylistViewModel(createSavedStateHandle(), playlists, library) },
+            )
         }
+    }
+
+    @Composable
+    private fun GoneCollection() {
+        CollectionScreen(
+            uiState = CollectionUiState.Gone,
+            onBack = { state.navController.navigateUp() },
+            onPlayClick = {},
+            onShuffleClick = {},
+            onSongClick = {},
+            onSongOptionsClick = {},
+            onAddToPlaylistClick = {},
+            onAlbumClick = {},
+            onArtistClick = {},
+            onDismissOptions = {},
+        )
+    }
+
+    private fun addToPlaylist() {
+        composeTestRule.onNodeWithText(PLAYLIST.name).performClick()
+        composeTestRule.onNodeWithText(text(R.string.confirm)).performClick()
     }
 
     private fun text(@StringRes id: Int) = composeTestRule.activity.getString(id)
@@ -425,7 +469,7 @@ class AppNavHostTest {
         assertSelected(TopLevelDestination.Library)
         composeTestRule.onNodeWithTag("mini").assertExists()
 
-        composeTestRule.onNodeWithText("add").performClick()
+        addToPlaylist()
         open(PlayerRoute)
         open(ADD_TO_PLAYLIST)
 
@@ -437,9 +481,10 @@ class AppNavHostTest {
         val added = text(R.string.add_music_to_playlist_success_message)
         val screens = listOf(StartRoute, LibraryRoute, COLLECTION, PlaylistsRoute, PlaylistDetailRoute(7), PlayerRoute)
         screens.forEach { screen ->
+            playlists.entries.value = emptyMap()
             open(screen)
             open(ADD_TO_PLAYLIST)
-            composeTestRule.onNodeWithText("add").performClick()
+            addToPlaylist()
 
             composeTestRule.onAllNodesWithText(added).assertCountEquals(1)
             finishSnackbar()
@@ -452,7 +497,7 @@ class AppNavHostTest {
         val added = text(R.string.add_music_to_playlist_success_message)
         goTo(TopLevelDestination.Library)
         open(ADD_TO_PLAYLIST)
-        composeTestRule.onNodeWithText("add").performClick()
+        addToPlaylist()
 
         goTo(TopLevelDestination.Playlists)
         composeTestRule.onAllNodesWithText(added).assertCountEquals(1)
@@ -468,7 +513,7 @@ class AppNavHostTest {
         val added = text(R.string.add_music_to_playlist_success_message)
         goTo(TopLevelDestination.Library)
         open(ADD_TO_PLAYLIST)
-        composeTestRule.onNodeWithText("add").performClick()
+        addToPlaylist()
         composeTestRule.waitForIdle()
 
         restorationTester.emulateSavedInstanceStateRestore()
@@ -480,7 +525,53 @@ class AppNavHostTest {
         composeTestRule.onNodeWithText(added).assertDoesNotExist()
     }
 
+    @Test
+    fun addToPlaylist_aboveACollectionThatIsGone_showsItsMessageOnce() {
+        assertShowsOnceAboveAGoneCollection(R.string.add_music_to_playlist_success_message)
+    }
+
+    @Test
+    fun addToPlaylist_ofASongThatIsGoneWithItsCollection_showsItsMessageOnce() {
+        library.songs.value = emptyList()
+
+        assertShowsOnceAboveAGoneCollection(R.string.song_unavailable_message)
+    }
+
+    private fun assertShowsOnceAboveAGoneCollection(@StringRes id: Int) {
+        val message = text(id)
+        goTo(TopLevelDestination.Library)
+        open(COLLECTION)
+        open(ADD_TO_PLAYLIST)
+        collectionGone = true
+        composeTestRule.waitForIdle()
+
+        addToPlaylist()
+
+        assertShows("section Songs")
+        composeTestRule.onAllNodesWithText(message).assertCountEquals(1)
+        finishSnackbar()
+        composeTestRule.onNodeWithText(message).assertDoesNotExist()
+        goTo(TopLevelDestination.Playlists)
+        goTo(TopLevelDestination.Library)
+        composeTestRule.onNodeWithText(message).assertDoesNotExist()
+    }
+
+    @Test
+    fun addToPlaylist_keepingTheDuplicateOut_closesWithoutAMessage() {
+        playlists.entries.value = mapOf(PLAYLIST.id to listOf(FakePlaylistRepository.Entry(0, SongId(1))))
+        goTo(TopLevelDestination.Library)
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
+
+        composeTestRule.onNodeWithText(text(R.string.cancel)).performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(null, userMessageHostState.message)
+    }
+
     private companion object {
+        val PLAYLIST = Playlist(PlaylistId(1), "Domingo")
         val COLLECTION = SongCollection.ByArtist(ArtistId(1)).toRoute()
         val ADD_TO_PLAYLIST = AddToPlaylistRoute(listOf(1))
     }

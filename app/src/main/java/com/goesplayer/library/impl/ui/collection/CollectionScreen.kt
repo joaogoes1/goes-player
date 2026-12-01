@@ -1,36 +1,65 @@
 package com.goesplayer.library.impl.ui.collection
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.withResumed
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.Spacing
+import com.goesplayer.library.AlbumId
+import com.goesplayer.library.ArtistId
+import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
-import com.goesplayer.library.impl.ui.toItemView
+import com.goesplayer.library.impl.ui.SongOptions
+import com.goesplayer.library.impl.ui.playbackOf
 import com.goesplayer.presentation.components.BackButton
-import com.goesplayer.presentation.components.DoubleTextWithAlbumArtList
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.SongRow
 
 @Composable
 fun CollectionRoute(
     onBack: () -> Unit,
+    onOpenCollection: (SongCollection) -> Unit,
+    onOpenAddToPlaylist: (SongId) -> Unit,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CollectionScreen(
         uiState = uiState,
         onBack = onBack,
+        onPlayClick = viewModel::playAll,
+        onShuffleClick = viewModel::playShuffled,
         onSongClick = viewModel::play,
+        onSongOptionsClick = viewModel::openOptions,
+        onAddToPlaylistClick = { songId ->
+            viewModel.dismissOptions()
+            onOpenAddToPlaylist(songId)
+        },
+        onAlbumClick = { albumId ->
+            viewModel.dismissOptions()
+            onOpenCollection(SongCollection.ByAlbum(albumId))
+        },
+        onArtistClick = { artistId ->
+            viewModel.dismissOptions()
+            onOpenCollection(SongCollection.ByArtist(artistId))
+        },
+        onDismissOptions = viewModel::dismissOptions,
     )
 }
 
@@ -38,46 +67,117 @@ fun CollectionRoute(
 fun CollectionScreen(
     uiState: CollectionUiState,
     onBack: () -> Unit,
+    onPlayClick: () -> Unit,
+    onShuffleClick: () -> Unit,
     onSongClick: (SongId) -> Unit,
+    onSongOptionsClick: (SongId) -> Unit,
+    onAddToPlaylistClick: (SongId) -> Unit,
+    onAlbumClick: (AlbumId) -> Unit,
+    onArtistClick: (ArtistId) -> Unit,
+    onDismissOptions: () -> Unit,
 ) {
-    when (uiState) {
-        CollectionUiState.Loading -> LoadingScreen()
+    Scaffold(
+        topBar = {
+            CollectionTopBar(header = (uiState as? CollectionUiState.Loaded)?.header, onBack = onBack)
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when (uiState) {
+                CollectionUiState.Loading -> LoadingScreen()
 
-        CollectionUiState.Gone -> {
-            LaunchedEffect(Unit) { onBack() }
-            LoadingScreen()
-        }
-
-        is CollectionUiState.Loaded -> {
-            val unknownArtist = stringResource(R.string.unknown_artist)
-            val items = remember(uiState.songs, unknownArtist) { uiState.songs.map { it.toItemView(unknownArtist) } }
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = { Text(uiState.title.text()) },
-                        colors = TopAppBarDefaults.topAppBarColors().copy(
-                            containerColor = MaterialTheme.colorScheme.background,
-                        ),
-                        navigationIcon = { BackButton(onBack) },
-                    )
+                CollectionUiState.Gone -> {
+                    val lifecycle = LocalLifecycleOwner.current.lifecycle
+                    LaunchedEffect(lifecycle) { lifecycle.withResumed(onBack) }
+                    LoadingScreen()
                 }
-            ) { innerPadding ->
-                DoubleTextWithAlbumArtList(
-                    modifier = Modifier.padding(innerPadding),
-                    onClick = { id -> onSongClick(SongId(id)) },
-                    title = stringResource(R.string.songs_list_title),
-                    emptyStateMessage = "",
-                    items = items,
-                )
+
+                is CollectionUiState.Loaded -> {
+                    SongList(
+                        uiState = uiState,
+                        onPlayClick = onPlayClick,
+                        onShuffleClick = onShuffleClick,
+                        onSongClick = onSongClick,
+                        onSongOptionsClick = onSongOptionsClick,
+                        onArtistClick = onArtistClick,
+                    )
+                    uiState.options?.let { options ->
+                        SongOptions(
+                            song = options.song,
+                            canOpenAlbum = options.canOpenAlbum,
+                            canOpenArtist = options.canOpenArtist,
+                            onAddToPlaylistClick = onAddToPlaylistClick,
+                            onAlbumClick = onAlbumClick,
+                            onArtistClick = onArtistClick,
+                            onDismiss = onDismissOptions,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CollectionTitle.text(): String = when (this) {
-    is CollectionTitle.Named -> text
-    CollectionTitle.UnknownArtist -> stringResource(R.string.unknown_artist)
-    CollectionTitle.UnknownAlbum -> stringResource(R.string.unknown_album)
-    CollectionTitle.UnknownGenre -> stringResource(R.string.unknown_genre)
+private fun CollectionTopBar(header: CollectionHeader?, onBack: () -> Unit) {
+    CenterAlignedTopAppBar(
+        title = {
+            if (header != null) {
+                Text(text = header.kindText(), style = MaterialTheme.typography.labelLarge)
+            }
+        },
+        navigationIcon = { BackButton(onBack) },
+        colors = TopAppBarDefaults.topAppBarColors().copy(
+            containerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    )
 }
+
+@Composable
+private fun CollectionHeader.kindText(): String = when (this) {
+    is CollectionHeader.Artist -> stringResource(R.string.collection_kind_artist)
+    is CollectionHeader.Album -> stringResource(R.string.collection_kind_album)
+    is CollectionHeader.Genre -> stringResource(R.string.collection_kind_genre)
+    is CollectionHeader.Folder -> stringResource(R.string.collection_kind_folder)
+}
+
+@Composable
+private fun SongList(
+    uiState: CollectionUiState.Loaded,
+    onPlayClick: () -> Unit,
+    onShuffleClick: () -> Unit,
+    onSongClick: (SongId) -> Unit,
+    onSongOptionsClick: (SongId) -> Unit,
+    onArtistClick: (ArtistId) -> Unit,
+) {
+    val unknownArtist = stringResource(R.string.unknown_artist)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = Spacing.small),
+    ) {
+        item(key = HEADER, contentType = HEADER) {
+            CollectionHeaderItem(
+                header = uiState.header,
+                songCount = uiState.songs.size,
+                totalDurationMs = uiState.totalDurationMs,
+                onPlayClick = onPlayClick,
+                onShuffleClick = onShuffleClick,
+                onArtistClick = onArtistClick,
+            )
+        }
+        items(uiState.songs, key = { it.id.value }, contentType = { SONG }) { song ->
+            SongRow(
+                title = song.title,
+                artist = song.artist ?: unknownArtist,
+                durationMs = song.durationMs,
+                artworkUri = song.uri,
+                playback = uiState.currentSong.playbackOf(song.id),
+                onClick = { onSongClick(song.id) },
+                onOptionsClick = { onSongOptionsClick(song.id) },
+            )
+        }
+    }
+}
+
+private const val HEADER = "header"
+private const val SONG = "song"

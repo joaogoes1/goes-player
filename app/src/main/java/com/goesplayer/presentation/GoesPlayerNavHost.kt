@@ -4,10 +4,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.currentBackStackEntryAsState
 import com.goesplayer.home.StartRoute
 import com.goesplayer.home.impl.navigation.homeGraph
 import com.goesplayer.library.impl.navigation.libraryGraph
@@ -41,7 +39,7 @@ fun GoesPlayerNavGraph() {
             userMessageHostState = userMessageHostState,
             onBack = navController::navigateUp,
             onOpenPlaylist = { navController.navigate(PlaylistDetailRoute(it.value)) },
-            onAddToPlaylistFinished = navController::finishAddToPlaylist,
+            onAddToPlaylistFinished = { navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
         )
         playerGraph(
             onBack = navController::navigateUp,
@@ -58,8 +56,6 @@ internal fun AppNavHost(
     graph: NavGraphBuilder.() -> Unit,
 ) {
     val navController = navigationState.navController
-    val currentEntry by navController.currentBackStackEntryAsState()
-    AddToPlaylistMessageEffect(currentEntry, userMessageHostState)
     AppScaffold(
         barsVisible = navigationState.barsVisible,
         userMessageHostState = userMessageHostState,

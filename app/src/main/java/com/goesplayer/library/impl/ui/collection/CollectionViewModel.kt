@@ -12,14 +12,18 @@ import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.withDisplayNames
 import com.goesplayer.library.toCollection
 import com.goesplayer.playback.PlaybackController
+import com.goesplayer.playback.currentSong
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,41 +35,85 @@ class CollectionViewModel @Inject constructor(
 
     private val collection = savedStateHandle.toRoute<CollectionRoute>().toCollection()
 
-    private val folderTitle: Flow<String?> = when (collection) {
+    private val optionsSongId = MutableStateFlow<SongId?>(null)
+
+    private val folderName: Flow<String?> = when (collection) {
         is SongCollection.ByFolder -> libraryRepository.observeFolders().map { folders ->
             folders.withDisplayNames().firstOrNull { (folder, _) -> folder.path == collection.path }?.second
         }
         else -> flowOf(null)
     }
 
-    val uiState: StateFlow<CollectionUiState> = combine(
+    private val content: Flow<CollectionUiState.Loaded?> = combine(
         libraryRepository.observeSongs(collection),
-        folderTitle,
-    ) { songs, folderTitle ->
+        folderName,
+    ) { songs, folderName ->
         if (songs.isEmpty()) {
-            CollectionUiState.Gone
+            null
         } else {
             CollectionUiState.Loaded(
-                title = folderTitle?.let(CollectionTitle::Named) ?: songs.title(),
+                header = songs.header(folderName),
+                totalDurationMs = songs.sumOf { it.durationMs.coerceAtLeast(0) },
                 songs = songs,
             )
         }
+    }.onEach { content ->
+        optionsSongId.update { id -> id?.takeIf { content?.songs.orEmpty().any { song -> song.id == id } } }
+    }
+
+    val uiState: StateFlow<CollectionUiState> = combine(
+        content,
+        playbackController.currentSong,
+        optionsSongId,
+    ) { content, currentSong, optionsSongId ->
+        content?.copy(
+            currentSong = currentSong,
+            options = content.songs.firstOrNull { it.id == optionsSongId }?.options(),
+        ) ?: CollectionUiState.Gone
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CollectionUiState.Loading)
 
+    private val queue: List<SongId>
+        get() = (uiState.value as? CollectionUiState.Loaded)?.songs.orEmpty().map { it.id }
+
     fun play(songId: SongId) {
-        val songs = (uiState.value as? CollectionUiState.Loaded)?.songs ?: return
-        val queue = songs.map { it.id }
+        val queue = queue
         val startIndex = queue.indexOf(songId)
         if (startIndex < 0) return
         playbackController.play(queue, startIndex)
     }
 
-    private fun List<Song>.title(): CollectionTitle = when (collection) {
-        is SongCollection.ByArtist ->
-            mapNotNull { it.artist }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownArtist
-        is SongCollection.ByAlbum ->
-            mapNotNull { it.album }.minOrNull()?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownAlbum
-        is SongCollection.ByGenre -> collection.name?.let(CollectionTitle::Named) ?: CollectionTitle.UnknownGenre
-        is SongCollection.ByFolder -> CollectionTitle.Named(first().folderName ?: collection.path)
+    fun playAll() {
+        val queue = queue
+        if (queue.isEmpty()) return
+        playbackController.play(queue, startIndex = 0)
     }
+
+    fun playShuffled() = playbackController.playShuffled(queue)
+
+    fun openOptions(songId: SongId) {
+        optionsSongId.value = songId
+    }
+
+    fun dismissOptions() {
+        optionsSongId.value = null
+    }
+
+    private fun List<Song>.header(folderName: String?): CollectionHeader = when (collection) {
+        is SongCollection.ByArtist -> CollectionHeader.Artist(name = mapNotNull { it.artist }.minOrNull())
+        is SongCollection.ByAlbum -> CollectionHeader.Album(
+            title = mapNotNull { it.album }.minOrNull(),
+            artist = mapNotNull { song -> song.artist?.let { AlbumArtist(song.artistId, it) } }.minByOrNull { it.name },
+            artworkUri = first().uri,
+        )
+        is SongCollection.ByGenre -> CollectionHeader.Genre(name = collection.name)
+        is SongCollection.ByFolder -> CollectionHeader.Folder(
+            name = folderName ?: first().folderName ?: collection.path,
+        )
+    }
+
+    private fun Song.options() = CollectionSongOptions(
+        song = this,
+        canOpenAlbum = album != null && collection !is SongCollection.ByAlbum,
+        canOpenArtist = artist != null && collection !is SongCollection.ByArtist,
+    )
 }

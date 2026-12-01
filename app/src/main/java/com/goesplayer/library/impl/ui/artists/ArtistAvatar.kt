@@ -9,22 +9,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import com.goesplayer.presentation.components.CollectionAvatar
+import com.goesplayer.presentation.components.CollectionAvatarSize
 import com.goesplayer.presentation.components.CollectionIconAvatar
 
 @Composable
-internal fun ArtistAvatar(name: String?) {
+internal fun ArtistAvatar(name: String?, size: Dp = CollectionAvatarSize) {
     val initials = remember(name) { name?.let(::artistInitials) }
     if (initials == null) {
-        CollectionIconAvatar(Icons.Filled.Person)
+        CollectionIconAvatar(Icons.Filled.Person, size)
     } else {
-        CollectionAvatar {
+        CollectionAvatar(size) {
             Text(
                 text = initials,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = with(LocalDensity.current) { 17.dp.toSp() },
+                    fontSize = with(LocalDensity.current) { (size * INITIALS_SCALE).toSp() },
                     lineHeight = TextUnit.Unspecified,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -35,3 +36,5 @@ internal fun ArtistAvatar(name: String?) {
         }
     }
 }
+
+private const val INITIALS_SCALE = 17f / 48f
