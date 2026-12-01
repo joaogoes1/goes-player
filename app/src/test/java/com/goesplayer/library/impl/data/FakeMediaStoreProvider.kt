@@ -38,6 +38,8 @@ class FakeMediaStoreProvider : ContentProvider() {
 
     var version = "1"
 
+    var onSongsQuery: () -> Unit = {}
+
     override fun onCreate() = true
 
     override fun query(
@@ -74,6 +76,7 @@ class FakeMediaStoreProvider : ContentProvider() {
     }
 
     private fun songsCursor(columns: Array<out String>, selection: String?): Cursor {
+        onSongsQuery()
         check(selection == "${MediaStore.Audio.Media.IS_MUSIC} != 0") { "Unexpected selection: $selection" }
         val cursor = MatrixCursor(columns)
         songs.filter { it.isMusic }.forEach { song ->

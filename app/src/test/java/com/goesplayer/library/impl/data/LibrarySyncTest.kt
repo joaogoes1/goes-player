@@ -5,12 +5,15 @@ import android.provider.MediaStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.database.AppDatabase
+import com.goesplayer.library.LibrarySyncResult
+import com.goesplayer.library.LibrarySyncStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -21,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
 class LibrarySyncTest {
@@ -121,6 +125,86 @@ class LibrarySyncTest {
 
         assertEquals(0, songQueries())
         assertEquals(emptyList<Long>(), storedSongs().map { it.mediaStoreId })
+    }
+
+    @Test
+    fun status_beforeTheFirstSync_hasNoResult() {
+        assertEquals(LibrarySyncStatus(isSyncing = false, lastResult = null), sync.status.value)
+    }
+
+    @Test
+    fun status_requestedSync_isSyncingUntilItEnds() = runBlocking {
+        provider.songs += fakeSong(10)
+        sync.start()
+
+        sync.requestSync()
+
+        assertEquals(LibrarySyncStatus(isSyncing = true, lastResult = null), sync.status.value)
+        withTimeout(5_000) { sync.status.first { !it.isSyncing } }
+        assertEquals(LibrarySyncStatus(isSyncing = false, LibrarySyncResult.SongsFound), sync.status.value)
+        assertEquals(listOf(10L), storedSongs().map { it.mediaStoreId })
+    }
+
+    @Test
+    fun status_requestDuringASync_keepsSyncingUntilThatRequestIsDone() = runBlocking {
+        sync.start()
+        provider.onSongsQuery = {
+            provider.onSongsQuery = {}
+            sync.requestSync()
+        }
+        val statuses = CopyOnWriteArrayList<LibrarySyncStatus>()
+        val collector = launch(Dispatchers.Unconfined) { sync.status.collect { statuses += it } }
+
+        sync.requestSync()
+        withTimeout(5_000) { sync.status.first { !it.isSyncing && it.lastResult != null } }
+        collector.cancel()
+
+        assertEquals(2, songQueries())
+        assertEquals(
+            listOf(
+                LibrarySyncStatus(isSyncing = false),
+                LibrarySyncStatus(isSyncing = true),
+                LibrarySyncStatus(isSyncing = true, LibrarySyncResult.NoSongs),
+                LibrarySyncStatus(isSyncing = false, LibrarySyncResult.NoSongs),
+            ),
+            statuses.toList(),
+        )
+    }
+
+    @Test
+    fun status_withoutSongs_saysSo_untilOneAppears() = runBlocking {
+        sync.sync()
+        assertEquals(LibrarySyncStatus(isSyncing = false, LibrarySyncResult.NoSongs), sync.status.value)
+
+        sync.requestSync()
+        assertEquals(LibrarySyncStatus(isSyncing = true, LibrarySyncResult.NoSongs), sync.status.value)
+
+        provider.songs += fakeSong(10)
+        sync.sync()
+        assertEquals(LibrarySyncStatus(isSyncing = false, LibrarySyncResult.SongsFound), sync.status.value)
+    }
+
+    @Test
+    fun status_unavailableMediaStore_isNotTheSameAsNoSongs() = runBlocking {
+        provider.unavailable = true
+
+        sync.sync()
+
+        assertEquals(LibrarySyncStatus(isSyncing = false, LibrarySyncResult.Unavailable), sync.status.value)
+    }
+
+    @Test
+    fun status_withoutPermission_keepsTheLastResult() = runBlocking {
+        shadowOf(context).denyPermissions(audioPermission)
+        sync.sync()
+        assertEquals(LibrarySyncStatus(isSyncing = false, lastResult = null), sync.status.value)
+
+        shadowOf(context).grantPermissions(audioPermission)
+        sync.sync()
+        shadowOf(context).denyPermissions(audioPermission)
+        sync.sync()
+
+        assertEquals(LibrarySyncStatus(isSyncing = false, LibrarySyncResult.NoSongs), sync.status.value)
     }
 
     @Test

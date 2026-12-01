@@ -61,8 +61,7 @@ class MediaPlaybackControllerTest {
     @Test
     fun play_theCurrentSongOfTheSameQueue_keepsPlayingWhereItIs() = runTest {
         val controller = controller(connectedTo(player))
-        controller.play(songIds(10, 20, 30), startIndex = 1)
-        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        playResolved(songIds(10, 20, 30), startIndex = 1)
         player.seekTo(1, 3_000)
 
         controller.play(songIds(10, 20, 30), startIndex = 1)
@@ -75,8 +74,7 @@ class MediaPlaybackControllerTest {
     @Test
     fun play_theCurrentSongOfTheSameQueue_resumesWhenPaused() = runTest {
         val controller = controller(connectedTo(player))
-        controller.play(songIds(10, 20, 30), startIndex = 1)
-        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        playResolved(songIds(10, 20, 30), startIndex = 1)
         player.seekTo(1, 3_000)
         player.pause()
 
@@ -87,10 +85,22 @@ class MediaPlaybackControllerTest {
     }
 
     @Test
+    fun play_theFirstSongWhileTheShuffledQueueResolves_replacesTheQueue() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.playShuffled(songIds(10, 20, 30))
+        player.seekTo(0, 3_000)
+
+        controller.play(songIds(10, 20, 30), startIndex = 0)
+
+        assertEquals(0, player.currentMediaItemIndex)
+        assertEquals(0, player.currentPosition)
+        assertTrue(player.playWhenReady)
+    }
+
+    @Test
     fun play_anotherSongOrQueue_replacesTheQueue() = runTest {
         val controller = controller(connectedTo(player))
-        controller.play(songIds(10, 20, 30), startIndex = 1)
-        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        playResolved(songIds(10, 20, 30), startIndex = 1)
         player.seekTo(1, 3_000)
 
         controller.play(songIds(10, 20, 30), startIndex = 2)
@@ -100,6 +110,89 @@ class MediaPlaybackControllerTest {
         controller.play(songIds(20, 30), startIndex = 1)
         assertEquals(listOf("20", "30"), player.mediaIds())
         assertEquals(1, player.currentMediaItemIndex)
+    }
+
+    @Test
+    fun playShuffled_turnsShuffleOnAndPlaysTheWholeQueue() = runTest {
+        val controller = controller(connectedTo(player))
+
+        controller.playShuffled(songIds(10, 20, 30))
+        assertEquals(0, player.currentPosition)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+
+        assertEquals(listOf("10", "20", "30"), player.mediaIds())
+        assertTrue(player.shuffleModeEnabled)
+        assertTrue(player.isPlaying)
+    }
+
+    @Test
+    fun playShuffled_startsTheRandomOrder_soEverySongPlaysOnce() = runTest {
+        val controller = controller(connectedTo(player))
+
+        repeat(20) {
+            controller.playShuffled(List(10) { SongId(it.toLong()) })
+
+            val played = mutableListOf(player.currentMediaItemIndex)
+            while (player.hasNextMediaItem()) {
+                player.seekToNextMediaItem()
+                played += player.currentMediaItemIndex
+            }
+            assertEquals((0 until 10).toSet(), played.toSet())
+            assertEquals(10, played.size)
+        }
+    }
+
+    @Test
+    fun playShuffled_doesNotAlwaysStartAtTheSameSong() = runTest {
+        val controller = controller(connectedTo(player))
+
+        val starts = List(40) {
+            controller.playShuffled(List(10) { SongId(it.toLong()) })
+            player.currentMediaItemIndex
+        }
+
+        assertTrue("$starts", starts.distinct().size > 1)
+    }
+
+    @Test
+    fun playShuffled_theSameQueueAgain_startsOver() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.playShuffled(songIds(10))
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        player.seekTo(3_000)
+        player.pause()
+
+        controller.playShuffled(songIds(10))
+
+        assertEquals(0, player.currentPosition)
+        assertTrue(player.playWhenReady)
+        assertTrue(player.shuffleModeEnabled)
+    }
+
+    @Test
+    fun playShuffled_anEmptyQueue_keepsWhatIsPlaying() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.play(songIds(10, 20), startIndex = 1)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+
+        controller.playShuffled(emptyList())
+
+        assertEquals(listOf("10", "20"), player.mediaIds())
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.isPlaying)
+        assertFalse(player.shuffleModeEnabled)
+    }
+
+    @Test
+    fun play_withShuffleOn_startsAtTheClickedSongAndKeepsShuffle() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.playShuffled(songIds(10, 20, 30))
+
+        controller.play(songIds(10, 20, 30, 40), startIndex = 2)
+
+        assertEquals(2, player.currentMediaItemIndex)
+        assertTrue(player.shuffleModeEnabled)
+        assertTrue(player.playWhenReady)
     }
 
     @Test
@@ -266,6 +359,13 @@ class MediaPlaybackControllerTest {
         controller.seekTo(2_500)
 
         assertEquals(2_500, controller.position.first())
+    }
+
+    private fun playResolved(queue: List<SongId>, startIndex: Int) {
+        player.setMediaItems(queue.map { songItem(it.value, title = "Song ${it.value}") }, startIndex, 0)
+        player.prepare()
+        player.play()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
     }
 
     private fun TestScope.controller(connection: Flow<Player>) = MediaPlaybackController(

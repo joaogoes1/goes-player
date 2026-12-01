@@ -11,6 +11,7 @@ interface PlaybackController {
     val position: Flow<Long>
 
     fun play(queue: List<SongId>, startIndex: Int)
+    fun playShuffled(queue: List<SongId>)
     fun togglePlayPause()
     fun skipToNext()
     fun skipToPrevious()

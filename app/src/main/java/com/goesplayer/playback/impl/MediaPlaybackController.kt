@@ -72,15 +72,26 @@ class MediaPlaybackController internal constructor(
     @OptIn(UnstableApi::class)
     override fun play(queue: List<SongId>, startIndex: Int) {
         require(startIndex in queue.indices) { "startIndex $startIndex outside a queue of ${queue.size}" }
-        val mediaIds = queue.map { it.toMediaId() }
+        val mediaIds = queue.toMediaIds()
         send {
             if (hasQueue(mediaIds, startIndex)) {
                 Util.handlePlayButtonAction(this)
             } else {
-                setMediaItems(mediaIds.map { MediaItem.Builder().setMediaId(it).build() }, startIndex, C.TIME_UNSET)
+                setMediaItems(mediaIds.toMediaItems(), startIndex, C.TIME_UNSET)
                 prepare()
                 play()
             }
+        }
+    }
+
+    override fun playShuffled(queue: List<SongId>) {
+        if (queue.isEmpty()) return
+        val mediaItems = queue.toMediaIds().toMediaItems()
+        send {
+            shuffleModeEnabled = true
+            setMediaItems(mediaItems, true)
+            prepare()
+            play()
         }
     }
 
@@ -113,8 +124,13 @@ class MediaPlaybackController internal constructor(
     }
 }
 
+private fun List<SongId>.toMediaIds(): List<String> = map { it.toMediaId() }
+
+private fun List<String>.toMediaItems(): List<MediaItem> = map { MediaItem.Builder().setMediaId(it).build() }
+
 private fun Player.hasQueue(mediaIds: List<String>, startIndex: Int): Boolean =
-    currentMediaItemIndex == startIndex &&
+    currentMediaItem?.isResolved() == true &&
+        currentMediaItemIndex == startIndex &&
         mediaItemCount == mediaIds.size &&
         mediaIds.indices.all { getMediaItemAt(it).mediaId == mediaIds[it] }
 

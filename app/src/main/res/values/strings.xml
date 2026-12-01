@@ -19,7 +19,6 @@
     <string name="music_tab_add_to_playlist_dialog_option">Adicionar à playlist</string>
     <string name="add_music_to_playlist_success_message">Música adicionada à playlist</string>
     <string name="music_tab_add_to_playlist_dialog_title">Escolha a playlist</string>
-    <string name="music_options_dialog_title">Ações</string>
     <string name="skip_previous_button_content_description">Música anterior</string>
     <string name="shuffle_button_content_description">Aleatório</string>
     <string name="repeat_button_content_description">Repetir</string>
@@ -36,7 +35,6 @@
     <string name="genre_tab_empty_state_message">Nenhum gênero musical encontrado</string>
     <string name="music_tab_add_to_playlist_dialog_empty_state_title">Nenhuma playlist encontrada</string>
     <string name="music_tab_add_to_playlist_dialog_empty_state_description">Crie uma playlist antes</string>
-    <string name="music_tab_empty_state_message">Nenhuma música foi encontrada no seu dispositivo</string>
     <string name="back_button_content_description">Voltar</string>
     <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a esta playlist</string>
     <string name="audio_permission_title">Acesso às suas músicas</string>
@@ -63,4 +61,39 @@
         <item quantity="other">%1$d músicas já estão na playlist %2$s. Deseja adicionar de novo?</item>
     </plurals>
     <string name="duplicate_song_dialog_confirm">Adicionar de novo</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="play_shuffled_button">Aleatório</string>
+    <string name="song_subtitle">%1$s · %2$s</string>
+    <string name="song_row_content_description">%1$s, %2$s, %3$s</string>
+    <string name="song_row_content_description_without_duration">%1$s, %2$s</string>
+    <string name="song_row_playing_state">Tocando agora</string>
+    <string name="song_row_current_state">Música atual</string>
+    <string name="song_options_action">Mais opções</string>
+    <string name="song_options_button_content_description">Mais opções para %1$s</string>
+    <string name="song_options_sheet_title">Opções para %1$s</string>
+    <string name="song_options_open_album">Ir para o álbum</string>
+    <string name="song_options_open_artist">Ir para o artista</string>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="duration_two_parts">%1$s e %2$s</string>
+    <string name="duration_three_parts">%1$s, %2$s e %3$s</string>
+    <string name="empty_library_title">Nenhuma música encontrada</string>
+    <string name="empty_library_description">
+        Coloque arquivos de áudio no aparelho, por exemplo na pasta Música, e procure de novo.
+    </string>
+    <string name="empty_library_sync_button">Procurar de novo</string>
+    <string name="empty_library_syncing_button">Procurando…</string>
 </resources>

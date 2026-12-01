@@ -48,6 +48,7 @@ fun song(
     album: String? = "Album",
     genre: String? = "Rock",
     folderPath: String? = "Music",
+    durationMs: Long = 180_000,
 ) = Song(
     id = SongId(id),
     title = title,
@@ -56,7 +57,7 @@ fun song(
     album = album,
     albumId = AlbumId(1),
     genre = genre,
-    durationMs = 180_000,
+    durationMs = durationMs,
     uri = "content://media/external/audio/media/$id",
     folderPath = folderPath,
     folderName = folderPath?.substringAfterLast('/'),

@@ -24,6 +24,7 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
         private set
 
     val playCalls = mutableListOf<PlayCall>()
+    val playShuffledCalls = mutableListOf<List<SongId>>()
     var skipToNextCount = 0
         private set
     var skipToPreviousCount = 0
@@ -40,6 +41,12 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
     override fun play(queue: List<SongId>, startIndex: Int) {
         playCalls += PlayCall(queue, startIndex)
         mutableState.update { it.copy(isPlaying = true) }
+    }
+
+    override fun playShuffled(queue: List<SongId>) {
+        if (queue.isEmpty()) return
+        playShuffledCalls += queue
+        mutableState.update { it.copy(isPlaying = true, shuffleEnabled = true) }
     }
 
     override fun togglePlayPause() {

@@ -28,7 +28,10 @@ fun LibraryRoute(
 ) {
     LibraryScreen { section ->
         when (section) {
-            LibrarySection.Songs -> SongsTabRoute(onOpenAddToPlaylist = onOpenAddToPlaylist)
+            LibrarySection.Songs -> SongsTabRoute(
+                onOpenAddToPlaylist = onOpenAddToPlaylist,
+                onOpenCollection = onOpenCollection,
+            )
             LibrarySection.Albums -> AlbumsTabRoute(onOpenCollection = onOpenCollection)
             LibrarySection.Artists -> ArtistsTabRoute(onOpenCollection = onOpenCollection)
             LibrarySection.Genres -> GenresTabRoute(onOpenCollection = onOpenCollection)
