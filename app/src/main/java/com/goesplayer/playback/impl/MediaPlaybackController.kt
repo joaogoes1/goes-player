@@ -119,17 +119,26 @@ private fun Player.hasQueue(mediaIds: List<String>, startIndex: Int): Boolean =
         mediaIds.indices.all { getMediaItemAt(it).mediaId == mediaIds[it] }
 
 private fun Player.states(): Flow<PlayerState> = callbackFlow {
+    var lastResolved: NowPlaying? = null
+    fun currentState(): PlayerState {
+        val state = toPlayerState()
+        if (currentMediaItem?.isResolved() == false) return state.copy(nowPlaying = lastResolved)
+        lastResolved = state.nowPlaying
+        return state
+    }
     val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
-            trySend(player.toPlayerState())
+            trySend(currentState())
         }
     }
-    send(toPlayerState())
+    send(currentState())
     addListener(listener)
     awaitClose { removeListener(listener) }
 }
 
-internal fun Player.toPlayerState() = PlayerState(
+private fun MediaItem.isResolved(): Boolean = mediaMetadata.title != null
+
+private fun Player.toPlayerState() = PlayerState(
     nowPlaying = currentMediaItem?.toNowPlaying(),
     isPlaying = isPlaying,
     durationMs = duration.takeUnless { it == C.TIME_UNSET } ?: 0,

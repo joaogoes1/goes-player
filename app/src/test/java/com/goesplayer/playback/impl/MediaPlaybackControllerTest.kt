@@ -167,6 +167,22 @@ class MediaPlaybackControllerTest {
     }
 
     @Test
+    fun unresolvedNextSong_keepsShowingTheLastResolvedOne() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        player.setMediaItem(songItem(7, title = "Song", artist = "Artist"))
+        deliverPlayerEvents()
+
+        player.setMediaItem(songItem(8))
+        deliverPlayerEvents()
+        assertEquals(NowPlaying(SongId(7), "Song", "Artist", null), controller.state.value.nowPlaying)
+
+        player.setMediaItem(songItem(8, title = "Next", artist = "Other"))
+        deliverPlayerEvents()
+        assertEquals(NowPlaying(SongId(8), "Next", "Other", null), controller.state.value.nowPlaying)
+    }
+
+    @Test
     fun cycleRepeatMode_goesOffOneAllOff() = runTest {
         val controller = controller(connectedTo(player))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
@@ -186,12 +202,13 @@ class MediaPlaybackControllerTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
 
         controller.toggleShuffle()
-        controller.play(songIds(7), startIndex = 0)
+        player.setMediaItem(songItem(7, title = "Song"))
+        controller.togglePlayPause()
         TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
         deliverPlayerEvents()
 
         val state = controller.state.value
-        assertEquals(NowPlaying(SongId(7), "", null, null), state.nowPlaying)
+        assertEquals(SongId(7), state.nowPlaying?.songId)
         assertTrue(state.isPlaying)
         assertTrue(state.shuffleEnabled)
         assertTrue(state.durationMs > 0)
@@ -213,9 +230,29 @@ class MediaPlaybackControllerTest {
         val controller = controller(connectedTo(player))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
 
-        player.setMediaItem(songItem(7))
+        player.setMediaItem(songItem(7, title = "Song"))
         deliverPlayerEvents()
-        player.setMediaItem(MediaItem.Builder().setMediaId("not-a-song").build())
+        player.setMediaItem(
+            MediaItem.Builder()
+                .setMediaId("not-a-song")
+                .setMediaMetadata(MediaMetadata.Builder().setTitle("Other").build())
+                .build()
+        )
+        deliverPlayerEvents()
+
+        assertNull(controller.state.value.nowPlaying)
+    }
+
+    @Test
+    fun clearedQueue_forgetsTheLastResolvedSong() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        player.setMediaItem(songItem(7, title = "Song"))
+        deliverPlayerEvents()
+
+        player.clearMediaItems()
+        deliverPlayerEvents()
+        player.setMediaItem(songItem(8))
         deliverPlayerEvents()
 
         assertNull(controller.state.value.nowPlaying)
