@@ -12,6 +12,7 @@ import com.goesplayer.playlists.PlaylistsRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.ui.detail.PlaylistDetailRoute
 import com.goesplayer.playlists.impl.ui.playlists.PlaylistsRoute
+import com.goesplayer.presentation.components.BottomPanelDialogProperties
 import com.goesplayer.presentation.components.UserMessageHostState
 
 fun NavGraphBuilder.playlistsGraph(
@@ -20,7 +21,7 @@ fun NavGraphBuilder.playlistsGraph(
     onOpenPlaylist: (PlaylistId) -> Unit,
     onOpenCollection: (SongCollection) -> Unit,
     onOpenAddToPlaylist: (SongId) -> Unit,
-    onAddToPlaylistFinished: () -> Unit,
+    onAddToPlaylistClosed: () -> Unit,
 ) {
     composable<PlaylistsRoute> {
         PlaylistsRoute(
@@ -36,10 +37,10 @@ fun NavGraphBuilder.playlistsGraph(
             onOpenAddToPlaylist = onOpenAddToPlaylist,
         )
     }
-    dialog<AddToPlaylistRoute> {
+    dialog<AddToPlaylistRoute>(dialogProperties = BottomPanelDialogProperties) {
         AddToPlaylistRoute(
             userMessageHostState = userMessageHostState,
-            onFinish = onAddToPlaylistFinished,
+            onClose = onAddToPlaylistClosed,
         )
     }
 }

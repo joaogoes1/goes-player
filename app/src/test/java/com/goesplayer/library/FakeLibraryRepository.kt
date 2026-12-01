@@ -1,5 +1,6 @@
 package com.goesplayer.library
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -11,6 +12,7 @@ class FakeLibraryRepository : LibraryRepository {
     val albums = MutableStateFlow(emptyList<Album>())
     val genres = MutableStateFlow(emptyList<Genre>())
     val folders = MutableStateFlow(emptyList<Folder>())
+    var getSongsGate: CompletableDeferred<Unit>? = null
 
     override fun observeHasSongs(): Flow<Boolean> = songs.map { it.isNotEmpty() }.distinctUntilChanged()
 
@@ -21,7 +23,10 @@ class FakeLibraryRepository : LibraryRepository {
     override fun observeSongs(collection: SongCollection): Flow<List<Song>> =
         songs.map { songs -> songs.filter { it.belongsTo(collection) } }
 
-    override suspend fun getSongs(ids: List<SongId>): List<Song> = songs.value.pick(ids)
+    override suspend fun getSongs(ids: List<SongId>): List<Song> {
+        getSongsGate?.await()
+        return songs.value.pick(ids)
+    }
 
     override fun observeArtists(): Flow<List<Artist>> = artists
 

@@ -422,7 +422,7 @@ class PlaylistDetailScreenTest {
         title("Remover “Areia”?").assertIsDisplayed()
         composeTestRule
             .onNodeWithText(
-                "Este item sairá da playlist “Domingo”. A música continua no aparelho e na sua biblioteca."
+                "Este item sairá da playlist “Domingo”. A música continua no dispositivo e na sua biblioteca."
             )
             .assertIsDisplayed()
         assertTrue(button("Remover da playlist").has(AppColorScheme.error))

@@ -61,7 +61,7 @@ class DeletePlaylistDialogTest {
 
         composeTestRule.onNode(hasText("Excluir “Domingo”?") and isHeading()).assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("A playlist será apagada. As músicas continuam no aparelho e na sua biblioteca.")
+            .onNodeWithText("A playlist será apagada. As músicas continuam no dispositivo e na sua biblioteca.")
             .assertIsDisplayed()
     }
 

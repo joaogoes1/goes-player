@@ -45,7 +45,7 @@ fun GoesPlayerNavGraph() {
             onOpenPlaylist = { navController.navigate(PlaylistDetailRoute(it.value)) },
             onOpenCollection = onOpenCollection,
             onOpenAddToPlaylist = onOpenAddToPlaylist,
-            onAddToPlaylistFinished = { navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
+            onAddToPlaylistClosed = { navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
         )
         playerGraph(
             onBack = navController::navigateUp,

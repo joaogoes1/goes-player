@@ -20,14 +20,13 @@
     <string name="playlist_options_action">Mais opções</string>
     <string name="playlist_options_button_content_description">Mais opções para %1$s</string>
     <string name="cancel">Cancelar</string>
-    <string name="confirm">Confirmar</string>
     <string name="delete_playlist_button">Excluir playlist</string>
     <string name="delete_playlist_dialog_title">Excluir “%1$s”?</string>
-    <string name="delete_playlist_dialog_text">A playlist será apagada. As músicas continuam no aparelho e na sua biblioteca.</string>
+    <string name="delete_playlist_dialog_text">A playlist será apagada. As músicas continuam no dispositivo e na sua biblioteca.</string>
     <string name="delete_playlist_success_message">Playlist excluída com sucesso</string>
-    <string name="music_tab_add_to_playlist_dialog_option">Adicionar à playlist</string>
+    <string name="add_to_playlist_title">Adicionar à playlist</string>
+    <string name="add_to_playlist_action">Adicionar à playlist %1$s</string>
     <string name="add_music_to_playlist_success_message">Música adicionada à playlist</string>
-    <string name="music_tab_add_to_playlist_dialog_title">Escolha a playlist</string>
     <string name="skip_previous_button_content_description">Música anterior</string>
     <string name="shuffle_button_content_description">Aleatório</string>
     <string name="repeat_button_content_description">Repetir</string>
@@ -41,8 +40,6 @@
     <string name="artist_tab_empty_state_message">Nenhum artista encontrado</string>
     <string name="folder_tab_empty_state_message">Nenhuma pasta encontrada</string>
     <string name="genre_tab_empty_state_message">Nenhum gênero musical encontrado</string>
-    <string name="music_tab_add_to_playlist_dialog_empty_state_title">Nenhuma playlist encontrada</string>
-    <string name="music_tab_add_to_playlist_dialog_empty_state_description">Crie uma playlist antes</string>
     <string name="back_button_content_description">Voltar</string>
     <string name="playlist_details_title">Playlist</string>
     <string name="playlist_details_options_content_description">Mais opções da playlist</string>
@@ -54,7 +51,8 @@
     <string name="audio_permission_open_settings_button">Abrir configurações</string>
     <string name="playlist_name_empty_message">Digite um nome para criar a playlist</string>
     <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
-    <plurals name="duplicate_song_dialog_title">
+    <string name="duplicate_song_dialog_title">Música já está na playlist</string>
+    <plurals name="duplicate_songs_dialog_title">
         <item quantity="one">Música já está na playlist</item>
         <item quantity="other">Músicas já estão na playlist</item>
     </plurals>
@@ -64,8 +62,8 @@
     <string name="unknown_genre">Gênero desconhecido</string>
     <string name="remove_from_playlist_button">Remover da playlist</string>
     <string name="remove_from_playlist_dialog_title">Remover “%1$s”?</string>
-    <string name="remove_from_playlist_dialog_text">Este item sairá da playlist “%1$s”. A música continua no aparelho e na sua biblioteca.</string>
-    <string name="song_unavailable_message">Essa música não está mais no aparelho</string>
+    <string name="remove_from_playlist_dialog_text">Este item sairá da playlist “%1$s”. A música continua no dispositivo e na sua biblioteca.</string>
+    <string name="song_unavailable_message">Essa música não está mais no dispositivo</string>
     <plurals name="duplicate_songs_dialog_text">
         <item quantity="one">%1$d música já está na playlist %2$s. Deseja adicionar de novo?</item>
         <item quantity="other">%1$d músicas já estão na playlist %2$s. Deseja adicionar de novo?</item>
@@ -116,7 +114,7 @@
     <string name="collection_kind_folder">Pasta</string>
     <string name="empty_library_title">Nenhuma música encontrada</string>
     <string name="empty_library_description">
-        Coloque arquivos de áudio no aparelho, por exemplo na pasta Música, e procure de novo.
+        Coloque arquivos de áudio no dispositivo, por exemplo na pasta Música, e procure de novo.
     </string>
     <string name="empty_library_sync_button">Procurar de novo</string>
     <string name="empty_library_syncing_button">Procurando…</string>

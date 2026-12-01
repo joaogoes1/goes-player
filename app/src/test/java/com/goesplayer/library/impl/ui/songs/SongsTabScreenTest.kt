@@ -399,7 +399,7 @@ class SongsTabScreenTest {
 
         assertEquals(listOf<Any>("sync"), events)
         composeTestRule
-            .onNodeWithText("Coloque arquivos de áudio no aparelho, por exemplo na pasta Música, e procure de novo.")
+            .onNodeWithText("Coloque arquivos de áudio no dispositivo, por exemplo na pasta Música, e procure de novo.")
             .assertIsDisplayed()
     }
 

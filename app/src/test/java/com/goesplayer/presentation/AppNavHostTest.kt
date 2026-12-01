@@ -1,6 +1,8 @@
 package com.goesplayer.presentation
 
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,22 +14,32 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,8 +70,10 @@ import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistsRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistViewModel
+import com.goesplayer.presentation.components.BottomPanelDialogProperties
 import com.goesplayer.presentation.components.UserMessageHostState
 import com.goesplayer.presentation.components.rememberUserMessageHostState
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -69,6 +83,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h800dp-mdpi")
@@ -120,10 +135,10 @@ class AppNavHostTest {
         composable<PlaylistsRoute> { Text("playlists screen") }
         composable<PlaylistDetailRoute> { Text("playlist screen") }
         composable<PlayerRoute> { Text("player screen") }
-        dialog<AddToPlaylistRoute> {
+        dialog<AddToPlaylistRoute>(dialogProperties = BottomPanelDialogProperties) {
             AddToPlaylistRoute(
                 userMessageHostState = userMessageHostState,
-                onFinish = { state.navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
+                onClose = { state.navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
                 viewModel = viewModel { AddToPlaylistViewModel(createSavedStateHandle(), playlists, library) },
             )
         }
@@ -146,9 +161,10 @@ class AppNavHostTest {
     }
 
     private fun addToPlaylist() {
-        composeTestRule.onNodeWithText(PLAYLIST.name).performClick()
-        composeTestRule.onNodeWithText(text(R.string.confirm)).performClick()
+        playlistRow().performClick()
     }
+
+    private fun playlistRow() = composeTestRule.onNodeWithContentDescription(PLAYLIST.name, substring = true)
 
     private fun text(@StringRes id: Int) = composeTestRule.activity.getString(id)
 
@@ -558,20 +574,253 @@ class AppNavHostTest {
 
     @Test
     fun addToPlaylist_keepingTheDuplicateOut_closesWithoutAMessage() {
-        playlists.entries.value = mapOf(PLAYLIST.id to listOf(FakePlaylistRepository.Entry(0, SongId(1))))
+        putSongInThePlaylist()
         goTo(TopLevelDestination.Library)
         open(ADD_TO_PLAYLIST)
         addToPlaylist()
 
-        composeTestRule.onNodeWithText(text(R.string.cancel)).performClick()
+        topDialogButton(R.string.cancel).performClick()
+
+        assertClosedWithoutAMessage()
+        assertEquals(1, playlists.songsIn(PLAYLIST.id).size)
+    }
+
+    @Test
+    fun addToPlaylist_confirmingTheDuplicate_addsItAgain_andShowsTheMessage() {
+        putSongInThePlaylist()
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
+
+        topDialogButton(R.string.duplicate_song_dialog_confirm).performClick()
+
+        assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+        assertEquals(2, playlists.songsIn(PLAYLIST.id).size)
+    }
+
+    @Test
+    fun addToPlaylist_ofASongGoneBeforeTheDuplicatesDialog_saysItIsUnavailable() {
+        putSongInThePlaylist()
+        library.getSongsGate = CompletableDeferred()
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
         composeTestRule.waitForIdle()
 
+        library.songs.value = emptyList()
+        library.getSongsGate!!.complete(Unit)
+
+        assertClosedWithTheMessage(R.string.song_unavailable_message)
+    }
+
+    @Test
+    fun addToPlaylist_tappingTwice_addsOnce() {
+        playlists.writeGate = CompletableDeferred()
+        open(ADD_TO_PLAYLIST)
+
+        addToPlaylist()
+        addToPlaylist()
+        playlists.writeGate!!.complete(Unit)
+
+        assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+        assertEquals(1, playlists.songsIn(PLAYLIST.id).size)
+    }
+
+    @Test
+    fun addToPlaylist_creatingAPlaylist_addsToIt_andShowsTheMessage() {
+        open(ADD_TO_PLAYLIST)
+        openNewPlaylist()
+        field().performTextInput("Estrada")
+
+        field().performImeAction()
+
+        assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+        val created = playlists.playlists.value.single { it.name == "Estrada" }
+        assertEquals(listOf(SongId(1)), playlists.songsIn(created.id))
+        assertEquals(emptyList<SongId>(), playlists.songsIn(PLAYLIST.id))
+    }
+
+    @Test
+    fun addToPlaylist_cancellingTheNewPlaylist_goesBackToTheList() {
+        open(ADD_TO_PLAYLIST)
+        openNewPlaylist()
+
+        topDialogButton(R.string.cancel).performClick()
+
+        field().assertDoesNotExist()
+        addToPlaylist()
+        assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+        assertEquals(listOf(PLAYLIST.name), playlists.playlists.value.map { it.name })
+    }
+
+    @Test
+    fun addToPlaylist_goingBackFromTheNewPlaylist_goesBackToTheList() {
+        open(ADD_TO_PLAYLIST)
+        openNewPlaylist()
+
+        pressBackOnTheDialog()
+
+        field().assertDoesNotExist()
+        playlistRow().assertIsDisplayed()
+    }
+
+    @Test
+    fun addToPlaylist_recreating_keepsTheNameBeingTyped() {
+        open(ADD_TO_PLAYLIST)
+        openNewPlaylist()
+        field().performTextInput("Estrada")
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        field().assert(hasText("Estrada"))
+    }
+
+    @Test
+    fun addToPlaylist_recreating_keepsTheDuplicatesDialog() {
+        putSongInThePlaylist()
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
+        composeTestRule.waitForIdle()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        topDialogButton(R.string.duplicate_song_dialog_confirm).performClick()
+
+        assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+        assertEquals(2, playlists.songsIn(PLAYLIST.id).size)
+    }
+
+    @Test
+    fun addToPlaylist_cancelling_closesWithoutAMessage() {
+        open(ADD_TO_PLAYLIST)
+
+        composeTestRule.onNodeWithText(text(R.string.cancel)).performClick()
+
+        assertNothingWasAdded()
+    }
+
+    @Test
+    fun addToPlaylist_tappingOutside_closesWithoutAMessage() {
+        open(ADD_TO_PLAYLIST)
+
+        composeTestRule.onNode(isDialog()).performTouchInput { click(Offset(20f, 20f)) }
+
+        assertNothingWasAdded()
+    }
+
+    @Test
+    fun addToPlaylist_goingBack_closesWithoutAMessage() {
+        open(ADD_TO_PLAYLIST)
+
+        pressBackOnTheDialog()
+
+        assertNothingWasAdded()
+    }
+
+    @Test
+    fun addToPlaylist_goingBackFromTheDuplicatesDialog_closesWithoutAMessage() {
+        putSongInThePlaylist()
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
+        composeTestRule.waitForIdle()
+
+        pressBackOnTheDialog()
+
+        assertClosedWithoutAMessage()
+        assertEquals(1, playlists.songsIn(PLAYLIST.id).size)
+    }
+
+    @Test
+    fun addToPlaylist_pressingEscape_closesWithoutAMessage() {
+        open(ADD_TO_PLAYLIST)
+
+        pressEscapeOnTheDialog()
+
+        assertNothingWasAdded()
+    }
+
+    @Test
+    fun addToPlaylist_closingWhileTheSongIsAdded_isIgnored_andShowsTheMessage() {
+        val closings = listOf(
+            ::pressBackOnTheDialog,
+            ::pressEscapeOnTheDialog,
+            { composeTestRule.onNodeWithText(text(R.string.cancel)).performClick() },
+            { composeTestRule.onNode(isDialog()).performTouchInput { click(Offset(20f, 20f)) } },
+        )
+        closings.forEach { close ->
+            playlists.entries.value = emptyMap()
+            playlists.writeGate = CompletableDeferred()
+            open(ADD_TO_PLAYLIST)
+            addToPlaylist()
+
+            close()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNode(isDialog()).assertExists()
+            playlists.writeGate!!.complete(Unit)
+
+            assertClosedWithTheMessage(R.string.add_music_to_playlist_success_message)
+            finishSnackbar()
+        }
+    }
+
+    @Test
+    fun addToPlaylist_canBeClosed_afterTheWriteFails() {
+        playlists.writeGate = CompletableDeferred()
+        open(ADD_TO_PLAYLIST)
+        addToPlaylist()
+        composeTestRule.runOnIdle { playlists.writeGate!!.cancel() }
+
+        pressBackOnTheDialog()
+
+        assertNothingWasAdded()
+    }
+
+    private fun putSongInThePlaylist() {
+        playlists.entries.value = mapOf(PLAYLIST.id to listOf(FakePlaylistRepository.Entry(0, SongId(1))))
+    }
+
+    private fun openNewPlaylist() {
+        composeTestRule.onNodeWithText(text(R.string.create_playlist_title)).performClick()
+        composeTestRule.waitForIdle()
+    }
+
+    private fun field() = composeTestRule.onNode(hasSetTextAction())
+
+    private fun topDialogButton(@StringRes id: Int) =
+        composeTestRule.onAllNodes(hasText(text(id)) and hasClickAction()).onLast()
+
+    private fun pressBackOnTheDialog() {
+        composeTestRule.runOnIdle {
+            (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed()
+        }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun pressEscapeOnTheDialog() {
+        composeTestRule.runOnIdle {
+            listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { action ->
+                ShadowDialog.getLatestDialog().dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_ESCAPE))
+            }
+        }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun assertClosedWithTheMessage(@StringRes id: Int) {
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(isDialog()).assertDoesNotExist()
+        composeTestRule.onAllNodesWithText(text(id)).assertCountEquals(1)
+    }
+
+    private fun assertClosedWithoutAMessage() {
+        composeTestRule.waitForIdle()
         composeTestRule.onNode(isDialog()).assertDoesNotExist()
         assertEquals(null, userMessageHostState.message)
     }
 
+    private fun assertNothingWasAdded() {
+        assertClosedWithoutAMessage()
+        assertEquals(emptyList<SongId>(), playlists.songsIn(PLAYLIST.id))
+    }
+
     private companion object {
-        val PLAYLIST = Playlist(PlaylistId(1), "Domingo", songCount = 0)
+        val PLAYLIST = Playlist(PlaylistId(50), "Domingo", songCount = 0)
         val COLLECTION = SongCollection.ByArtist(ArtistId(1)).toRoute()
         val ADD_TO_PLAYLIST = AddToPlaylistRoute(listOf(1))
     }

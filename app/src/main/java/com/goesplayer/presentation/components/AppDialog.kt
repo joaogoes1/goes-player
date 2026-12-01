@@ -49,7 +49,7 @@ fun AppDialog(
     }
 }
 
-private suspend fun PointerInputScope.detectStillTap(onTap: () -> Unit) {
+internal suspend fun PointerInputScope.detectStillTap(onTap: () -> Unit) {
     awaitEachGesture {
         val down = awaitFirstDown()
         down.consume()

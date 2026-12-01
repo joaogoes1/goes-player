@@ -18,7 +18,10 @@ class FakePlaylistRepository(
     val playlists = MutableStateFlow(emptyList<Playlist>())
     val entries = MutableStateFlow(emptyMap<PlaylistId, List<Entry>>())
     val deleted = mutableListOf<PlaylistId>()
+    val added = mutableListOf<SongId>()
     var writeGate: CompletableDeferred<Unit>? = null
+    var addGate: CompletableDeferred<Unit>? = null
+    var afterAddSong: suspend () -> Unit = {}
     var deleteGate: CompletableDeferred<Unit>? = null
     var removeGate: CompletableDeferred<Unit>? = null
     private var nextId = 1L
@@ -64,6 +67,12 @@ class FakePlaylistRepository(
 
     override suspend fun addSong(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
         writeGate?.await()
+        addGate?.await()
+        added += songId
+        return add(id, songId, allowDuplicate).also { afterAddSong() }
+    }
+
+    private fun add(id: PlaylistId, songId: SongId, allowDuplicate: Boolean): AddToPlaylistResult {
         if (playlists.value.none { it.id == id }) return AddToPlaylistResult.PlaylistUnavailable
         if (library.songs.value.none { it.id == songId }) return AddToPlaylistResult.SongUnavailable
         val current = entries.value[id].orEmpty()

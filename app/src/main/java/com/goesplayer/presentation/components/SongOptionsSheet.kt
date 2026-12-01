@@ -32,7 +32,7 @@ fun SongOptionsSheet(
     ) {
         SongAction(
             icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-            text = stringResource(R.string.music_tab_add_to_playlist_dialog_option),
+            text = stringResource(R.string.add_to_playlist_title),
             onClick = onAddToPlaylistClick,
         )
         if (canOpenAlbum) {
