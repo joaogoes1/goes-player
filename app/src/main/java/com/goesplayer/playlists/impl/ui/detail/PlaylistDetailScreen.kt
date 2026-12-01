@@ -106,7 +106,6 @@ private fun PlaylistEntry.toItemView(unknownArtist: String) =
         name = song.title,
         artist = song.artist ?: unknownArtist,
         uri = song.uri.toUri(),
-        thumb = null,
     )
 
 @Composable

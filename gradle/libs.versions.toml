@@ -13,6 +13,7 @@ hilt = "2.60.1"
 ksp = "2.3.14"
 navigationCompose = "2.10.2"
 coroutines = "1.11.0"
+coil = "3.6.3"
 room = "2.8.5"
 lifecycle = "2.11.1"
 robolectric = "4.18.1"
@@ -35,6 +36,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 material3 = { module = "androidx.compose.material3:material3" }
 ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }

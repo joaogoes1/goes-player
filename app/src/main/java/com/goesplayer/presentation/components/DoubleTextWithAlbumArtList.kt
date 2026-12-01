@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.components
 
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +28,6 @@ data class DoubleTextWithAlbumItemView(
     val name: String,
     val artist: String,
     val uri: Uri,
-    val thumb: Bitmap?,
 )
 
 @Composable

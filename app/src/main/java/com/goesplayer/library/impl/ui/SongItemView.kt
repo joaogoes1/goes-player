@@ -10,5 +10,4 @@ internal fun Song.toItemView(unknownArtist: String) =
         name = title,
         artist = artist ?: unknownArtist,
         uri = uri.toUri(),
-        thumb = null,
     )

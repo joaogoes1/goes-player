@@ -56,5 +56,4 @@ private fun Album.toItemView(unknownAlbum: String, unknownArtist: String) =
         name = title ?: unknownAlbum,
         artist = artist ?: unknownArtist,
         uri = artworkUri.toUri(),
-        thumb = null,
     )

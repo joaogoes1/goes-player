@@ -16,6 +16,7 @@ import androidx.media3.session.MediaSession.ConnectionResult
 import androidx.media3.session.MediaSession.ControllerInfo
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import androidx.media3.session.MediaSessionService
+import coil3.ImageLoader
 import com.goesplayer.core.common.Dispatcher
 import com.goesplayer.core.common.GoesDispatchers
 import com.goesplayer.playback.impl.data.PlaybackQueueStore
@@ -47,6 +48,9 @@ class PlaybackService : MediaSessionService() {
     @Dispatcher(GoesDispatchers.IO)
     lateinit var ioDispatcher: CoroutineDispatcher
 
+    @Inject
+    lateinit var imageLoader: ImageLoader
+
     private lateinit var serviceScope: CoroutineScope
     private var mediaSession: MediaSession? = null
 
@@ -63,7 +67,9 @@ class PlaybackService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player)
             .setCallback(SessionCallback())
             .setSessionActivity(launchAppIntent())
-            .setBitmapLoader(CacheBitmapLoader(EmbeddedArtworkBitmapLoader(this, serviceScope, ioDispatcher)))
+            .setBitmapLoader(
+                CacheBitmapLoader(ImageLoaderBitmapLoader(this, imageLoader, serviceScope, ioDispatcher))
+            )
             .build()
         restoreSavedQueue(player)
     }
