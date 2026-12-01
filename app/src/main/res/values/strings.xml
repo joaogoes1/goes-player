@@ -1,22 +1,22 @@
 <resources>
     <string name="app_name">Góes Player</string>
-    <string name="album_fragment_title">Albums</string>
+    <string name="album_fragment_title">Álbuns</string>
     <string name="home_fragment_welcome_text">Olá! Seja bem-vindo</string>
     <string name="home_fragment_last_music_title">Última música reproduzida</string>
     <string name="artist_fragment_title">Artistas</string>
-    <string name="playlist_tab_create_playlist_dialog_title">"Digite o nome da Playlist: "</string>
+    <string name="playlist_tab_create_playlist_dialog_title">Digite o nome da playlist</string>
     <string name="cancel">Cancelar</string>
     <string name="confirm">Confirmar</string>
     <string name="delete_playlist_dialog_title">Excluir playlist</string>
-    <string name="delete_playlist_dialog_text">Você está preste a excluir a playlist %1$s, essa ação é irreversível. Você tem certeza disso?</string>
+    <string name="delete_playlist_dialog_text">Você está prestes a excluir a playlist %1$s. Essa ação é irreversível. Você tem certeza disso?</string>
     <string name="delete_playlist_success_message">Playlist excluída com sucesso</string>
-    <string name="music_tab_title">Suas Musicas</string>
+    <string name="music_tab_title">Suas músicas</string>
     <string name="music_tab_add_to_playlist_dialog_option">Adicionar à playlist</string>
-    <string name="add_music_to_playlist_success_message">Música adicionada a playlist</string>
+    <string name="add_music_to_playlist_success_message">Música adicionada à playlist</string>
     <string name="music_tab_add_to_playlist_dialog_title">Escolha a playlist</string>
     <string name="music_options_dialog_title">Ações</string>
-    <string name="folder_fragment_title">Diretorios</string>
-    <string name="genre_fragment_title">Generos Musicais</string>
+    <string name="folder_fragment_title">Pastas</string>
+    <string name="genre_fragment_title">Gêneros musicais</string>
     <string name="skip_previous_button_content_description">Reproduzir anterior</string>
     <string name="shuffle_button_content_description">Aleatório</string>
     <string name="repeat_button_content_description">Repetir</string>
@@ -25,16 +25,16 @@
     <string name="skip_next_button_content_description">Reproduzir próxima</string>
     <string name="home_screen_create_new_playlist_fab_content_description">Criar nova playlist</string>
     <string name="playlists_tab_title">Playlists</string>
-    <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada.</string>
-    <string name="album_tab_empty_state_message">Nenhum album encontrado</string>
+    <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada</string>
+    <string name="album_tab_empty_state_message">Nenhum álbum encontrado</string>
     <string name="artist_tab_empty_state_message">Nenhum artista encontrado</string>
-    <string name="folder_tab_empty_state_message">Nenhum diretório encontrado</string>
-    <string name="genre_tab_empty_state_message">Nenhum genero musical encontrado</string>
+    <string name="folder_tab_empty_state_message">Nenhuma pasta encontrada</string>
+    <string name="genre_tab_empty_state_message">Nenhum gênero musical encontrado</string>
     <string name="music_tab_add_to_playlist_dialog_empty_state_title">Nenhuma playlist encontrada</string>
-    <string name="music_tab_add_to_playlist_dialog_empty_state_description">Crie uma playlist antes.</string>
-    <string name="music_tab_empty_state_message">Nenhuma música foi encontrada no seu dispostivo</string>
+    <string name="music_tab_add_to_playlist_dialog_empty_state_description">Crie uma playlist antes</string>
+    <string name="music_tab_empty_state_message">Nenhuma música foi encontrada no seu dispositivo</string>
     <string name="back_button_content_description">Voltar</string>
-    <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a essa playlist</string>
+    <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a esta playlist</string>
     <string name="audio_permission_title">Acesso às suas músicas</string>
     <string name="audio_permission_description">Para listar e tocar as músicas, o Góes Player precisa acessar os arquivos de áudio do seu dispositivo.</string>
     <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a músicas e áudio.</string>
@@ -42,7 +42,10 @@
     <string name="audio_permission_open_settings_button">Abrir configurações</string>
     <string name="playlist_name_empty_message">Digite um nome para a playlist</string>
     <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
-    <string name="duplicate_song_dialog_title">Música já está na playlist</string>
+    <plurals name="duplicate_song_dialog_title">
+        <item quantity="one">Música já está na playlist</item>
+        <item quantity="other">Músicas já estão na playlist</item>
+    </plurals>
     <string name="duplicate_song_dialog_text">%1$s já está na playlist %2$s. Deseja adicionar de novo?</string>
     <string name="unknown_artist">Artista desconhecido</string>
     <string name="unknown_album">Álbum desconhecido</string>
@@ -51,6 +54,9 @@
     <string name="remove_from_playlist_dialog_title">Remover da playlist</string>
     <string name="remove_from_playlist_dialog_text">Remover %1$s da playlist %2$s?</string>
     <string name="song_unavailable_message">Essa música não está mais no aparelho</string>
-    <string name="duplicate_songs_dialog_text">%1$d músicas já estão na playlist %2$s. Deseja adicionar de novo?</string>
+    <plurals name="duplicate_songs_dialog_text">
+        <item quantity="one">%1$d música já está na playlist %2$s. Deseja adicionar de novo?</item>
+        <item quantity="other">%1$d músicas já estão na playlist %2$s. Deseja adicionar de novo?</item>
+    </plurals>
     <string name="duplicate_song_dialog_confirm">Adicionar de novo</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -136,13 +137,14 @@ private fun DuplicateSongsDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val text = if (prompt.songTitles.size == 1) {
+    val songCount = prompt.songTitles.size
+    val text = if (songCount == 1) {
         stringResource(R.string.duplicate_song_dialog_text, prompt.songTitles.single(), prompt.playlistName)
     } else {
-        stringResource(R.string.duplicate_songs_dialog_text, prompt.songTitles.size, prompt.playlistName)
+        pluralStringResource(R.plurals.duplicate_songs_dialog_text, songCount, songCount, prompt.playlistName)
     }
     DialogSurface(
-        title = { Text(stringResource(R.string.duplicate_song_dialog_title)) },
+        title = { Text(pluralStringResource(R.plurals.duplicate_song_dialog_title, songCount)) },
         text = { Text(text) },
         dismissButton = {
             Button(onClick = onDismiss) {
@@ -151,7 +153,10 @@ private fun DuplicateSongsDialog(
         },
         confirmButton = {
             Button(onClick = onConfirm) {
-                Text(stringResource(R.string.duplicate_song_dialog_confirm), color = MaterialTheme.colorScheme.onPrimary)
+                Text(
+                    stringResource(R.string.duplicate_song_dialog_confirm),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             }
         },
     )

@@ -40,7 +40,9 @@ class PlaylistDetailViewModel @Inject constructor(
             PlaylistDetailUiState.Loaded(
                 name = playlist.name,
                 entries = entries,
-                entryToRemove = entries.firstOrNull { it.position == request?.position && it.song.id == request.songId },
+                entryToRemove = entries.firstOrNull {
+                    it.position == request?.position && it.song.id == request.songId
+                },
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaylistDetailUiState.Loading)
