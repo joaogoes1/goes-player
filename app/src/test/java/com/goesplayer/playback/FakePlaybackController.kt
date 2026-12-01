@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 
 /** Fake do [PlaybackController] para testes. Vai para os testFixtures do `:player:api` na fase 5. */
@@ -16,8 +17,11 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
     override val state: StateFlow<PlayerState> = mutableState.asStateFlow()
 
     private val mutablePosition = MutableStateFlow(0L)
-    override val position: Flow<Long> = mutablePosition.asStateFlow()
+    override val position: Flow<Long> = mutablePosition.onStart { positionCollections++ }
     val currentPosition: Long get() = mutablePosition.value
+    val positionCollectors: Int get() = mutablePosition.subscriptionCount.value
+    var positionCollections = 0
+        private set
 
     val playCalls = mutableListOf<PlayCall>()
     var skipToNextCount = 0

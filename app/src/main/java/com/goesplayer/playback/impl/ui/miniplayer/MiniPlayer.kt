@@ -1,7 +1,7 @@
 package com.goesplayer.playback.impl.ui.miniplayer
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,19 +9,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,13 +28,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.Spacing
 import com.goesplayer.presentation.components.AlbumImage
 import com.goesplayer.presentation.components.PlayPauseButtonIcon
 
@@ -45,10 +53,11 @@ fun MiniPlayerRoute(
     viewModel: MiniPlayerViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val progress by viewModel.progress.collectAsStateWithLifecycle()
     MiniPlayer(
         uiState = uiState,
+        progress = { progress },
         onClick = onOpenPlayer,
-        onPreviousClick = viewModel::skipToPrevious,
         onPlayPauseClick = viewModel::togglePlayPause,
         onNextClick = viewModel::skipToNext,
     )
@@ -57,92 +66,117 @@ fun MiniPlayerRoute(
 @Composable
 fun MiniPlayer(
     uiState: MiniPlayerUiState,
+    progress: () -> Float,
     onClick: () -> Unit,
-    onPreviousClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
     onNextClick: () -> Unit,
 ) {
     if (uiState is MiniPlayerUiState.Showing) {
-        val artworkUri = remember(uiState.artworkUri) { uiState.artworkUri?.toUri() }
-        Box(
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier
-                .testTag("mini_player")
-                .clip(shape = RoundedCornerShape(16.dp, 16.dp, 0.dp, 0.dp))
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable(onClick = onClick)
+                .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = Spacing.small, vertical = Spacing.extraSmall)
+                .testTag("mini_player"),
         ) {
-            Row(
-                modifier = Modifier.windowInsetsPadding(
-                    ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal)
+            Box {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(end = Spacing.extraSmall),
+                ) {
+                    CurrentSong(
+                        song = uiState,
+                        onClick = onClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onPlayPauseClick, modifier = Modifier.size(ButtonSize)) {
+                        PlayPauseButtonIcon(uiState.isPlaying, tint = MaterialTheme.colorScheme.onSurface)
+                    }
+                    IconButton(onClick = onNextClick, modifier = Modifier.size(ButtonSize)) {
+                        Icon(
+                            Icons.Filled.SkipNext,
+                            contentDescription = stringResource(R.string.skip_next_button_content_description),
+                        )
+                    }
+                }
+                ProgressBar(
+                    progress = progress,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = Spacing.medium),
                 )
-            ) {
-                AlbumImage(
-                    modifier = Modifier
-                        .padding(top = 4.dp, bottom = 2.dp, start = 4.dp, end = 0.dp)
-                        .size(48.dp)
-                        .clip(shape = RoundedCornerShape(12.dp)),
-                    albumUri = artworkUri,
-                )
-                Spacer(
-                    Modifier
-                        .width(8.dp)
-                        .align(Alignment.CenterVertically)
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
-                        .weight(1f)
-                ) {
-                    Text(
-                        uiState.title,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Text(
-                        uiState.artist ?: stringResource(R.string.unknown_artist),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                IconButton(
-                    onClick = onPreviousClick,
-                    modifier = Modifier
-                        .height(30.dp)
-                        .align(Alignment.CenterVertically),
-                ) {
-                    Icon(
-                        Icons.Filled.SkipPrevious,
-                        contentDescription = stringResource(
-                            R.string.skip_previous_button_content_description
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                IconButton(
-                    onClick = onPlayPauseClick,
-                    modifier = Modifier
-                        .height(30.dp)
-                        .align(Alignment.CenterVertically)
-                ) {
-                    PlayPauseButtonIcon(
-                        uiState.isPlaying,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                IconButton(
-                    onClick = onNextClick,
-                    modifier = Modifier
-                        .height(30.dp)
-                        .align(Alignment.CenterVertically),
-                ) {
-                    Icon(
-                        Icons.Filled.SkipNext,
-                        contentDescription = stringResource(
-                            R.string.skip_next_button_content_description
-                        ),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
             }
         }
     }
 }
+
+@Composable
+private fun CurrentSong(
+    song: MiniPlayerUiState.Showing,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val artworkUri = remember(song.artworkUri) { song.artworkUri?.toUri() }
+    val artist = song.artist ?: stringResource(R.string.unknown_artist)
+    val description = stringResource(R.string.mini_player_current_song_content_description, song.title, artist)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .clickable(
+                onClickLabel = stringResource(R.string.mini_player_open_action),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .heightIn(min = 64.dp)
+            .padding(Spacing.small),
+    ) {
+        AlbumImage(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(MaterialTheme.shapes.small),
+            albumUri = artworkUri,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clearAndSetSemantics { contentDescription = description },
+        ) {
+            Text(
+                text = song.title,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = artist,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.outline.copy(alpha = TRACK_ALPHA)
+    Spacer(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(3.dp)
+            .drawBehind {
+                val cornerRadius = CornerRadius(size.height / 2)
+                drawRoundRect(trackColor, cornerRadius = cornerRadius)
+                val progressSize = size.copy(width = size.width * progress())
+                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - progressSize.width else 0f
+                drawRoundRect(color, Offset(left, 0f), progressSize, cornerRadius)
+            }
+    )
+}
+
+private val ButtonSize = 48.dp
+private const val TRACK_ALPHA = 0.8f
