@@ -3,8 +3,8 @@ package com.goesplayer.home.impl.ui.start
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.goesplayer.AppTheme
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.AppTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

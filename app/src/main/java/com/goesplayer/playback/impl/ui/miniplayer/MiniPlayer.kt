@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -66,7 +65,7 @@ fun MiniPlayer(
                 .testTag("mini_player")
                 .clip(shape = RoundedCornerShape(16.dp, 16.dp, 0.dp, 0.dp))
                 .fillMaxWidth()
-                .background(Color(0xFF101010))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable(onClick = onClick)
         ) {
             Row {
@@ -107,7 +106,7 @@ fun MiniPlayer(
                         contentDescription = stringResource(
                             R.string.skip_previous_button_content_description
                         ),
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 IconButton(
@@ -132,7 +131,7 @@ fun MiniPlayer(
                         contentDescription = stringResource(
                             R.string.skip_next_button_content_description
                         ),
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

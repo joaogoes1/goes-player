@@ -1,7 +1,7 @@
 package com.goesplayer.presentation
 
 import androidx.compose.runtime.Composable
-import com.goesplayer.AppTheme
+import com.goesplayer.core.designsystem.AppTheme
 import com.goesplayer.presentation.permission.AudioPermissionGate
 
 @Composable

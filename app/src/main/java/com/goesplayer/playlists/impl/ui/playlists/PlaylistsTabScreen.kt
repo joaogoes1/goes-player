@@ -145,7 +145,7 @@ private fun CreatePlaylistDialog(
     var name by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF151515),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Text(
                 stringResource(R.string.playlist_tab_create_playlist_dialog_title),
@@ -166,9 +166,9 @@ private fun CreatePlaylistDialog(
                 supportingText = nameError?.let { { Text(stringResource(it.textRes())) } },
                 modifier = Modifier.padding(horizontal = 16.dp),
                 colors = TextFieldDefaults.colors().copy(
-                    focusedContainerColor = Color.DarkGray,
-                    unfocusedContainerColor = Color.DarkGray,
-                    errorContainerColor = Color.DarkGray,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 )
             )
         },
@@ -199,7 +199,7 @@ private fun DeletePlaylistDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF151515),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(stringResource(R.string.delete_playlist_dialog_title)) },
         text = { Text(stringResource(R.string.delete_playlist_dialog_text, name)) },
         dismissButton = {

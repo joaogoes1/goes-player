@@ -20,7 +20,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.goesplayer.R
 import com.goesplayer.playlists.AddToPlaylistOutcome
@@ -78,8 +77,8 @@ fun HomeScreen(
                         icon = { Icon(tab.icon, contentDescription = null) },
                         selected = pagerState.currentPage == index,
                         onClick = { scope.launch { pagerState.scrollToPage(index) } },
-                        selectedContentColor = Color.White,
-                        unselectedContentColor = Color.LightGray,
+                        selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

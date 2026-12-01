@@ -77,13 +77,15 @@ private fun ChoosePlaylistDialog(
                 uiState.playlists.isEmpty() -> Column(Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.music_tab_add_to_playlist_dialog_empty_state_title),
-                        style = MaterialTheme.typography.titleMedium.copy(color = Color.LightGray),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         textAlign = TextAlign.Center
                     )
                     Text(
                         text = stringResource(R.string.music_tab_add_to_playlist_dialog_empty_state_description),
-                        style = MaterialTheme.typography.titleSmall.copy(color = Color.Gray),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         textAlign = TextAlign.Center
                     )
@@ -93,7 +95,10 @@ private fun ChoosePlaylistDialog(
                         Box(
                             modifier = Modifier
                                 .clickable { onPlaylistClick(playlist.id) }
-                                .background(color = if (playlist.id == uiState.selectedId) Color.DarkGray else Color.Transparent)
+                                .background(
+                                    if (playlist.id == uiState.selectedId) MaterialTheme.colorScheme.secondaryContainer
+                                    else Color.Transparent
+                                )
                                 .padding(vertical = 8.dp)
                                 .fillMaxWidth()
                                 .padding(horizontal = 4.dp),
@@ -101,6 +106,11 @@ private fun ChoosePlaylistDialog(
                             Text(
                                 playlist.name,
                                 style = MaterialTheme.typography.titleMedium,
+                                color = if (playlist.id == uiState.selectedId) {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                             )
                         }
                     }

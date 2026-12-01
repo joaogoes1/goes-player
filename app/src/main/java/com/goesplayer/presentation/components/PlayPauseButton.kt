@@ -13,7 +13,7 @@ import com.goesplayer.R
 @Composable
 fun PlayPauseButtonIcon(
     isPlaying: Boolean,
-    tint: Color = Color.Black,
+    tint: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     if (isPlaying)
         Icon(

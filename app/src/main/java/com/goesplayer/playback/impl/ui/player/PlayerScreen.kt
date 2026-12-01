@@ -146,7 +146,7 @@ fun PlayerScreen(
                             colors = IconButtonDefaults.iconButtonColors().copy(
                                 containerColor = Color.Transparent,
                                 contentColor = if (uiState.shuffleEnabled) MaterialTheme.colorScheme.primary
-                                else Color.White,
+                                else MaterialTheme.colorScheme.onSurface,
                             )
                         ) {
                             Icon(
@@ -159,7 +159,7 @@ fun PlayerScreen(
                                 onClick = onPreviousClick,
                                 colors = IconButtonDefaults.iconButtonColors().copy(
                                     containerColor = Color.Transparent,
-                                    contentColor = Color.White,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                 )
                             ) {
                                 Icon(
@@ -179,7 +179,7 @@ fun PlayerScreen(
                                 onClick = onNextClick,
                                 colors = IconButtonDefaults.iconButtonColors().copy(
                                     containerColor = Color.Transparent,
-                                    contentColor = Color.White,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
                                 )
                             ) {
                                 Icon(
@@ -192,8 +192,11 @@ fun PlayerScreen(
                             onClick = onRepeatClick,
                             colors = IconButtonDefaults.iconButtonColors().copy(
                                 containerColor = Color.Transparent,
-                                contentColor = if (uiState.repeatMode == RepeatMode.Off) Color.White
-                                else MaterialTheme.colorScheme.primary,
+                                contentColor = if (uiState.repeatMode == RepeatMode.Off) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
                             )
                         ) {
                             Icon(
@@ -241,7 +244,7 @@ private fun PlayerSlider(
                 thumbTrackGapSize = 0.dp,
                 colors = SliderDefaults.colors().copy(
                     activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = Color.White,
+                    inactiveTrackColor = MaterialTheme.colorScheme.outline,
                 ),
             )
         },

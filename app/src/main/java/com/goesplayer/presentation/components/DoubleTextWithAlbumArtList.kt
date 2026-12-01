@@ -1,11 +1,7 @@
 package com.goesplayer.presentation.components
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.media.MediaMetadataRetriever
 import android.net.Uri
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,13 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.goesplayer.R
 
 data class DoubleTextWithAlbumItemView(
     val id: Long,
@@ -42,7 +32,6 @@ data class DoubleTextWithAlbumItemView(
     val thumb: Bitmap?,
 )
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DoubleTextWithAlbumArtList(
     modifier: Modifier = Modifier,
@@ -102,7 +91,7 @@ fun DoubleTextWithAlbumArtList(
                         if (index < items.lastIndex) {
                             Spacer(Modifier.height(8.dp))
                             HorizontalDivider(
-                                color = Color.DarkGray,
+                                color = MaterialTheme.colorScheme.outlineVariant,
                                 modifier = Modifier.width(64.dp)
                             )
                             Spacer(Modifier.height(8.dp))

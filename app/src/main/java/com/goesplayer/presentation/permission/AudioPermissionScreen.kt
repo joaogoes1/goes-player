@@ -18,14 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.goesplayer.AppTheme
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.AppTheme
 
 const val AUDIO_PERMISSION_SCREEN_TAG = "audio_permission_screen"
 
@@ -64,7 +63,8 @@ fun AudioPermissionScreen(
                 if (isPermanentlyDenied) R.string.audio_permission_permanently_denied_description
                 else R.string.audio_permission_description
             ),
-            style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
