@@ -35,7 +35,7 @@ class AddToPlaylistViewModelTest {
 
     private suspend fun createPlaylist(name: String): Playlist {
         val id = (playlists.createPlaylist(name) as CreatePlaylistResult.Created).id
-        return Playlist(id, name)
+        return Playlist(id, name, songCount = 0)
     }
 
     private fun TestScope.viewModel(vararg songIds: Long): AddToPlaylistViewModel {

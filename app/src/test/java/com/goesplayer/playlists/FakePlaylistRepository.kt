@@ -17,15 +17,20 @@ class FakePlaylistRepository(
 
     val playlists = MutableStateFlow(emptyList<Playlist>())
     val entries = MutableStateFlow(emptyMap<PlaylistId, List<Entry>>())
+    val deleted = mutableListOf<PlaylistId>()
     var writeGate: CompletableDeferred<Unit>? = null
+    var deleteGate: CompletableDeferred<Unit>? = null
     private var nextId = 1L
 
     fun songsIn(id: PlaylistId): List<SongId> = entries.value[id].orEmpty().map { it.songId }
 
-    override fun observePlaylists(): Flow<List<Playlist>> = playlists
+    override fun observePlaylists(): Flow<List<Playlist>> =
+        combine(playlists, entries) { playlists, entries ->
+            playlists.map { it.copy(songCount = entries[it.id].orEmpty().size) }
+        }
 
     override fun observePlaylist(id: PlaylistId): Flow<Playlist?> =
-        playlists.map { playlists -> playlists.firstOrNull { it.id == id } }
+        observePlaylists().map { playlists -> playlists.firstOrNull { it.id == id } }
 
     override fun observeEntries(id: PlaylistId): Flow<List<PlaylistEntry>> =
         combine(entries, library.songs) { entries, songs ->
@@ -43,13 +48,15 @@ class FakePlaylistRepository(
             playlists.value.any { it.name.equals(trimmed, ignoreCase = true) } -> CreatePlaylistResult.DuplicateName
             else -> {
                 val id = PlaylistId(nextId++)
-                playlists.update { it + Playlist(id, trimmed) }
+                playlists.update { it + Playlist(id, trimmed, songCount = 0) }
                 CreatePlaylistResult.Created(id)
             }
         }
     }
 
     override suspend fun deletePlaylist(id: PlaylistId) {
+        deleteGate?.await()
+        deleted += id
         playlists.update { playlists -> playlists.filterNot { it.id == id } }
         entries.update { it - id }
     }

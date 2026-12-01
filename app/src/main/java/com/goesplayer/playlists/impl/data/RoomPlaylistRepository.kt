@@ -62,5 +62,5 @@ class RoomPlaylistRepository @Inject constructor(
 
     override suspend fun removeEntry(id: PlaylistId, position: Int) = playlistDao.deleteEntry(id.value, position)
 
-    private fun PlaylistEntity.toPlaylist() = Playlist(PlaylistId(id), name)
+    private fun PlaylistWithCount.toPlaylist() = Playlist(PlaylistId(id), name, songCount)
 }

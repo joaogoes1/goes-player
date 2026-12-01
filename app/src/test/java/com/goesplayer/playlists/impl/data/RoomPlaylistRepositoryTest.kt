@@ -57,7 +57,7 @@ class RoomPlaylistRepositoryTest {
     fun createPlaylist_trimsTheName() = runBlocking {
         val id = create("  Favoritas ")
 
-        assertEquals(listOf(Playlist(id, "Favoritas")), repository.observePlaylists().first())
+        assertEquals(listOf(Playlist(id, "Favoritas", songCount = 0)), repository.observePlaylists().first())
     }
 
     @Test
@@ -81,6 +81,17 @@ class RoomPlaylistRepositoryTest {
         create("MPB")
 
         assertEquals(listOf("Axé", "MPB", "rock"), repository.observePlaylists().first().map { it.name })
+    }
+
+    @Test
+    fun playlists_comeWithTheirSongCount() = runBlocking {
+        val id = create("Favoritas")
+        create("Vazia")
+        repository.addSong(id, songIds[0])
+        repository.addSong(id, songIds[1])
+
+        assertEquals(listOf(2, 0), repository.observePlaylists().first().map { it.songCount })
+        assertEquals(Playlist(id, "Favoritas", songCount = 2), repository.observePlaylist(id).first())
     }
 
     @Test
@@ -134,7 +145,11 @@ class RoomPlaylistRepositoryTest {
 
         val stored = database.songDao().getAll()
         database.songDao().applySync(
-            planLibrarySync(stored, listOf(mediaStoreSong(1, title = "Novo"), mediaStoreSong(2), mediaStoreSong(3)), mediaStoreRebuilt = false),
+            planLibrarySync(
+                stored,
+                listOf(mediaStoreSong(1, title = "Novo"), mediaStoreSong(2), mediaStoreSong(3)),
+                mediaStoreRebuilt = false,
+            ),
             "1",
         )
 

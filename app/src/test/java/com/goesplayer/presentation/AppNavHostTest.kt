@@ -571,7 +571,7 @@ class AppNavHostTest {
     }
 
     private companion object {
-        val PLAYLIST = Playlist(PlaylistId(1), "Domingo")
+        val PLAYLIST = Playlist(PlaylistId(1), "Domingo", songCount = 0)
         val COLLECTION = SongCollection.ByArtist(ArtistId(1)).toRoute()
         val ADD_TO_PLAYLIST = AddToPlaylistRoute(listOf(1))
     }

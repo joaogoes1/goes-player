@@ -25,6 +25,7 @@ fun CollectionTexts(
     titleStyle: TextStyle,
     titleMaxLines: Int,
     modifier: Modifier = Modifier,
+    largeFontTitleMaxLines: Int = LARGE_FONT_MAX_LINES,
 ) {
     val description = (details + count).fold(title) { text, detail ->
         stringResource(R.string.collection_content_description, text, detail)
@@ -37,7 +38,7 @@ fun CollectionTexts(
         Text(
             text = title,
             style = titleStyle,
-            maxLines = if (largeFont) LARGE_FONT_MAX_LINES else titleMaxLines,
+            maxLines = if (largeFont) largeFontTitleMaxLines else titleMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (largeFont) {

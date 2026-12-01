@@ -16,7 +16,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.goesplayer.core.designsystem.Spacing
+
+@Composable
+fun DialogSurface(content: @Composable () -> Unit) {
+    Surface(
+        shape = AlertDialogDefaults.shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+        content = content,
+    )
+}
 
 @Composable
 fun DialogSurface(
@@ -26,21 +39,17 @@ fun DialogSurface(
     dismissButton: (@Composable () -> Unit)? = null,
     scrollable: Boolean = false,
 ) {
-    Surface(
-        shape = AlertDialogDefaults.shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = AlertDialogDefaults.TonalElevation,
-    ) {
+    DialogSurface {
         Column(
             modifier = Modifier
                 .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(24.dp)
+                .padding(Spacing.large)
         ) {
             CompositionLocalProvider(
                 LocalContentColor provides AlertDialogDefaults.titleContentColor,
                 LocalTextStyle provides MaterialTheme.typography.headlineSmall,
             ) {
-                Box(modifier = Modifier.padding(bottom = 16.dp)) { title() }
+                Box(modifier = Modifier.padding(bottom = PartGap)) { title() }
             }
             CompositionLocalProvider(
                 LocalContentColor provides AlertDialogDefaults.textContentColor,
@@ -49,17 +58,35 @@ fun DialogSurface(
                 Box(
                     modifier = Modifier
                         .then(if (scrollable) Modifier else Modifier.weight(1f, fill = false))
-                        .padding(bottom = 24.dp)
+                        .padding(bottom = PartGap)
                 ) { text() }
             }
-            FlowRow(
-                modifier = Modifier.align(Alignment.End),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                dismissButton?.invoke()
-                confirmButton()
+            Box(modifier = Modifier.align(Alignment.End)) {
+                DialogButtons {
+                    confirmButton()
+                    dismissButton?.invoke()
+                }
             }
         }
     }
 }
+
+@Composable
+private fun DialogButtons(content: @Composable () -> Unit) {
+    val layoutDirection = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection.flipped()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            verticalArrangement = Arrangement.spacedBy(Spacing.small),
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection, content = content)
+        }
+    }
+}
+
+private fun LayoutDirection.flipped(): LayoutDirection = when (this) {
+    LayoutDirection.Ltr -> LayoutDirection.Rtl
+    LayoutDirection.Rtl -> LayoutDirection.Ltr
+}
+
+private val PartGap = 20.dp

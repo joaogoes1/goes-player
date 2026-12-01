@@ -1,5 +1,7 @@
 package com.goesplayer.presentation.components
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,20 +14,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.goesplayer.core.designsystem.Spacing
 
-private val MAX_WIDTH = 360.dp
+private val MaxWidth = 342.dp
 
 @Composable
-fun FormDialog(
+fun AppDialog(
     onDismissRequest: () -> Unit,
-    title: @Composable () -> Unit,
-    text: @Composable () -> Unit,
-    confirmButton: @Composable () -> Unit,
-    dismissButton: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     BasicAlertDialog(
@@ -33,24 +33,32 @@ fun FormDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures { currentOnDismissRequest() } }
+            .pointerInput(Unit) { detectStillTap { currentOnDismissRequest() } }
             .safeDrawingPadding()
             .padding(horizontal = Spacing.large)
             .wrapContentSize(),
     ) {
         Box(
             modifier = Modifier
-                .widthIn(max = MAX_WIDTH)
+                .widthIn(max = MaxWidth)
                 .pointerInput(Unit) { detectTapGestures {} },
             propagateMinConstraints = true,
         ) {
-            DialogSurface(
-                title = title,
-                text = text,
-                confirmButton = confirmButton,
-                dismissButton = dismissButton,
-                scrollable = true,
-            )
+            content()
         }
+    }
+}
+
+private suspend fun PointerInputScope.detectStillTap(onTap: () -> Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        var isTap = true
+        do {
+            val changes = awaitPointerEvent().changes
+            val moved = changes.any { (it.position - down.position).getDistance() > viewConfiguration.touchSlop }
+            if (moved || changes.size > 1 || changes.any { it.isConsumed }) isTap = false
+        } while (changes.any { it.pressed })
+        if (isTap) onTap()
     }
 }

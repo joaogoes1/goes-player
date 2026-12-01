@@ -8,6 +8,7 @@ value class PlaylistId(val value: Long)
 data class Playlist(
     val id: PlaylistId,
     val name: String,
+    val songCount: Int,
 )
 
 data class PlaylistEntry(

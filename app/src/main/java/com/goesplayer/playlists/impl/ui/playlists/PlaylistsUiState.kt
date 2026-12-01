@@ -1,6 +1,7 @@
 package com.goesplayer.playlists.impl.ui.playlists
 
 import com.goesplayer.playlists.Playlist
+import com.goesplayer.playlists.impl.ui.PlaylistNameError
 import com.goesplayer.presentation.components.UserMessage
 
 sealed interface PlaylistsUiState {
@@ -15,10 +16,8 @@ sealed interface PlaylistsUiState {
 
 sealed interface PlaylistsDialog {
     data object None : PlaylistsDialog
-    data class Create(val nameError: PlaylistNameError? = null) : PlaylistsDialog
+    data class Create(val nameError: PlaylistNameError? = null, val failedAttempts: Int = 0) : PlaylistsDialog
     data class ConfirmDelete(val playlist: Playlist) : PlaylistsDialog
 }
-
-enum class PlaylistNameError { Empty, Duplicate }
 
 enum class PlaylistsMessage { PlaylistDeleted }

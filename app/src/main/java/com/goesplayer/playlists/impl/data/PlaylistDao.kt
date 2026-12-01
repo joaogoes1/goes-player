@@ -9,13 +9,15 @@ import com.goesplayer.core.database.playlists.PlaylistEntity
 import com.goesplayer.core.database.playlists.PlaylistEntryEntity
 import kotlinx.coroutines.flow.Flow
 
+data class PlaylistWithCount(val id: Long, val name: String, val songCount: Int)
+
 @Dao
 interface PlaylistDao {
-    @Query("SELECT * FROM playlist ORDER BY name COLLATE NOCASE, id")
-    fun observeAll(): Flow<List<PlaylistEntity>>
+    @Query("$SELECT_PLAYLIST_WITH_COUNT ORDER BY name COLLATE NOCASE, id")
+    fun observeAll(): Flow<List<PlaylistWithCount>>
 
-    @Query("SELECT * FROM playlist WHERE id = :id")
-    fun observeById(id: Long): Flow<PlaylistEntity?>
+    @Query("$SELECT_PLAYLIST_WITH_COUNT WHERE id = :id")
+    fun observeById(id: Long): Flow<PlaylistWithCount?>
 
     @Query("SELECT * FROM playlist_entry WHERE playlist_id = :playlistId ORDER BY position")
     fun observeEntries(playlistId: Long): Flow<List<PlaylistEntryEntity>>
@@ -47,4 +49,9 @@ interface PlaylistDao {
 
     @Query("DELETE FROM playlist_entry WHERE playlist_id = :playlistId AND position = :position")
     suspend fun deleteEntry(playlistId: Long, position: Int)
+
+    companion object {
+        private const val SELECT_PLAYLIST_WITH_COUNT = "SELECT id, name, " +
+            "(SELECT COUNT(*) FROM playlist_entry WHERE playlist_id = playlist.id) AS songCount FROM playlist"
+    }
 }
