@@ -34,7 +34,6 @@ fun GenresTabScreen(
         is GenresUiState.Loaded -> {
             val unknownGenre = stringResource(R.string.unknown_genre)
             SingleTextList(
-                title = stringResource(R.string.genre_fragment_title),
                 items = uiState.genres,
                 key = { genre -> genre.name?.let { "name:$it" } ?: UNKNOWN_GENRE_KEY },
                 text = { it.name ?: unknownGenre },

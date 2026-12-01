@@ -1,7 +1,6 @@
 package com.goesplayer.playlists.impl.ui.playlists
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -13,19 +12,15 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -33,28 +28,29 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
 import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistId
+import com.goesplayer.presentation.components.DestinationHeader
 import com.goesplayer.presentation.components.FormDialog
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.SingleTextList
 import com.goesplayer.presentation.components.UserMessageEffect
+import com.goesplayer.presentation.components.UserMessageHostState
 
 @Composable
-fun PlaylistsTabRoute(
+fun PlaylistsRoute(
+    userMessageHostState: UserMessageHostState,
     onOpenPlaylist: (PlaylistId) -> Unit,
     viewModel: PlaylistsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val userMessage = (uiState as? PlaylistsUiState.Loaded)?.userMessage
-    val snackbarHostState = remember { SnackbarHostState() }
     UserMessageEffect(
         message = userMessage,
         text = userMessage?.let { stringResource(it.type.textRes()) },
-        snackbarHostState = snackbarHostState,
+        hostState = userMessageHostState,
         onMessageShown = viewModel::onMessageShown,
     )
-    PlaylistsTabScreen(
+    PlaylistsScreen(
         uiState = uiState,
-        snackbarHostState = snackbarHostState,
         onPlaylistClick = onOpenPlaylist,
         onPlaylistLongClick = viewModel::requestDelete,
         onCreateClick = viewModel::openCreateDialog,
@@ -66,9 +62,8 @@ fun PlaylistsTabRoute(
 }
 
 @Composable
-fun PlaylistsTabScreen(
+fun PlaylistsScreen(
     uiState: PlaylistsUiState,
-    snackbarHostState: SnackbarHostState,
     onPlaylistClick: (PlaylistId) -> Unit,
     onPlaylistLongClick: (PlaylistId) -> Unit,
     onCreateClick: () -> Unit,
@@ -93,9 +88,7 @@ fun PlaylistsTabScreen(
     }
 
     Scaffold(
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = { DestinationHeader(stringResource(R.string.playlists_title)) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onCreateClick,
@@ -116,7 +109,6 @@ fun PlaylistsTabScreen(
             when (uiState) {
                 PlaylistsUiState.Loading -> LoadingScreen()
                 is PlaylistsUiState.Loaded -> SingleTextList(
-                    title = stringResource(R.string.playlists_tab_title),
                     items = uiState.playlists,
                     key = { it.id.value },
                     text = Playlist::name,

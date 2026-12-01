@@ -33,7 +33,6 @@ fun ArtistsTabScreen(
         is ArtistsUiState.Loaded -> {
             val unknownArtist = stringResource(R.string.unknown_artist)
             SingleTextList(
-                title = stringResource(R.string.artist_fragment_title),
                 items = uiState.artists,
                 key = { it.id.value },
                 text = { it.name ?: unknownArtist },

@@ -74,7 +74,7 @@ fun MiniPlayer(
         ) {
             Row(
                 modifier = Modifier.windowInsetsPadding(
-                    ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                    ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal)
                 )
             ) {
                 AlbumImage(

@@ -1,15 +1,13 @@
 package com.goesplayer.presentation.components
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,70 +22,60 @@ class UserMessageEffectTest {
     private enum class Message { Added }
 
     private var message by mutableStateOf<UserMessage<Message>?>(null)
+    private val hostState = UserMessageHostState()
     private val shownIds = mutableListOf<Long>()
 
     private fun setContent() {
         composeTestRule.setContent {
-            val snackbarHostState = remember { SnackbarHostState() }
             UserMessageEffect(
                 message = message,
                 text = message?.let { "Música adicionada" },
-                snackbarHostState = snackbarHostState,
+                hostState = hostState,
                 onMessageShown = { id ->
                     shownIds += id
                     if (message?.id == id) message = null
                 },
             )
-            SnackbarHost(snackbarHostState)
         }
     }
 
-    private fun finishSnackbar() {
-        composeTestRule.waitForIdle()
-        composeTestRule.mainClock.advanceTimeBy(10_000)
-        composeTestRule.waitForIdle()
+    @Test
+    fun noMessage_leavesTheHostEmpty() {
+        setContent()
+
+        composeTestRule.runOnIdle {
+            assertNull(hostState.message)
+            assertEquals(emptyList<Long>(), shownIds)
+        }
     }
 
     @Test
-    fun theSameMessageAgain_afterTheFirstEnds_isShownAgain() {
+    fun aMessage_goesToTheHostAndIsMarkedShown() {
+        setContent()
+        val first = UserMessage(Message.Added)
+
+        message = first
+
+        composeTestRule.runOnIdle {
+            assertEquals("Música adicionada", hostState.message?.type)
+            assertEquals(listOf(first.id), shownIds)
+        }
+    }
+
+    @Test
+    fun theSameMessageAgain_goesToTheHostAgain() {
         setContent()
         val first = UserMessage(Message.Added)
         val second = UserMessage(Message.Added)
 
         message = first
-        finishSnackbar()
+        val firstShown = composeTestRule.runOnIdle { hostState.message }
         message = second
-        composeTestRule.onNodeWithText("Música adicionada").assertExists()
-        finishSnackbar()
 
-        assertEquals(listOf(first.id, second.id), shownIds)
-    }
-
-    @Test
-    fun theSameMessageAgain_whileTheFirstShows_replacesIt() {
-        setContent()
-        val first = UserMessage(Message.Added)
-        val second = UserMessage(Message.Added)
-
-        message = first
-        composeTestRule.waitForIdle()
-        message = second
-        composeTestRule.onNodeWithText("Música adicionada").assertExists()
-        finishSnackbar()
-
-        assertEquals(listOf(second.id), shownIds)
-    }
-
-    @Test
-    fun aMessage_isMarkedShownAfterTheSnackbar() {
-        setContent()
-        val first = UserMessage(Message.Added)
-
-        message = first
-        composeTestRule.onNodeWithText("Música adicionada").assertExists()
-        finishSnackbar()
-
-        assertEquals(listOf(first.id), shownIds)
-        composeTestRule.onNodeWithText("Música adicionada").assertDoesNotExist()
+        composeTestRule.runOnIdle {
+            assertEquals("Música adicionada", hostState.message?.type)
+            assertNotEquals(firstShown, hostState.message)
+            assertEquals(listOf(first.id, second.id), shownIds)
+        }
     }
 }

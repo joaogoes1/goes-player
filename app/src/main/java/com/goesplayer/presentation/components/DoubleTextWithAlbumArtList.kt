@@ -35,7 +35,7 @@ fun DoubleTextWithAlbumArtList(
     modifier: Modifier = Modifier,
     onClick: (Long) -> Unit = {},
     onLongClick: (Long) -> Unit = {},
-    title: String,
+    title: String? = null,
     emptyStateMessage: String,
     items: List<DoubleTextWithAlbumItemView>,
 ) {
@@ -43,12 +43,14 @@ fun DoubleTextWithAlbumArtList(
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
             if (items.isNotEmpty()) {
 
                 LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {

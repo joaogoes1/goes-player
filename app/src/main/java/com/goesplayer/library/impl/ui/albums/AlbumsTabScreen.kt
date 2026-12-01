@@ -41,7 +41,6 @@ fun AlbumsTabScreen(
                 uiState.albums.map { it.toItemView(unknownAlbum, unknownArtist) }
             }
             DoubleTextWithAlbumArtList(
-                title = stringResource(R.string.album_fragment_title),
                 items = items,
                 emptyStateMessage = stringResource(R.string.album_tab_empty_state_message),
                 onClick = { id -> onAlbumClick(AlbumId(id)) },

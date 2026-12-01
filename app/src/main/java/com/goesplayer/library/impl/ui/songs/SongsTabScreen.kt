@@ -59,7 +59,6 @@ fun SongsTabScreen(
                 )
             }
             DoubleTextWithAlbumArtList(
-                title = stringResource(R.string.music_tab_title),
                 items = items,
                 onClick = { id -> onSongClick(SongId(id)) },
                 onLongClick = { id -> onSongLongClick(SongId(id)) },

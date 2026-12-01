@@ -1,6 +1,5 @@
 package com.goesplayer.presentation.components
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,13 +9,13 @@ import androidx.compose.runtime.rememberUpdatedState
 fun UserMessageEffect(
     message: UserMessage<*>?,
     text: String?,
-    snackbarHostState: SnackbarHostState,
+    hostState: UserMessageHostState,
     onMessageShown: (Long) -> Unit,
 ) {
     val currentOnMessageShown by rememberUpdatedState(onMessageShown)
     LaunchedEffect(message?.id) {
         if (message != null && text != null) {
-            snackbarHostState.showSnackbar(text)
+            hostState.show(text)
             currentOnMessageShown(message.id)
         }
     }

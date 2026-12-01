@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
@@ -84,9 +85,9 @@ class MiniPlayerTest {
     }
 
     @Test
-    fun insets_keepTheControlsAwayFromTheBarsAndTheBackgroundOnTheEdge() {
+    fun sideInsets_keepTheControlsAwayFromTheBars_andTheBottomOneIsLeftToTheNavigationBar() {
         val insets = WindowInsetsCompat.Builder()
-            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 48, 24))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 48, 200))
             .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(32, 0, 0, 0))
             .build()
         composeTestRule.setContent {
@@ -106,13 +107,12 @@ class MiniPlayerTest {
         val root = composeTestRule.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
         val miniPlayer = composeTestRule.onNodeWithTag("mini_player", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val title = composeTestRule.onNodeWithText("Test music", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val artist = composeTestRule.onNodeWithText("Pitty", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val next = composeTestRule
             .onNodeWithContentDescription(text(R.string.skip_next_button_content_description))
             .getUnclippedBoundsInRoot()
         assertEquals(root.width, miniPlayer.width)
         assertTrue(title.left >= 92.dp)
         assertTrue(next.right <= root.right - 48.dp)
-        assertTrue(artist.bottom <= miniPlayer.bottom - 24.dp)
+        assertTrue(miniPlayer.height < 200.dp)
     }
 }

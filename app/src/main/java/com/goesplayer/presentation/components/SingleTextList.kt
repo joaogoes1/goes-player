@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun <T> SingleTextList(
-    title: String,
     emptyStateMessage: String,
     items: List<T>,
     key: (T) -> Any,
@@ -34,12 +33,6 @@ fun <T> SingleTextList(
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
             if (items.isNotEmpty()) {
                 LazyColumn {
                     itemsIndexed(items, key = { _, item -> key(item) }) { index, item ->

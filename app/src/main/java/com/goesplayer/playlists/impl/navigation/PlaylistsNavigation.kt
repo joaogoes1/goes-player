@@ -6,13 +6,25 @@ import androidx.navigation.compose.dialog
 import com.goesplayer.playlists.AddToPlaylistOutcome
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.PlaylistDetailRoute
+import com.goesplayer.playlists.PlaylistId
+import com.goesplayer.playlists.PlaylistsRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.ui.detail.PlaylistDetailRoute
+import com.goesplayer.playlists.impl.ui.playlists.PlaylistsRoute
+import com.goesplayer.presentation.components.UserMessageHostState
 
 fun NavGraphBuilder.playlistsGraph(
+    userMessageHostState: UserMessageHostState,
     onBack: () -> Unit,
+    onOpenPlaylist: (PlaylistId) -> Unit,
     onAddToPlaylistFinished: (AddToPlaylistOutcome?) -> Unit,
 ) {
+    composable<PlaylistsRoute> {
+        PlaylistsRoute(
+            userMessageHostState = userMessageHostState,
+            onOpenPlaylist = onOpenPlaylist,
+        )
+    }
     composable<PlaylistDetailRoute> {
         PlaylistDetailRoute(onBack = onBack)
     }

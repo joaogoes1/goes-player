@@ -31,7 +31,6 @@ fun FoldersTabScreen(
         FoldersUiState.Loading -> LoadingScreen()
         is FoldersUiState.Loaded -> {
             SingleTextList(
-                title = stringResource(R.string.folder_fragment_title),
                 items = uiState.folders,
                 key = FolderItem::path,
                 text = FolderItem::label,
