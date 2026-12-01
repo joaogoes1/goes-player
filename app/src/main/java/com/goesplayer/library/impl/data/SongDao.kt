@@ -11,7 +11,7 @@ import com.goesplayer.core.database.library.LibrarySyncStateEntity
 import com.goesplayer.core.database.library.SongEntity
 import kotlinx.coroutines.flow.Flow
 
-data class ArtistRow(val id: Long, val name: String?, val songCount: Int)
+data class ArtistRow(val id: Long, val name: String?, val albumCount: Int, val songCount: Int)
 
 data class AlbumRow(
     val id: Long,
@@ -27,6 +27,9 @@ data class FolderRow(val path: String, val name: String, val songCount: Int)
 
 @Dao
 interface SongDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM song)")
+    fun observeHasSongs(): Flow<Boolean>
+
     @Query("SELECT * FROM song ORDER BY title COLLATE NOCASE, id")
     fun observeAll(): Flow<List<SongEntity>>
 
@@ -49,7 +52,9 @@ interface SongDao {
     fun observeByFolder(folderPath: String): Flow<List<SongEntity>>
 
     @Query(
-        "SELECT artist_id AS id, MIN(NULLIF(artist, '$UNKNOWN')) AS name, COUNT(*) AS songCount FROM song " +
+        "SELECT artist_id AS id, MIN(NULLIF(artist, '$UNKNOWN')) AS name, " +
+            "COUNT(DISTINCT CASE WHEN album != '$UNKNOWN' THEN album_id END) AS albumCount, " +
+            "COUNT(*) AS songCount FROM song " +
             "GROUP BY artist_id ORDER BY name IS NULL, name COLLATE NOCASE, id"
     )
     fun observeArtists(): Flow<List<ArtistRow>>

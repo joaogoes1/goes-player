@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
@@ -69,13 +70,17 @@ class AlbumImageTest {
         SingletonImageLoader.reset()
     }
 
-    private fun setAlbumImage(initialUri: Uri?) {
+    private fun setAlbumImage(initialUri: Uri?, placeholderSize: Dp = Dp.Infinity) {
         uri = initialUri
         composeTestRule.setContent {
             AppTheme {
                 background = MaterialTheme.colorScheme.surfaceContainerHigh
                 disc = MaterialTheme.colorScheme.onSurfaceVariant
-                AlbumImage(modifier = Modifier.size(48.dp).testTag(tag), albumUri = uri)
+                AlbumImage(
+                    modifier = Modifier.size(48.dp).testTag(tag),
+                    albumUri = uri,
+                    placeholderSize = placeholderSize,
+                )
             }
         }
     }
@@ -103,6 +108,26 @@ class AlbumImageTest {
 
         assertDiscShown()
         assertEquals(0, reader.reads.size)
+    }
+
+    @Test
+    fun disc_canBeSmallerAndStaysInTheMiddle() {
+        setAlbumImage(null, placeholderSize = 24.dp)
+
+        val pixels = pixels()
+        assertEquals(background, pixels[24, 8])
+        assertEquals(background, pixels[8, 24])
+        assertEquals(disc, pixels[24, 16])
+        assertEquals(disc, pixels[16, 24])
+        assertEquals(disc, pixels[31, 24])
+        assertEquals(disc, pixels[24, 31])
+    }
+
+    @Test
+    fun aSmallerDisc_doesNotShrinkTheArtwork() {
+        setAlbumImage(songUri, placeholderSize = 24.dp)
+
+        assertArtworkShown(Color.Red)
     }
 
     @Test

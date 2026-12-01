@@ -1,14 +1,26 @@
 package com.goesplayer.library.impl.ui.genres
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.Spacing
+import com.goesplayer.library.Genre
 import com.goesplayer.library.SongCollection
+import com.goesplayer.presentation.components.CollectionIconAvatar
+import com.goesplayer.presentation.components.CollectionRow
+import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.LoadingScreen
-import com.goesplayer.presentation.components.SingleTextList
 
 private const val UNKNOWN_GENRE_KEY = "unknown"
 
@@ -31,15 +43,29 @@ fun GenresTabScreen(
 ) {
     when (uiState) {
         GenresUiState.Loading -> LoadingScreen()
-        is GenresUiState.Loaded -> {
-            val unknownGenre = stringResource(R.string.unknown_genre)
-            SingleTextList(
-                items = uiState.genres,
-                key = { genre -> genre.name?.let { "name:$it" } ?: UNKNOWN_GENRE_KEY },
-                text = { it.name ?: unknownGenre },
-                emptyStateMessage = stringResource(R.string.genre_tab_empty_state_message),
-                onClick = { onGenreClick(it.name) },
-            )
+        GenresUiState.Empty -> EmptyScreen(text = stringResource(R.string.genre_tab_empty_state_message))
+        is GenresUiState.Loaded -> GenreList(genres = uiState.genres, onGenreClick = onGenreClick)
+    }
+}
+
+@Composable
+private fun GenreList(
+    genres: List<Genre>,
+    onGenreClick: (String?) -> Unit,
+) {
+    val unknownGenre = stringResource(R.string.unknown_genre)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = Spacing.small),
+    ) {
+        items(genres, key = { genre -> genre.name?.let { "name:$it" } ?: UNKNOWN_GENRE_KEY }) { genre ->
+            CollectionRow(
+                title = genre.name ?: unknownGenre,
+                count = pluralStringResource(R.plurals.song_count, genre.songCount, genre.songCount),
+                onClick = { onGenreClick(genre.name) },
+            ) {
+                CollectionIconAvatar(Icons.Filled.MusicNote)
+            }
         }
     }
 }

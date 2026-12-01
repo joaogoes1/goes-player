@@ -1,14 +1,25 @@
 package com.goesplayer.library.impl.ui.folders
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
+import com.goesplayer.core.designsystem.Spacing
 import com.goesplayer.library.SongCollection
+import com.goesplayer.presentation.components.CollectionIconAvatar
+import com.goesplayer.presentation.components.CollectionRow
+import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.LoadingScreen
-import com.goesplayer.presentation.components.SingleTextList
 
 @Composable
 fun FoldersTabRoute(
@@ -29,14 +40,28 @@ fun FoldersTabScreen(
 ) {
     when (uiState) {
         FoldersUiState.Loading -> LoadingScreen()
-        is FoldersUiState.Loaded -> {
-            SingleTextList(
-                items = uiState.folders,
-                key = FolderItem::path,
-                text = FolderItem::label,
-                emptyStateMessage = stringResource(R.string.folder_tab_empty_state_message),
-                onClick = { onFolderClick(it.path) },
-            )
+        FoldersUiState.Empty -> EmptyScreen(text = stringResource(R.string.folder_tab_empty_state_message))
+        is FoldersUiState.Loaded -> FolderList(folders = uiState.folders, onFolderClick = onFolderClick)
+    }
+}
+
+@Composable
+private fun FolderList(
+    folders: List<FolderItem>,
+    onFolderClick: (String) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = Spacing.small),
+    ) {
+        items(folders, key = { it.path }) { folder ->
+            CollectionRow(
+                title = folder.label,
+                count = pluralStringResource(R.plurals.song_count, folder.songCount, folder.songCount),
+                onClick = { onFolderClick(folder.path) },
+            ) {
+                CollectionIconAvatar(Icons.Filled.Folder)
+            }
         }
     }
 }

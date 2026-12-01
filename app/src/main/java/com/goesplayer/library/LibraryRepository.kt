@@ -3,6 +3,8 @@ package com.goesplayer.library
 import kotlinx.coroutines.flow.Flow
 
 interface LibraryRepository {
+    fun observeHasSongs(): Flow<Boolean>
+
     fun observeSongs(): Flow<List<Song>>
 
     fun observeSongs(ids: List<SongId>): Flow<List<Song>>

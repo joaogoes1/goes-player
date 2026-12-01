@@ -38,7 +38,11 @@ class SongDaoTest {
 
     @Test
     fun observeAll_sortsByTitleIgnoringCase() = runBlocking {
-        insert(mediaStoreSong(1, title = "banana"), mediaStoreSong(2, title = "Abacaxi"), mediaStoreSong(3, title = "cereja"))
+        insert(
+            mediaStoreSong(1, title = "banana"),
+            mediaStoreSong(2, title = "Abacaxi"),
+            mediaStoreSong(3, title = "cereja"),
+        )
 
         assertEquals(listOf("Abacaxi", "banana", "cereja"), songDao.observeAll().first().map { it.title })
     }
@@ -90,7 +94,33 @@ class SongDaoTest {
             mediaStoreSong(3, artist = "ana", artistId = 8),
         )
 
-        assertEquals(listOf(ArtistRow(8, "ana", 1), ArtistRow(7, "Zeca", 2)), songDao.observeArtists().first())
+        assertEquals(listOf(ArtistRow(8, "ana", 1, 1), ArtistRow(7, "Zeca", 1, 2)), songDao.observeArtists().first())
+    }
+
+    @Test
+    fun observeArtists_countsTheKnownAlbumsOnce() = runBlocking {
+        insert(
+            mediaStoreSong(1, artist = "Ana", artistId = 7, album = "A", albumId = 20),
+            mediaStoreSong(2, artist = "Ana", artistId = 7, album = "A", albumId = 20),
+            mediaStoreSong(3, artist = "Ana", artistId = 7, album = "A", albumId = 21),
+            mediaStoreSong(4, artist = "Ana", artistId = 7, album = "<unknown>", albumId = 22),
+            mediaStoreSong(5, artist = "Bia", artistId = 8, album = "A", albumId = 20),
+            mediaStoreSong(6, artist = "Caê", artistId = 9, album = "<unknown>", albumId = 22),
+        )
+
+        assertEquals(
+            listOf(ArtistRow(7, "Ana", 2, 4), ArtistRow(8, "Bia", 1, 1), ArtistRow(9, "Caê", 0, 1)),
+            songDao.observeArtists().first(),
+        )
+    }
+
+    @Test
+    fun observeHasSongs_saysWhetherThereIsAnySong() = runBlocking {
+        assertEquals(false, songDao.observeHasSongs().first())
+
+        insert(mediaStoreSong(1, folderPath = null))
+
+        assertEquals(true, songDao.observeHasSongs().first())
     }
 
     @Test
@@ -115,7 +145,7 @@ class SongDaoTest {
             mediaStoreSong(13, artist = "<unknown>", artistId = 4, album = "<unknown>", albumId = 21),
         )
 
-        assertEquals(listOf(ArtistRow(3, "Pitty", 2), ArtistRow(4, null, 1)), songDao.observeArtists().first())
+        assertEquals(listOf(ArtistRow(3, "Pitty", 1, 2), ArtistRow(4, null, 0, 1)), songDao.observeArtists().first())
         val albums = songDao.observeAlbums().first()
         assertEquals(listOf("Mix" to "Pitty", null to null), albums.map { it.title to it.artist })
     }

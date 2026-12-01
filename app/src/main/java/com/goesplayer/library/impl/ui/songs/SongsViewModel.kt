@@ -3,10 +3,11 @@ package com.goesplayer.library.impl.ui.songs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.goesplayer.library.LibraryRepository
-import com.goesplayer.library.LibrarySyncResult
 import com.goesplayer.library.LibrarySynchronizer
 import com.goesplayer.library.Song
 import com.goesplayer.library.SongId
+import com.goesplayer.library.impl.ui.LibraryContent
+import com.goesplayer.library.impl.ui.toLibraryContent
 import com.goesplayer.playback.PlaybackController
 import com.goesplayer.playback.currentSong
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -28,24 +28,18 @@ class SongsViewModel @Inject constructor(
     private val optionsSongId = MutableStateFlow<SongId?>(null)
 
     val uiState: StateFlow<SongsUiState> = combine(
-        libraryRepository.observeSongs(),
-        librarySynchronizer.status,
+        libraryRepository.observeSongs().toLibraryContent(librarySynchronizer.status),
         playbackController.currentSong,
         optionsSongId,
-    ) { songs, syncStatus, currentSong, optionsSongId ->
-        when {
-            songs.isNotEmpty() -> SongsUiState.Loaded(
-                songs = songs,
+    ) { content, currentSong, optionsSongId ->
+        when (content) {
+            LibraryContent.Loading -> SongsUiState.Loading
+            is LibraryContent.Empty -> SongsUiState.Empty(isSyncing = content.isSyncing)
+            is LibraryContent.Loaded -> SongsUiState.Loaded(
+                songs = content.items,
                 currentSong = currentSong,
-                optionsSong = optionsSongId?.let { id -> songs.firstOrNull { it.id == id } },
+                optionsSong = optionsSongId?.let { id -> content.items.firstOrNull { it.id == id } },
             )
-            syncStatus.lastResult.hasNothingToShow() -> SongsUiState.Empty(isSyncing = syncStatus.isSyncing)
-            else -> SongsUiState.Loading
-        }
-    }.runningReduce { previous, next ->
-        when {
-            previous is SongsUiState.Empty && next is SongsUiState.Loading -> SongsUiState.Empty(isSyncing = true)
-            else -> next
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SongsUiState.Loading)
 
@@ -71,6 +65,3 @@ class SongsViewModel @Inject constructor(
         optionsSongId.value = null
     }
 }
-
-private fun LibrarySyncResult?.hasNothingToShow(): Boolean =
-    this == LibrarySyncResult.NoSongs || this == LibrarySyncResult.Unavailable

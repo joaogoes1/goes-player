@@ -9,7 +9,10 @@ import com.goesplayer.library.Artist
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -118,7 +121,26 @@ class RoomLibraryRepositoryTest {
     fun artists_comeFromTheSongs() = runBlocking {
         insert(listOf(mediaStoreSong(1, artist = "Ana", artistId = 5), mediaStoreSong(2, artist = "Ana", artistId = 5)))
 
-        assertEquals(listOf(Artist(ArtistId(5), "Ana", 2)), repository.observeArtists().first())
+        assertEquals(listOf(Artist(ArtistId(5), "Ana", 1, 2)), repository.observeArtists().first())
+    }
+
+    @Test
+    fun hasSongs_followsTheSongs() = runBlocking {
+        assertEquals(false, repository.observeHasSongs().first())
+
+        insert(listOf(mediaStoreSong(1)))
+
+        assertEquals(true, repository.observeHasSongs().first())
+    }
+
+    @Test
+    fun hasSongs_onlyEmitsChanges() = runBlocking {
+        val emissions = flowOf(false, false, true, true, false)
+        val noisyDao = object : SongDao by songDao {
+            override fun observeHasSongs(): Flow<Boolean> = emissions
+        }
+
+        assertEquals(listOf(false, true, false), RoomLibraryRepository(noisyDao).observeHasSongs().toList())
     }
 
     @Test

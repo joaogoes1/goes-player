@@ -65,6 +65,12 @@
         <item quantity="one">%1$d música</item>
         <item quantity="other">%1$d músicas</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbuns</item>
+    </plurals>
+    <string name="collection_details">%1$s · %2$s</string>
+    <string name="collection_content_description">%1$s, %2$s</string>
     <string name="play_shuffled_button">Aleatório</string>
     <string name="song_subtitle">%1$s · %2$s</string>
     <string name="song_row_content_description">%1$s, %2$s, %3$s</string>

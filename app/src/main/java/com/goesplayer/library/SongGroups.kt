@@ -9,6 +9,7 @@ value class AlbumId(val value: Long)
 data class Artist(
     val id: ArtistId,
     val name: String?,
+    val albumCount: Int,
     val songCount: Int,
 )
 

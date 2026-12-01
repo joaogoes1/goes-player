@@ -15,6 +15,7 @@ import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -22,6 +23,8 @@ import javax.inject.Inject
 class RoomLibraryRepository @Inject constructor(
     private val songDao: SongDao,
 ) : LibraryRepository {
+
+    override fun observeHasSongs(): Flow<Boolean> = songDao.observeHasSongs().distinctUntilChanged()
 
     override fun observeSongs(): Flow<List<Song>> =
         songDao.observeAll().map { songs -> songs.map { it.toSong() } }
@@ -52,7 +55,9 @@ class RoomLibraryRepository @Inject constructor(
             .inOrderOf(ids)
 
     override fun observeArtists(): Flow<List<Artist>> =
-        songDao.observeArtists().map { rows -> rows.map { Artist(ArtistId(it.id), it.name, it.songCount) } }
+        songDao.observeArtists().map { rows ->
+            rows.map { Artist(ArtistId(it.id), it.name, it.albumCount, it.songCount) }
+        }
 
     override fun observeAlbums(): Flow<List<Album>> =
         songDao.observeAlbums().map { rows ->

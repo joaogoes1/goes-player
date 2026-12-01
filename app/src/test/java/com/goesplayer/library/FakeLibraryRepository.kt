@@ -2,6 +2,7 @@ package com.goesplayer.library
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 class FakeLibraryRepository : LibraryRepository {
@@ -10,6 +11,8 @@ class FakeLibraryRepository : LibraryRepository {
     val albums = MutableStateFlow(emptyList<Album>())
     val genres = MutableStateFlow(emptyList<Genre>())
     val folders = MutableStateFlow(emptyList<Folder>())
+
+    override fun observeHasSongs(): Flow<Boolean> = songs.map { it.isNotEmpty() }.distinctUntilChanged()
 
     override fun observeSongs(): Flow<List<Song>> = songs
 
