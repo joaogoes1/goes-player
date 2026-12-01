@@ -44,24 +44,14 @@ fun GoesPlayerNavGraph(
     navController: NavHostController = rememberNavController(),
 ) {
     val currentEntry by navController.currentBackStackEntryAsState()
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            AnimatedVisibility(
-                visible = currentEntry?.destination.showsMiniPlayer(),
-                enter = expandVertically(tween(TRANSITION_DURATION_MS)),
-                exit = shrinkVertically(tween(TRANSITION_DURATION_MS)),
-            ) {
-                MiniPlayerRoute(onOpenPlayer = { navController.navigate(PlayerRoute) })
-            }
-        },
-    ) { innerPadding ->
+    MiniPlayerScaffold(
+        miniPlayerVisible = currentEntry?.destination.showsMiniPlayer(),
+        miniPlayer = { MiniPlayerRoute(onOpenPlayer = { navController.navigate(PlayerRoute) }) },
+    ) { modifier ->
         NavHost(
             navController = navController,
             startDestination = HomeDestination,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
+            modifier = modifier,
             enterTransition = { fadeIn(tween(TRANSITION_DURATION_MS)) },
             exitTransition = { fadeOut(tween(TRANSITION_DURATION_MS)) },
             popEnterTransition = { fadeIn(tween(TRANSITION_DURATION_MS)) },
@@ -99,6 +89,32 @@ fun GoesPlayerNavGraph(
                 },
             )
         }
+    }
+}
+
+@Composable
+internal fun MiniPlayerScaffold(
+    miniPlayerVisible: Boolean,
+    miniPlayer: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            AnimatedVisibility(
+                visible = miniPlayerVisible,
+                enter = expandVertically(tween(TRANSITION_DURATION_MS)),
+                exit = shrinkVertically(tween(TRANSITION_DURATION_MS)),
+            ) {
+                miniPlayer()
+            }
+        },
+    ) { innerPadding ->
+        content(
+            Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+        )
     }
 }
 

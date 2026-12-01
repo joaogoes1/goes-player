@@ -1,20 +1,32 @@
 package com.goesplayer.playback.impl.ui.miniplayer
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.WindowInsets
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.AppTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "mdpi")
 class MiniPlayerTest {
 
     @get:Rule
@@ -69,5 +81,38 @@ class MiniPlayerTest {
         composeTestRule.onNodeWithText("Test music").performClick()
 
         assertEquals(listOf("previous", "playPause", "next", "open"), clicks)
+    }
+
+    @Test
+    fun insets_keepTheControlsAwayFromTheBarsAndTheBackgroundOnTheEdge() {
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 48, 24))
+            .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(32, 0, 0, 0))
+            .build()
+        composeTestRule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.WindowInsets(insets)) {
+                AppTheme {
+                    MiniPlayer(
+                        uiState = MiniPlayerUiState.Showing("Test music", "Pitty", null, isPlaying = true),
+                        onClick = {},
+                        onPreviousClick = {},
+                        onPlayPauseClick = {},
+                        onNextClick = {},
+                    )
+                }
+            }
+        }
+
+        val root = composeTestRule.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
+        val miniPlayer = composeTestRule.onNodeWithTag("mini_player", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val title = composeTestRule.onNodeWithText("Test music", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val artist = composeTestRule.onNodeWithText("Pitty", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val next = composeTestRule
+            .onNodeWithContentDescription(text(R.string.skip_next_button_content_description))
+            .getUnclippedBoundsInRoot()
+        assertEquals(root.width, miniPlayer.width)
+        assertTrue(title.left >= 92.dp)
+        assertTrue(next.right <= root.right - 48.dp)
+        assertTrue(artist.bottom <= miniPlayer.bottom - 24.dp)
     }
 }

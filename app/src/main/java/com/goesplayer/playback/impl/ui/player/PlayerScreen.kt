@@ -1,6 +1,5 @@
 package com.goesplayer.playback.impl.ui.player
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +75,6 @@ fun PlayerRoute(
     )
 }
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun PlayerScreen(
     uiState: PlayerUiState,
@@ -103,9 +101,11 @@ fun PlayerScreen(
                         containerColor = MaterialTheme.colorScheme.background,
                     ),
                 )
-            }) { _ ->
+            }) { innerPadding ->
                 Column(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .fillMaxSize()
                 ) {
                     Box(
                         Modifier
@@ -164,7 +164,9 @@ fun PlayerScreen(
                             ) {
                                 Icon(
                                     Icons.Filled.SkipPrevious,
-                                    contentDescription = stringResource(R.string.skip_previous_button_content_description)
+                                    contentDescription = stringResource(
+                                        R.string.skip_previous_button_content_description
+                                    )
                                 )
                             }
                             IconButton(

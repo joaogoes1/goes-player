@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
 import com.goesplayer.playlists.Playlist
 import com.goesplayer.playlists.PlaylistId
+import com.goesplayer.presentation.components.FormDialog
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.SingleTextList
 import com.goesplayer.presentation.components.UserMessageEffect
@@ -104,7 +105,9 @@ fun PlaylistsTabScreen(
             ) {
                 Icon(
                     Icons.Filled.Add,
-                    contentDescription = stringResource(R.string.home_screen_create_new_playlist_fab_content_description),
+                    contentDescription = stringResource(
+                        R.string.home_screen_create_new_playlist_fab_content_description
+                    ),
                 )
             }
         },
@@ -143,9 +146,8 @@ private fun CreatePlaylistDialog(
     onDismiss: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
+    FormDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Text(
                 stringResource(R.string.playlist_tab_create_playlist_dialog_title),

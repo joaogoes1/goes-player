@@ -3,8 +3,10 @@ package com.goesplayer.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -22,13 +24,18 @@ fun DialogSurface(
     text: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null,
+    scrollable: Boolean = false,
 ) {
     Surface(
         shape = AlertDialogDefaults.shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = AlertDialogDefaults.TonalElevation,
     ) {
-        Column(modifier = Modifier.padding(24.dp)) {
+        Column(
+            modifier = Modifier
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(24.dp)
+        ) {
             CompositionLocalProvider(
                 LocalContentColor provides AlertDialogDefaults.titleContentColor,
                 LocalTextStyle provides MaterialTheme.typography.headlineSmall,
@@ -41,13 +48,14 @@ fun DialogSurface(
             ) {
                 Box(
                     modifier = Modifier
-                        .weight(1f, fill = false)
+                        .then(if (scrollable) Modifier else Modifier.weight(1f, fill = false))
                         .padding(bottom = 24.dp)
                 ) { text() }
             }
-            Row(
+            FlowRow(
                 modifier = Modifier.align(Alignment.End),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 dismissButton?.invoke()
                 confirmButton()
