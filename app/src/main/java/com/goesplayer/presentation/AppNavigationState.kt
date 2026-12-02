@@ -10,13 +10,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.FloatingWindow
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.goesplayer.home.StartRoute
+import com.goesplayer.library.CollectionRoute
+import com.goesplayer.library.SongCollection
+import com.goesplayer.library.toRoute
 import com.goesplayer.playback.PlayerRoute
 
 @Stable
@@ -52,7 +57,22 @@ internal class AppNavigationState(
             }
         }
     }
+
+    fun openCollectionFromPlayer(collection: SongCollection) {
+        if (navController.currentDestination?.hasRoute<PlayerRoute>() != true) return
+        val route = collection.toRoute()
+        if (navController.previousBackStackEntry?.collectionRoute() == route) {
+            navController.popBackStack()
+        } else {
+            navController.navigate(route) {
+                popUpTo<PlayerRoute> { inclusive = true }
+            }
+        }
+    }
 }
+
+private fun NavBackStackEntry.collectionRoute(): CollectionRoute? =
+    if (destination.hasRoute<CollectionRoute>()) toRoute<CollectionRoute>() else null
 
 private fun NavHostController.topLevelDestination(): TopLevelDestination {
     val backStack = navigatorProvider.getNavigator(ComposeNavigator::class.java).backStack.value

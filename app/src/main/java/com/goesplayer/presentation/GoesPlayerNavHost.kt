@@ -49,6 +49,8 @@ fun GoesPlayerNavGraph() {
         )
         playerGraph(
             onBack = navController::navigateUp,
+            onOpenCollection = navigationState::openCollectionFromPlayer,
+            onOpenAddToPlaylist = onOpenAddToPlaylist,
             transitionDurationMs = TRANSITION_DURATION_MS,
         )
     }

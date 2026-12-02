@@ -14,7 +14,7 @@ fun SongOptionsSheet(
     title: String,
     artist: String?,
     album: String?,
-    artworkUri: String,
+    artworkUri: String?,
     canOpenAlbum: Boolean,
     canOpenArtist: Boolean,
     onAddToPlaylistClick: () -> Unit,

@@ -43,12 +43,15 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import androidx.navigation.toRoute
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.AppTheme
 import com.goesplayer.home.StartRoute
+import com.goesplayer.library.AlbumId
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.CollectionRoute
 import com.goesplayer.library.FakeLibraryRepository
@@ -490,6 +493,87 @@ class AppNavHostTest {
         open(ADD_TO_PLAYLIST)
 
         composeTestRule.onNodeWithTag("mini").assertDoesNotExist()
+    }
+
+    @Test
+    fun openingACollectionFromThePlayer_replacesThePlayer() {
+        goTo(TopLevelDestination.Library)
+        open(PlayerRoute)
+
+        openFromThePlayer(SongCollection.ByArtist(ArtistId(1)))
+
+        assertShows("collection screen")
+        assertBars(visible = true)
+        assertSelected(TopLevelDestination.Library)
+        pressBack()
+        assertShows("section Songs")
+    }
+
+    @Test
+    fun openingTheCollectionUnderThePlayer_goesBackToIt() {
+        goTo(TopLevelDestination.Library)
+        open(COLLECTION)
+        open(PlayerRoute)
+
+        openFromThePlayer(SongCollection.ByArtist(ArtistId(1)))
+
+        assertShows("collection screen")
+        pressBack()
+        assertShows("section Songs")
+    }
+
+    @Test
+    fun openingAnotherCollectionFromThePlayer_keepsTheOneUnderIt() {
+        goTo(TopLevelDestination.Library)
+        open(COLLECTION)
+        open(PlayerRoute)
+
+        openFromThePlayer(SongCollection.ByAlbum(AlbumId(1)))
+
+        assertEquals(SongCollection.ByAlbum(AlbumId(1)).toRoute(), collectionRoute())
+        pressBack()
+        assertEquals(COLLECTION, collectionRoute())
+    }
+
+    @Test
+    fun openingTwoCollectionsFromThePlayer_opensTheFirst() {
+        open(PlayerRoute)
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.runOnIdle {
+            state.openCollectionFromPlayer(SongCollection.ByArtist(ArtistId(1)))
+            state.openCollectionFromPlayer(SongCollection.ByAlbum(AlbumId(1)))
+        }
+        composeTestRule.mainClock.autoAdvance = true
+        composeTestRule.waitForIdle()
+
+        assertEquals(COLLECTION, collectionRoute())
+        pressBack()
+        assertShows("start screen")
+    }
+
+    @Test
+    fun openingACollection_withADialogOverThePlayer_isIgnored() {
+        open(PlayerRoute)
+        open(ADD_TO_PLAYLIST)
+
+        openFromThePlayer(SongCollection.ByArtist(ArtistId(1)))
+
+        composeTestRule.onNode(isDialog()).assertExists()
+        pressBackOnTheDialog()
+        assertShows("player screen")
+        assertEquals(null, collectionRoute())
+    }
+
+    private fun openFromThePlayer(collection: SongCollection) {
+        composeTestRule.runOnIdle { state.openCollectionFromPlayer(collection) }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun collectionRoute(): CollectionRoute? = composeTestRule.runOnIdle {
+        state.navController.currentBackStackEntry
+            ?.takeIf { it.destination.hasRoute<CollectionRoute>() }
+            ?.toRoute<CollectionRoute>()
     }
 
     @Test

@@ -48,7 +48,7 @@ import com.goesplayer.core.designsystem.Spacing
 fun SongActionsSheet(
     title: String,
     subtitle: String,
-    artworkUri: String,
+    artworkUri: String?,
     onDismiss: () -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
@@ -103,8 +103,8 @@ fun SongAction(
 }
 
 @Composable
-private fun Header(title: String, subtitle: String, artworkUri: String) {
-    val artwork = remember(artworkUri) { artworkUri.toUri() }
+private fun Header(title: String, subtitle: String, artworkUri: String?) {
+    val artwork = remember(artworkUri) { artworkUri?.toUri() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),

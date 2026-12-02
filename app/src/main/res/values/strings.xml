@@ -33,6 +33,16 @@
     <string name="pause_button_content_description">Pausar</string>
     <string name="play_button_content_description">Tocar</string>
     <string name="skip_next_button_content_description">Próxima música</string>
+    <string name="player_minimize_button_content_description">Minimizar player</string>
+    <string name="player_add_to_playlist_content_description">Adicionar %1$s a uma playlist</string>
+    <string name="player_position_content_description">Posição na música</string>
+    <string name="player_position_state">%1$s de %2$s</string>
+    <string name="player_elapsed_content_description">Tempo atual: %1$s</string>
+    <string name="player_duration_content_description">Duração: %1$s</string>
+    <string name="player_mode_on">Ligado</string>
+    <string name="player_mode_off">Desligado</string>
+    <string name="player_repeat_all">Todas as músicas</string>
+    <string name="player_repeat_one">Uma música</string>
     <string name="mini_player_current_song_content_description">Música atual: %1$s, %2$s</string>
     <string name="mini_player_open_action">Abrir player</string>
     <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada</string>
