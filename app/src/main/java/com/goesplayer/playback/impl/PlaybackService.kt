@@ -63,6 +63,7 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
+        player.shuffleFromTheCurrentSong()
         player.addListener(QueueSaver(player))
         player.addListener(RetryOnSeekAfterError(player))
         player.addListener(SkipUnplayableSongs(player, ::announceSkipped))

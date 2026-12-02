@@ -52,7 +52,10 @@ class MediaPlaybackControllerTest {
     private val player: ExoPlayer = TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
         .setMediaSourceFactory(FileOrFakeMediaSourceFactory(ApplicationProvider.getApplicationContext()))
         .build()
-        .also { it.addListener(RetryOnSeekAfterError(it)) }
+        .also {
+            it.addListener(RetryOnSeekAfterError(it))
+            it.shuffleFromTheCurrentSong()
+        }
 
     @After
     fun tearDown() {
@@ -206,6 +209,83 @@ class MediaPlaybackControllerTest {
         assertEquals(2, player.currentMediaItemIndex)
         assertTrue(player.shuffleModeEnabled)
         assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun play_withShuffleOn_playsTheClickedSongFirst_andThenEveryOtherOnce() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.toggleShuffle()
+
+        repeat(3) {
+            for (startIndex in 0 until 5) {
+                controller.play(songIds(10, 20, 30, 40, 50), startIndex)
+
+                val played = mutableListOf(player.currentMediaItemIndex)
+                while (player.hasNextMediaItem()) {
+                    player.seekToNextMediaItem()
+                    played += player.currentMediaItemIndex
+                }
+                assertEquals(startIndex, played.first())
+                assertEquals((0 until 5).toList(), played.sorted())
+                assertTrue(player.shuffleModeEnabled)
+            }
+        }
+    }
+
+    @Test
+    fun play_withShuffleOnAndRepeatOff_endsAfterEverySongPlayedOnce() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.toggleShuffle()
+        val played = mutableListOf<String>()
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                mediaItem?.let { played += it.mediaId }
+            }
+        })
+
+        controller.play(songIds(10, 20, 30, 40, 50), startIndex = 2)
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_ENDED)
+
+        assertEquals("30", played.first())
+        assertEquals(listOf("10", "20", "30", "40", "50"), played.sorted())
+        assertTrue(player.shuffleModeEnabled)
+    }
+
+    @Test
+    fun play_theCurrentSongOfTheSameQueue_withShuffleOn_keepsPlayingWhereItIs() = runTest {
+        val controller = controller(connectedTo(player))
+        controller.toggleShuffle()
+        playResolved(songIds(10, 20, 30), startIndex = 1)
+        player.seekTo(1, 3_000)
+
+        controller.play(songIds(10, 20, 30), startIndex = 1)
+
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.currentPosition >= 3_000)
+        assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun toggleShuffle_onMidSong_keepsTheCurrentSongFirst_andPlaysEveryOtherAfterIt() = runTest {
+        val controller = controller(connectedTo(player))
+        playResolved(songIds(10, 20, 30, 40, 50), startIndex = 0)
+
+        repeat(3) { round ->
+            player.seekTo(3, 3_000)
+            if (round > 0) controller.toggleShuffle()
+            controller.toggleShuffle()
+
+            assertTrue(player.shuffleModeEnabled)
+            assertEquals(3, player.currentMediaItemIndex)
+            assertTrue(player.currentPosition >= 3_000)
+            assertFalse(player.hasPreviousMediaItem())
+            val played = mutableListOf(player.currentMediaItemIndex)
+            while (player.hasNextMediaItem()) {
+                player.seekToNextMediaItem()
+                played += player.currentMediaItemIndex
+            }
+            assertEquals((0 until 5).toList(), played.sorted())
+        }
     }
 
     @Test
@@ -521,8 +601,8 @@ class MediaPlaybackControllerTest {
         player.setMediaItems(List(3) { songItem(it.toLong(), title = "Song $it") }, 2, 0)
         assertFalse(hasNext())
 
-        player.setShuffleOrder(DefaultShuffleOrder(intArrayOf(2, 0, 1), 0))
         player.shuffleModeEnabled = true
+        player.setShuffleOrder(DefaultShuffleOrder(intArrayOf(2, 0, 1), 0))
         assertTrue(hasNext())
         player.seekTo(1, 0)
         assertFalse(hasNext())
