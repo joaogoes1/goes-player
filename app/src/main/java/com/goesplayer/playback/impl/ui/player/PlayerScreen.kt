@@ -20,8 +20,10 @@ import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.LocalUserMessageArea
 import com.goesplayer.presentation.components.SongOptionsSheet
 import com.goesplayer.presentation.components.isSideBySideWindow
+import com.goesplayer.presentation.components.userMessageArea
 
 @Composable
 fun PlayerRoute(
@@ -93,6 +95,7 @@ fun PlayerScreen(
             onOptionsClick = onOptionsClick,
         )
     }
+    val messageArea = LocalUserMessageArea.current
     Scaffold(topBar = { if (!sideBySide) topBar() }) { innerPadding ->
         Box(
             modifier = Modifier
@@ -141,7 +144,7 @@ fun PlayerScreen(
                     }
                     if (sideBySide) {
                         LandscapePlayer(
-                            cover = { PlayerCover(uiState.artworkUri) },
+                            cover = { PlayerCover(uiState.artworkUri, Modifier.userMessageArea(messageArea)) },
                             details = {
                                 topBar()
                                 song()
@@ -151,7 +154,7 @@ fun PlayerScreen(
                         )
                     } else {
                         PortraitPlayer(
-                            cover = { PlayerCover(uiState.artworkUri) },
+                            cover = { PlayerCover(uiState.artworkUri, Modifier.userMessageArea(messageArea)) },
                             details = {
                                 song()
                                 progress()

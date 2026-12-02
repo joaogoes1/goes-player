@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 
 @Stable
 class UserMessageHostState(message: UserMessage<String>? = null) {
@@ -39,7 +40,7 @@ fun rememberUserMessageHostState(): UserMessageHostState =
     rememberSaveable(saver = UserMessageHostState.Saver) { UserMessageHostState() }
 
 @Composable
-fun UserMessageHost(state: UserMessageHostState) {
+fun UserMessageHost(state: UserMessageHostState, modifier: Modifier = Modifier) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message = state.message
     LaunchedEffect(message?.id) {
@@ -48,5 +49,5 @@ fun UserMessageHost(state: UserMessageHostState) {
             state.onMessageShown(message.id)
         }
     }
-    SnackbarHost(snackbarHostState)
+    SnackbarHost(snackbarHostState, modifier = modifier)
 }

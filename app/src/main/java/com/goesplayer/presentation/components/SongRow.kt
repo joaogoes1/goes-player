@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -28,11 +29,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.Spacing
+import kotlin.math.roundToInt
 
 enum class SongRowPlayback { None, Paused, Playing }
 
@@ -135,11 +138,35 @@ private fun SongTexts(
     } else {
         stringResource(R.string.song_row_content_description_without_duration, title, artist)
     }
+    val largeFont = LocalDensity.current.fontScale > 1f
+    val maxLines = if (largeFont) LARGE_FONT_MAX_LINES else 1
     Column(modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        TitleLine(
+            title = title,
+            isCurrent = isCurrent,
+            maxLines = maxLines,
+        )
+        if (largeFont && hasDuration) {
+            SubtitleText(text = artist, maxLines = maxLines)
+            SubtitleText(text = formatDuration(durationMs), maxLines = 1)
+        } else {
+            SubtitleText(
+                text = if (hasDuration) {
+                    stringResource(R.string.song_subtitle, artist, formatDuration(durationMs))
+                } else {
+                    artist
+                },
+                maxLines = maxLines,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TitleLine(title: String, isCurrent: Boolean, maxLines: Int) {
+    val firstLine = remember { FirstLine() }
+    Layout(
+        content = {
             if (isCurrent) {
                 Icon(
                     Icons.Filled.Equalizer,
@@ -152,22 +179,40 @@ private fun SongTexts(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = if (isCurrent) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                maxLines = 1,
+                maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
+                onTextLayout = { firstLine.bottom = it.getLineBottom(0) },
             )
-        }
-        Text(
-            text = if (hasDuration) {
-                stringResource(R.string.song_subtitle, artist, formatDuration(durationMs))
-            } else {
-                artist
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        },
+    ) { measurables, constraints ->
+        val icon = if (measurables.size > 1) measurables.first().measure(Constraints()) else null
+        val textStart = icon?.let { it.width + ICON_GAP.roundToPx() } ?: 0
+        val text = measurables.last().measure(
+            Constraints(maxWidth = (constraints.maxWidth - textStart).coerceAtLeast(0)),
         )
+        val iconTop = icon?.let { (firstLine.bottom / 2).roundToInt() - it.height / 2 } ?: 0
+        val textTop = (-iconTop).coerceAtLeast(0)
+        val height = maxOf(textTop + text.height, textTop + iconTop + (icon?.height ?: 0))
+        layout(textStart + text.width, height) {
+            icon?.placeRelative(0, textTop + iconTop)
+            text.placeRelative(textStart, textTop)
+        }
     }
+}
+
+private class FirstLine {
+    var bottom = 0f
+}
+
+@Composable
+private fun SubtitleText(text: String, maxLines: Int) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -176,3 +221,6 @@ private fun SongRowPlayback.description(): String? = when (this) {
     SongRowPlayback.Paused -> stringResource(R.string.song_row_current_state)
     SongRowPlayback.Playing -> stringResource(R.string.song_row_playing_state)
 }
+
+private const val LARGE_FONT_MAX_LINES = 3
+private val ICON_GAP = 6.dp

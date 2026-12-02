@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +40,9 @@ import androidx.compose.ui.unit.width
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import com.goesplayer.core.designsystem.AppTheme
+import com.goesplayer.presentation.components.LocalUserMessageArea
 import com.goesplayer.presentation.components.UserMessageHostState
+import com.goesplayer.presentation.components.userMessageArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,6 +64,7 @@ class AppScaffoldTest {
     private var barsVisible by mutableStateOf(true)
     private var usesRail by mutableStateOf(false)
     private var miniPlayerHeight by mutableStateOf(MINI_PLAYER_HEIGHT)
+    private var hasMessageArea by mutableStateOf(false)
     private var created = 0
     private var remembered = 0
     private var saved = 0
@@ -111,7 +115,17 @@ class AppScaffoldTest {
                                     .padding(innerPadding)
                                     .fillMaxSize()
                                     .testTag("content")
-                            )
+                            ) {
+                                if (hasMessageArea) {
+                                    Box(
+                                        Modifier
+                                            .padding(start = AREA_LEFT, top = AREA_TOP)
+                                            .size(AREA_SIZE)
+                                            .testTag("area")
+                                            .userMessageArea(LocalUserMessageArea.current)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -208,15 +222,103 @@ class AppScaffoldTest {
     }
 
     @Test
-    fun message_withTheBarsHidden_showsAboveTheSystemBar() {
+    fun message_withTheBarsHidden_showsAtTheTopBelowTheStatusBar() {
         barsVisible = false
-        setScaffold()
+        setScaffold(insets = statusAndBottomSystemBars())
 
         composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
 
-        val root = composeTestRule.onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
         val message = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue(message.bottom <= root.height - SYSTEM_BAR)
+        assertTrue("${message.top}", message.top >= STATUS_BAR)
+        assertTrue("${message.bottom}", message.bottom <= STATUS_BAR + MAX_TOP_MESSAGE_HEIGHT)
+    }
+
+    @Test
+    fun aMessageShowing_movesToTheTopWhenTheBarsHide_andBackWhenTheyShow() {
+        setScaffold(insets = statusAndBottomSystemBars())
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+        composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed()
+
+        barsVisible = false
+        composeTestRule.waitForIdle()
+
+        val atTheTop = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(atTheTop.bottom <= STATUS_BAR + MAX_TOP_MESSAGE_HEIGHT)
+
+        barsVisible = true
+        composeTestRule.waitForIdle()
+
+        val atTheBottom = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(atTheBottom.bottom <= bounds("mini").top)
+        assertTrue(atTheBottom.top > root().height / 2)
+    }
+
+    @Test
+    fun aMessageShowing_whenTheBarsHide_keepsItsTimeAndIsNotShownAgain() {
+        setScaffold(insets = statusAndBottomSystemBars())
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+        composeTestRule.onNodeWithText(MESSAGE).assertExists()
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.mainClock.advanceTimeBy(3_000)
+        composeTestRule.onNodeWithText(MESSAGE).assertExists()
+
+        barsVisible = false
+        composeTestRule.mainClock.advanceTimeBy(1_500)
+
+        composeTestRule.onNodeWithText(MESSAGE).assertDoesNotExist()
+        assertEquals(null, userMessageHostState.message)
+    }
+
+    @Test
+    fun message_withTheBarsHidden_showsAtTheTopOfTheMessageArea_withItsWidth() {
+        barsVisible = false
+        hasMessageArea = true
+        setScaffold(insets = statusAndBottomSystemBars())
+
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+
+        val area = bounds("area")
+        val message = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("$message in $area", message.top >= area.top && message.top < area.top + 24.dp)
+        assertTrue("$message in $area", message.left >= area.left && message.right <= area.right)
+    }
+
+    @Test
+    fun message_whenTheMessageAreaGoes_returnsToTheTop() {
+        barsVisible = false
+        hasMessageArea = true
+        setScaffold(insets = statusAndBottomSystemBars())
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+
+        hasMessageArea = false
+        composeTestRule.waitForIdle()
+
+        val message = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("${message.top}", message.top >= STATUS_BAR && message.bottom <= STATUS_BAR + MAX_TOP_MESSAGE_HEIGHT)
+    }
+
+    @Test
+    fun message_withTheBarsHidden_rightToLeft_staysClearOfTheRightSystemBar() {
+        barsVisible = false
+        setScaffold(insets = sideSystemBar(right = SYSTEM_BAR), layoutDirection = LayoutDirection.Rtl)
+
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+
+        val message = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("${message.right}", message.right <= root().right - SYSTEM_BAR)
+        assertTrue("${message.top}", message.top >= STATUS_BAR)
+    }
+
+    @Test
+    fun message_withTheBarsHiddenAndASideSystemBar_staysClearOfIt() {
+        barsVisible = false
+        setScaffold(insets = sideSystemBar(left = SYSTEM_BAR))
+
+        composeTestRule.runOnIdle { userMessageHostState.show(MESSAGE) }
+
+        val message = composeTestRule.onNodeWithText(MESSAGE).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("${message.left}", message.left >= SYSTEM_BAR)
+        assertTrue("${message.top}", message.top >= STATUS_BAR)
     }
 
     @Test
@@ -356,6 +458,11 @@ class AppScaffoldTest {
         .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, SYSTEM_BAR.px()))
         .build()
 
+    private fun statusAndBottomSystemBars(): WindowInsetsCompat = WindowInsetsCompat.Builder()
+        .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, SYSTEM_BAR.px()))
+        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, STATUS_BAR.px(), 0, 0))
+        .build()
+
     private fun sideSystemBar(left: Dp = 0.dp, right: Dp = 0.dp): WindowInsetsCompat = WindowInsetsCompat.Builder()
         .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(left.px(), 0, right.px(), 0))
         .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, STATUS_BAR.px(), 0, 0))
@@ -366,6 +473,10 @@ class AppScaffoldTest {
         val SYSTEM_BAR = 48.dp
         val STATUS_BAR = 24.dp
         val RAIL_WIDTH = 80.dp
+        val MAX_TOP_MESSAGE_HEIGHT = 96.dp
+        val AREA_LEFT = 40.dp
+        val AREA_TOP = 160.dp
+        val AREA_SIZE = 300.dp
         const val MAX_TRANSITION_FRAMES = 60
         val MINI_PLAYER_HEIGHT = 56.dp
         val BAR_HEIGHT = 81.dp + SYSTEM_BAR

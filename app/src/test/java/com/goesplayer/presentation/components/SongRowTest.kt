@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.height
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.AppColorScheme
 import com.goesplayer.core.designsystem.AppTheme
+import com.goesplayer.core.testing.isCut
+import com.goesplayer.core.testing.text
+import com.goesplayer.core.testing.textLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -213,12 +216,54 @@ class SongRowTest {
         setRow(fontScale = 2f)
 
         val row = row().getUnclippedBoundsInRoot()
-        assertTrue("${row.height}", row.height > 88.dp && row.height < 120.dp)
+        assertTrue("${row.height}", row.height > 88.dp && row.height < 150.dp)
         val texts = composeTestRule
             .onNode(hasContentDescription("Vento Sul, ", substring = true), useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
         assertTrue(texts.top >= row.top + 8.dp && texts.bottom <= row.bottom - 8.dp)
         options().assertWidthIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun largeFont_wrapsLongTitlesAndArtists_insteadOfCuttingThem() {
+        playback = SongRowPlayback.Playing
+        setRow(title = LONG_TITLE, artist = LONG_ARTIST, fontScale = 2f)
+
+        val layouts = composeTestRule.textLayouts()
+        val title = layouts.single { it.text == LONG_TITLE }
+        val subtitle = layouts.single { it.text.startsWith(LONG_ARTIST) }
+        assertTrue("${title.lineCount}", title.lineCount > 1)
+        assertTrue("${subtitle.lineCount}", subtitle.lineCount > 1)
+        assertFalse(title.isCut)
+        assertFalse(subtitle.isCut)
+        options(LONG_TITLE).assertWidthIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun largeFont_withALongArtist_keepsTheDurationOnItsOwnLine() {
+        setRow(artist = "Artista com um nome muito comprido ".repeat(3).trim(), fontScale = 2f)
+
+        val duration = composeTestRule.textLayouts().single { it.text == "3:42" }
+        assertEquals(1, duration.lineCount)
+        assertFalse(duration.isCut)
+    }
+
+    @Test
+    fun largeFont_currentIcon_isCenteredOnTheFirstLineOfTheTitle() {
+        playback = SongRowPlayback.Playing
+        setRow(title = LONG_TITLE, fontScale = 2f)
+
+        val title = composeTestRule.textLayouts().single { it.text == LONG_TITLE }
+        assertTrue("${title.lineCount}", title.lineCount > 1)
+        val pixels = pixels()
+        val density = composeTestRule.density
+        val iconColumns = with(density) { ICON_LEFT.roundToPx() until (ICON_LEFT + 24.dp).roundToPx() }
+        val iconRows = (0 until pixels.height).filter { y ->
+            iconColumns.any { x -> pixels[x, y] == AppColorScheme.primary }
+        }
+        val iconCenter = (iconRows.first() + iconRows.last()) / 2f
+        val firstLineCenter = with(density) { 8.dp.toPx() } + title.getLineBottom(0) / 2
+        assertEquals(firstLineCenter, iconCenter, with(density) { 3.dp.toPx() })
     }
 
     @Test
@@ -253,5 +298,8 @@ class SongRowTest {
 
     private companion object {
         const val TITLE_AFTER_ICON = 102
+        const val LONG_TITLE = "Música com um título comprido"
+        const val LONG_ARTIST = "Artista com um nome comprido"
+        val ICON_LEFT = 80.dp
     }
 }

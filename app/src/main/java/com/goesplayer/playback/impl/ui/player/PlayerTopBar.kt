@@ -92,30 +92,34 @@ private fun PlayerAlbum(album: String, albumId: AlbumId?, onAlbumClick: (AlbumId
         )
     }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Box(
         modifier = Modifier
             .heightIn(max = windowHeight * MAX_HEIGHT_FRACTION)
-            .verticalScroll(rememberScrollState())
-            .clip(MaterialTheme.shapes.small)
-            .then(click)
-            .heightIn(min = 48.dp)
-            .widthIn(min = 48.dp)
-            .padding(horizontal = Spacing.small),
+            .verticalScroll(rememberScrollState()),
     ) {
-        Text(
-            text = stringResource(R.string.collection_kind_album),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = album,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            textAlign = TextAlign.Center,
-            maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else MAX_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.small)
+                .then(click)
+                .heightIn(min = 48.dp)
+                .widthIn(min = 48.dp)
+                .padding(horizontal = Spacing.small),
+        ) {
+            Text(
+                text = stringResource(R.string.collection_kind_album),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = album,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center,
+                maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

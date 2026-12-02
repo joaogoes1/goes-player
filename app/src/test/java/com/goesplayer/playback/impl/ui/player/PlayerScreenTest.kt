@@ -43,6 +43,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -257,6 +258,30 @@ class PlayerScreenTest {
 
         album().assertRole(Role.Button).assertClickLabel("Ir para o álbum").assert(hasText("Álbum"))
         artist().assertRole(Role.Button).assertClickLabel("Ir para o artista")
+    }
+
+    @Test
+    fun album_isASingleStopForTalkBack_andNotAScrollContainer() {
+        setScreen(PLAYING.copy(album = LONG))
+
+        assertAlbumIsASingleStop()
+    }
+
+    @Test
+    fun album_withLargeFont_isASingleStopForTalkBack_andNotAScrollContainer() {
+        setScreen(PLAYING.copy(album = LONG), fontScale = 2f)
+
+        assertAlbumIsASingleStop()
+    }
+
+    private fun assertAlbumIsASingleStop() {
+        composeTestRule.onAllNodes(hasText(LONG)).assertCountEquals(1)
+        composeTestRule.onAllNodes(hasText("Álbum")).assertCountEquals(1)
+        composeTestRule.onAllNodes(hasScrollAction() and hasText(LONG)).assertCountEquals(0)
+        composeTestRule.onNode(hasClickAction() and hasText(LONG))
+            .assert(hasText("Álbum"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.ScrollBy))
     }
 
     @Test
@@ -692,7 +717,7 @@ class PlayerScreenTest {
         assertTrue("${album.lineCount}", album.lineCount > 2)
         assertTrue("${album.didOverflowHeight}", !album.didOverflowHeight)
         assertTrue((0 until album.lineCount).none { album.isLineEllipsized(it) })
-        val bar = composeTestRule.onNode(hasClickAction() and hasText(LONG) and hasScrollAction())
+        val bar = composeTestRule.onNode(hasScrollAction() and hasAnyDescendant(hasClickAction() and hasText(LONG)))
         assertTrue(bar.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue() > 0)
         val barCenter = button("Minimizar player").bounds().centerY()
         assertTrue("$barCenter", barCenter > 64.dp && barCenter <= root().height * 0.15f + 4.dp)

@@ -45,6 +45,7 @@
     <string name="repeat_button_content_description">Repetir</string>
     <string name="pause_button_content_description">Pausar</string>
     <string name="play_button_content_description">Tocar</string>
+    <string name="loading_content_description">Carregando</string>
     <string name="skip_next_button_content_description">Próxima música</string>
     <string name="player_minimize_button_content_description">Minimizar player</string>
     <string name="player_add_to_playlist_content_description">Adicionar %1$s a uma playlist</string>
