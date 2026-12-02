@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,9 +31,6 @@ fun PlayerRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val position by viewModel.position.collectAsStateWithLifecycle()
-    DisposableEffect(viewModel) {
-        onDispose { viewModel.onSeekCancelled() }
-    }
     if (uiState is PlayerUiState.Empty) {
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(lifecycle) { lifecycle.withResumed(onBack) }
@@ -87,16 +83,16 @@ fun PlayerScreen(
     onAlbumClick: (AlbumId) -> Unit,
     onArtistClick: (ArtistId) -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            PlayerTopBar(
-                song = uiState as? PlayerUiState.Playing,
-                onBack = onBack,
-                onAlbumClick = onAlbumClick,
-                onOptionsClick = onOptionsClick,
-            )
-        },
-    ) { innerPadding ->
+    val sideBySide = uiState is PlayerUiState.Playing && isSideBySideWindow()
+    val topBar = @Composable {
+        PlayerTopBar(
+            song = uiState as? PlayerUiState.Playing,
+            onBack = onBack,
+            onAlbumClick = onAlbumClick,
+            onOptionsClick = onOptionsClick,
+        )
+    }
+    Scaffold(topBar = { if (!sideBySide) topBar() }) { innerPadding ->
         Box(
             modifier = Modifier
                 .padding(innerPadding)
@@ -109,36 +105,59 @@ fun PlayerScreen(
 
                 is PlayerUiState.Playing -> {
                     val songId = uiState.songId
-                    val songPosition = remember(songId, position) { { position()?.takeIf { it.songId == songId } } }
-                    PortraitPlayer(
-                        cover = { PlayerCover(uiState.artworkUri) },
-                        details = {
-                            Column {
-                                PlayerSong(
-                                    song = uiState,
-                                    onArtistClick = onArtistClick,
-                                    onAddToPlaylistClick = onAddToPlaylistClick,
-                                )
-                                PlayerErrorMessage(error = uiState.error, onSkipClick = onNextClick)
-                            }
-                            PlayerProgress(
-                                position = songPosition,
-                                durationMs = uiState.durationMs,
-                                onSeekChange = onSeekChange,
-                                onSeekFinished = onSeekFinished,
-                                onSeekCancelled = onSeekCancelled,
-                            )
-                            PlayerControls(
+                    val songPosition = remember(songId, position) {
+                        { position()?.takeIf { it.songId == songId } }
+                    }
+                    val song = @Composable {
+                        Column {
+                            PlayerSong(
                                 song = uiState,
-                                onShuffleClick = onShuffleClick,
-                                onPreviousClick = onPreviousClick,
-                                onPlayPauseClick = onPlayPauseClick,
-                                onNextClick = onNextClick,
-                                onRepeatClick = onRepeatClick,
-                                modifier = Modifier.padding(top = Spacing.small),
+                                onArtistClick = onArtistClick,
+                                onAddToPlaylistClick = onAddToPlaylistClick,
                             )
-                        },
-                    )
+                            PlayerErrorMessage(error = uiState.error, onSkipClick = onNextClick)
+                        }
+                    }
+                    val progress = @Composable {
+                        PlayerProgress(
+                            position = songPosition,
+                            durationMs = uiState.durationMs,
+                            onSeekChange = onSeekChange,
+                            onSeekFinished = onSeekFinished,
+                            onSeekCancelled = onSeekCancelled,
+                        )
+                    }
+                    val controls: @Composable (Modifier) -> Unit = { modifier ->
+                        PlayerControls(
+                            song = uiState,
+                            onShuffleClick = onShuffleClick,
+                            onPreviousClick = onPreviousClick,
+                            onPlayPauseClick = onPlayPauseClick,
+                            onNextClick = onNextClick,
+                            onRepeatClick = onRepeatClick,
+                            modifier = modifier,
+                        )
+                    }
+                    if (sideBySide) {
+                        LandscapePlayer(
+                            cover = { PlayerCover(uiState.artworkUri) },
+                            details = {
+                                topBar()
+                                song()
+                                progress()
+                                controls(Modifier)
+                            },
+                        )
+                    } else {
+                        PortraitPlayer(
+                            cover = { PlayerCover(uiState.artworkUri) },
+                            details = {
+                                song()
+                                progress()
+                                controls(Modifier.padding(top = Spacing.small))
+                            },
+                        )
+                    }
                     uiState.options?.let { options ->
                         PlayerOptions(
                             options = options,

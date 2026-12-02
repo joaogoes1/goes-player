@@ -19,6 +19,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -55,6 +56,10 @@ internal fun PlayerProgress(
     val currentPosition by rememberUpdatedState(position)
     val elapsedMs by remember { derivedStateOf { currentPosition()?.positionMs?.wholeSeconds() } }
     val spokenMs by remember { derivedStateOf { currentPosition()?.spokenPositionMs?.wholeSeconds() } }
+    val currentOnSeekCancelled by rememberUpdatedState(onSeekCancelled)
+    DisposableEffect(Unit) {
+        onDispose { currentOnSeekCancelled() }
+    }
     if (durationMs <= 0) {
         LaunchedEffect(Unit) { onSeekCancelled() }
     }

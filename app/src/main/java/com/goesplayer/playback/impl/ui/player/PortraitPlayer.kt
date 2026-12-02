@@ -55,7 +55,8 @@ private object PortraitPlayerMeasurePolicy : MeasurePolicy {
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val (coverMeasurable, detailsMeasurable) = measurables
-        val width = constraints.maxWidth
+        val width = constraints.maxWidth.coerceAtMost(MAX_WIDTH.roundToPx())
+        val left = (constraints.maxWidth - width) / 2
         val details = detailsMeasurable.measure(Constraints.fixedWidth(width))
         val gap = Spacing.large.roundToPx()
         val coverSize = (constraints.minHeight - details.height - gap)
@@ -65,12 +66,13 @@ private object PortraitPlayerMeasurePolicy : MeasurePolicy {
         val contentHeight = coverSize + gap + details.height
         val height = maxOf(contentHeight, constraints.minHeight)
         val top = (height - contentHeight) / 2
-        return layout(width, height) {
-            cover.placeRelative((width - coverSize) / 2, top)
-            details.placeRelative(0, top + coverSize + gap)
+        return layout(constraints.maxWidth, height) {
+            cover.placeRelative(left + (width - coverSize) / 2, top)
+            details.placeRelative(left, top + coverSize + gap)
         }
     }
 }
 
 private val NARROW_WIDTH = 360.dp
 private val MIN_COVER_SIZE = 72.dp
+private val MAX_WIDTH = 560.dp
