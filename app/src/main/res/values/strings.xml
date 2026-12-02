@@ -69,8 +69,15 @@
     <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a esta playlist</string>
     <string name="audio_permission_title">Acesso às suas músicas</string>
     <string name="audio_permission_description">Para listar e tocar as músicas, o Góes Player precisa acessar os arquivos de áudio do seu dispositivo.</string>
-    <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a músicas e áudio.</string>
+    <string name="audio_permission_scope">O Android vai pedir acesso a fotos, mídia e arquivos, mas o Góes Player só procura os arquivos de áudio.</string>
+    <string name="audio_permission_change_later">Você pode mudar isso depois nas configurações do Android.</string>
     <string name="audio_permission_allow_button">Permitir acesso</string>
+    <string name="audio_permission_denied_title">O acesso às músicas está desligado</string>
+    <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso ao armazenamento.</string>
+    <string name="audio_permission_step_number">%1$d.</string>
+    <string name="audio_permission_step_open_settings"><![CDATA[Toque em <b>%1$s</b>.]]></string>
+    <string name="audio_permission_step_permissions"><![CDATA[Entre em <b>Permissões</b>.]]></string>
+    <string name="audio_permission_step_allow"><![CDATA[Escolha <b>Armazenamento</b> e permita o acesso.]]></string>
     <string name="audio_permission_open_settings_button">Abrir configurações</string>
     <string name="playlist_name_empty_message">Digite um nome para criar a playlist</string>
     <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>

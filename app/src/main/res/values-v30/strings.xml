@@ -1,0 +1,5 @@
+<resources>
+    <string name="audio_permission_scope">O Android vai pedir acesso a fotos e mídia, mas o Góes Player só procura os arquivos de áudio.</string>
+    <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a arquivos e mídia.</string>
+    <string name="audio_permission_step_allow"><![CDATA[Escolha <b>Arquivos e mídia</b> e permita o acesso.]]></string>
+</resources>

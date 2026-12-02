@@ -1,0 +1,5 @@
+<resources>
+    <string name="audio_permission_scope">Só arquivos de áudio. Fotos e documentos ficam de fora.</string>
+    <string name="audio_permission_permanently_denied_description">O acesso às músicas foi negado. Para usar o Góes Player, abra as configurações do app e permita o acesso a música e áudio.</string>
+    <string name="audio_permission_step_allow"><![CDATA[Escolha <b>Música e áudio</b> e marque <b>Permitir</b>.]]></string>
+</resources>
