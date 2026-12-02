@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 class FakeLibraryRepository : LibraryRepository {
     val songs = MutableStateFlow(emptyList<Song>())
@@ -13,10 +14,11 @@ class FakeLibraryRepository : LibraryRepository {
     val genres = MutableStateFlow(emptyList<Genre>())
     val folders = MutableStateFlow(emptyList<Folder>())
     var getSongsGate: CompletableDeferred<Unit>? = null
+    var allSongsGate: CompletableDeferred<Unit>? = null
 
     override fun observeHasSongs(): Flow<Boolean> = songs.map { it.isNotEmpty() }.distinctUntilChanged()
 
-    override fun observeSongs(): Flow<List<Song>> = songs
+    override fun observeSongs(): Flow<List<Song>> = songs.onStart { allSongsGate?.await() }
 
     override fun observeSongs(ids: List<SongId>): Flow<List<Song>> = songs.map { it.pick(ids) }
 

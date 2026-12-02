@@ -5,9 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +47,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
@@ -130,7 +133,16 @@ class AppNavHostTest {
     }
 
     private fun NavGraphBuilder.testGraph() {
-        composable<StartRoute> { Text("start screen") }
+        composable<StartRoute> {
+            Column {
+                Text("start screen")
+                TextButton(onClick = { state.openTopLevelRoot(TopLevelDestination.Playlists) }) {
+                    Text("see all playlists")
+                }
+                TextButton(onClick = { state.openTopLevelRoot(TopLevelDestination.Library) }) { Text("open library") }
+                TextButton(onClick = { state.openPlaylist(PlaylistId(7)) }) { Text("open playlist") }
+            }
+        }
         composable<LibraryRoute> { LibraryScreen { section -> Text("section ${section.name}") } }
         composable<CollectionRoute> {
             if (collectionGone) GoneCollection() else Text("collection screen")
@@ -183,6 +195,18 @@ class AppNavHostTest {
     private fun open(route: Any) {
         composeTestRule.runOnIdle { state.navController.navigate(route) }
         composeTestRule.waitForIdle()
+    }
+
+    private fun clickStartAction(text: String) {
+        composeTestRule.onNodeWithText(text).performClick()
+        composeTestRule.waitForIdle()
+    }
+
+    private fun rootsInTheBackStack() = composeTestRule.runOnIdle {
+        val backStack = state.navController.navigatorProvider.getNavigator(ComposeNavigator::class.java).backStack
+        backStack.value.mapNotNull { entry ->
+            TopLevelDestination.entries.firstOrNull { it.isRootOf(entry.destination) }?.route?.let { it::class }
+        }
     }
 
     private fun pressBack() {
@@ -356,6 +380,75 @@ class AppNavHostTest {
         goTo(TopLevelDestination.Playlists)
         assertShows("playlists screen")
         assertSelected(TopLevelDestination.Playlists)
+    }
+
+    @Test
+    fun seeAllPlaylistsFromStart_opensPlaylists_andBackReturnsToStart() {
+        clickStartAction("see all playlists")
+        assertShows("playlists screen")
+        assertSelected(TopLevelDestination.Playlists)
+
+        pressBack()
+        assertShows("start screen")
+        assertSelected(TopLevelDestination.Start)
+    }
+
+    @Test
+    fun seeAllPlaylistsFromStart_opensTheListEvenWithASavedDetail() {
+        goTo(TopLevelDestination.Library)
+        goTo(TopLevelDestination.Playlists)
+        open(PlaylistDetailRoute(7))
+        goTo(TopLevelDestination.Start)
+
+        clickStartAction("see all playlists")
+
+        assertShows("playlists screen")
+        assertSelected(TopLevelDestination.Playlists)
+        assertEquals(listOf(StartRoute::class, PlaylistsRoute::class), rootsInTheBackStack())
+        goTo(TopLevelDestination.Start)
+        goTo(TopLevelDestination.Playlists)
+        assertShows("playlists screen")
+        pressBack()
+        assertShows("start screen")
+    }
+
+    @Test
+    fun openLibraryFromStart_opensItsRootEvenWithASavedCollection() {
+        goTo(TopLevelDestination.Library)
+        open(COLLECTION)
+        goTo(TopLevelDestination.Start)
+
+        clickStartAction("open library")
+
+        assertShows("section Songs")
+        assertSelected(TopLevelDestination.Library)
+        pressBack()
+        assertShows("start screen")
+    }
+
+    @Test
+    fun openLibraryFromStart_opensTheLibrary_andBackReturnsToStart() {
+        clickStartAction("open library")
+        assertShows("section Songs")
+        assertSelected(TopLevelDestination.Library)
+
+        pressBack()
+        assertShows("start screen")
+    }
+
+    @Test
+    fun aPlaylistOpenedFromStart_marksStart_andLeavesASingleRootAboveStart() {
+        clickStartAction("open playlist")
+        assertShows("playlist screen")
+        assertSelected(TopLevelDestination.Start)
+
+        goTo(TopLevelDestination.Playlists)
+        assertShows("playlists screen")
+        assertEquals(listOf(StartRoute::class, PlaylistsRoute::class), rootsInTheBackStack())
+
+        goTo(TopLevelDestination.Start)
+        assertShows("start screen")
+        assertEquals(listOf(StartRoute::class), rootsInTheBackStack())
     }
 
     @Test

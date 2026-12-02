@@ -8,8 +8,21 @@
     <string name="library_section_genres">Gêneros</string>
     <string name="library_section_folders">Pastas</string>
     <string name="playlists_title">Playlists</string>
-    <string name="home_fragment_welcome_text">Olá! Seja bem-vindo</string>
-    <string name="home_fragment_last_music_title">Última música reproduzida</string>
+    <string name="start_continue_listening_title">Continuar ouvindo</string>
+    <string name="start_now_playing">Tocando agora</string>
+    <string name="start_paused_at">Parou em %1$s de %2$s</string>
+    <string name="start_paused_at_without_duration">Parou em %1$s</string>
+    <string name="start_resume_action">Continuar</string>
+    <string name="start_pause_action">Pausar</string>
+    <string name="start_shuffle_all_button">Tocar tudo no aleatório</string>
+    <string name="start_playlists_title">Suas playlists</string>
+    <string name="start_see_all">Ver tudo</string>
+    <string name="start_see_all_playlists_content_description">Ver tudo, suas playlists</string>
+    <string name="start_empty_library_title">Nenhuma música encontrada</string>
+    <string name="start_empty_library_description">
+        Coloque arquivos de áudio no dispositivo e procure de novo na Biblioteca.
+    </string>
+    <string name="start_open_library_button">Ir para a Biblioteca</string>
     <string name="create_playlist_title">Nova playlist</string>
     <string name="create_playlist_button">Criar</string>
     <string name="playlist_name_label">Nome da playlist</string>

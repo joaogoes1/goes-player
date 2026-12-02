@@ -23,6 +23,8 @@ import com.goesplayer.library.CollectionRoute
 import com.goesplayer.library.SongCollection
 import com.goesplayer.library.toRoute
 import com.goesplayer.playback.PlayerRoute
+import com.goesplayer.playlists.PlaylistDetailRoute
+import com.goesplayer.playlists.PlaylistId
 
 @Stable
 internal class AppNavigationState(
@@ -56,6 +58,23 @@ internal class AppNavigationState(
                 restoreState = true
             }
         }
+    }
+
+    fun openTopLevelRoot(target: TopLevelDestination) {
+        if (target == TopLevelDestination.Start || target == selected) {
+            navigateTo(target)
+            return
+        }
+        if (!barsVisible) return
+        navController.clearBackStack(target.route)
+        navController.navigate(target.route) {
+            popUpTo<StartRoute> { saveState = true }
+            launchSingleTop = true
+        }
+    }
+
+    fun openPlaylist(id: PlaylistId) {
+        navController.navigate(PlaylistDetailRoute(id.value))
     }
 
     fun openCollectionFromPlayer(collection: SongCollection) {

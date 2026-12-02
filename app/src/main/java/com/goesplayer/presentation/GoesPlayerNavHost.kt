@@ -16,7 +16,6 @@ import com.goesplayer.playback.PlayerRoute
 import com.goesplayer.playback.impl.navigation.playerGraph
 import com.goesplayer.playback.impl.ui.miniplayer.MiniPlayerRoute
 import com.goesplayer.playlists.AddToPlaylistRoute
-import com.goesplayer.playlists.PlaylistDetailRoute
 import com.goesplayer.playlists.impl.navigation.playlistsGraph
 import com.goesplayer.presentation.components.UserMessageHostState
 import com.goesplayer.presentation.components.rememberUserMessageHostState
@@ -33,7 +32,11 @@ fun GoesPlayerNavGraph() {
         userMessageHostState = userMessageHostState,
         miniPlayer = { MiniPlayerRoute(onOpenPlayer = { navController.navigate(PlayerRoute) }) },
     ) {
-        homeGraph()
+        homeGraph(
+            onOpenPlaylist = navigationState::openPlaylist,
+            onOpenPlaylists = { navigationState.openTopLevelRoot(TopLevelDestination.Playlists) },
+            onOpenLibrary = { navigationState.openTopLevelRoot(TopLevelDestination.Library) },
+        )
         libraryGraph(
             onBack = navController::navigateUp,
             onOpenCollection = onOpenCollection,
@@ -42,7 +45,7 @@ fun GoesPlayerNavGraph() {
         playlistsGraph(
             userMessageHostState = userMessageHostState,
             onBack = navController::navigateUp,
-            onOpenPlaylist = { navController.navigate(PlaylistDetailRoute(it.value)) },
+            onOpenPlaylist = navigationState::openPlaylist,
             onOpenCollection = onOpenCollection,
             onOpenAddToPlaylist = onOpenAddToPlaylist,
             onAddToPlaylistClosed = { navController.popBackStack<AddToPlaylistRoute>(inclusive = true) },
