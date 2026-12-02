@@ -15,9 +15,11 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.LayoutDirection
@@ -32,6 +34,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -49,11 +52,16 @@ import androidx.lifecycle.Lifecycle
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.AppColorScheme
 import com.goesplayer.core.designsystem.AppTheme
+import com.goesplayer.core.testing.isCut
+import com.goesplayer.core.testing.text
+import com.goesplayer.core.testing.textLayouts
 import com.goesplayer.library.SongId
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.NowPlaying
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.PlayerState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,6 +70,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -197,6 +206,85 @@ class MiniPlayerTest {
             button(it).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         }
         currentSong("Test music", "Pitty").assertHeightIsAtLeast(64.dp)
+    }
+
+    @Test
+    fun playbackError_isAnnouncedPolitely_besideTheSong() {
+        setMiniPlayer(SHOWING.copy(isPlaying = false, error = PlaybackError.FileUnavailable))
+
+        composeTestRule.onNode(hasText("Erro: arquivo não encontrado"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        currentSong("Test music", "Pitty").assert(hasClickLabel(text(R.string.mini_player_open_action)))
+        composeTestRule.onAllNodes(hasClickAction()).assertCountEquals(3)
+        button(R.string.play_button_content_description).assertExists()
+    }
+
+    @Test
+    fun playbackError_explainsEachKind() {
+        setMiniPlayer()
+        val messages = mapOf(
+            PlaybackError.FileUnavailable to "Erro: arquivo não encontrado",
+            PlaybackError.UnsupportedFormat to "Erro: arquivo ilegível",
+            PlaybackError.Other to "Erro ao tocar a música",
+        )
+
+        messages.forEach { (error, message) ->
+            uiState = SHOWING.copy(error = error)
+            composeTestRule.onNode(hasText(message)).assertExists()
+        }
+    }
+
+    @Test
+    fun playbackError_appearsAndGoesAway_insideTheSameLiveRegion() {
+        setMiniPlayer()
+        val liveRegion = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val region = composeTestRule.onNode(liveRegion).fetchSemanticsNode()
+        assertTrue(region.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty())
+
+        uiState = SHOWING.copy(error = PlaybackError.Other)
+        val withError = composeTestRule.onNode(liveRegion)
+            .assert(hasText("Erro ao tocar a música"))
+            .fetchSemanticsNode()
+        assertEquals(region.id, withError.id)
+
+        uiState = SHOWING
+        val after = composeTestRule.onNode(liveRegion).fetchSemanticsNode()
+        assertEquals(region.id, after.id)
+        assertTrue(after.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty())
+    }
+
+    @Test
+    fun playbackError_showsTheErrorColor_belowTheSong() {
+        setMiniPlayer()
+        assertTrue(pixels().countNear(AppColorScheme.error) == 0)
+        card().assertHeightIsEqualTo(64.dp)
+
+        uiState = SHOWING.copy(error = PlaybackError.UnsupportedFormat)
+
+        assertTrue(pixels().countNear(AppColorScheme.error) > 0)
+        val error = composeTestRule.onNode(hasText("Erro: arquivo ilegível"), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val song = currentSong("Test music", "Pitty").getUnclippedBoundsInRoot()
+        val card = card().getUnclippedBoundsInRoot()
+        assertTrue(error.top >= song.bottom && error.bottom <= card.bottom - 4.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun largeFont_onANarrowScreen_showsTheWholeError_inAtMostTwoLines() {
+        uiState = SHOWING.copy(error = PlaybackError.FileUnavailable)
+        composeTestRule.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) { TestMiniPlayer() }
+        }
+
+        PlaybackError.entries.forEach { error ->
+            uiState = SHOWING.copy(error = error)
+            val layout = composeTestRule.textLayouts().single { it.text.startsWith("Erro") }
+            assertFalse("${layout.text} cut", layout.isCut)
+            assertTrue("${layout.text}: ${layout.lineCount}", layout.lineCount <= 2)
+            assertTrue(card().getUnclippedBoundsInRoot().height < 160.dp)
+        }
     }
 
     @Test
@@ -376,6 +464,22 @@ class MiniPlayerTest {
 
     private fun recompositions(): Long =
         composeTestRule.runOnIdle { Recomposer.runningRecomposers.value.sumOf { it.changeCount } }
+
+    private fun PixelMap.countNear(color: Color): Int {
+        var count = 0
+        for (x in 0 until width) {
+            for (y in 0 until height) {
+                val pixel = this[x, y]
+                val distance = maxOf(
+                    abs(pixel.red - color.red),
+                    abs(pixel.green - color.green),
+                    abs(pixel.blue - color.blue),
+                )
+                if (distance < 0.02f) count++
+            }
+        }
+        return count
+    }
 
     private fun hasClickLabel(label: String) = SemanticsMatcher("has the click label $label") {
         it.config.getOrElseNullable(SemanticsActions.OnClick) { null }?.label == label

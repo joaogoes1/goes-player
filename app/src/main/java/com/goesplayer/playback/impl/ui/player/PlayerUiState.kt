@@ -3,6 +3,7 @@ package com.goesplayer.playback.impl.ui.player
 import com.goesplayer.library.AlbumId
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongId
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.RepeatMode
 
 sealed interface PlayerUiState {
@@ -23,8 +24,11 @@ sealed interface PlayerUiState {
         val shuffleEnabled: Boolean,
         val repeatMode: RepeatMode,
         val options: PlayerSongOptions? = null,
+        val error: PlayerSongError? = null,
     ) : PlayerUiState
 }
+
+data class PlayerSongError(val error: PlaybackError, val canSkipToNext: Boolean)
 
 data class PlayerSongOptions(
     val songId: SongId,

@@ -11,6 +11,7 @@ import com.goesplayer.library.SongId
 import com.goesplayer.library.song
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.NowPlaying
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.PlayerState
 import com.goesplayer.playback.RepeatMode
 import kotlinx.coroutines.CompletableDeferred
@@ -26,6 +27,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -229,6 +231,40 @@ class PlayerViewModelTest {
         assertEquals(RepeatMode.Off, playing().repeatMode)
         assertEquals(1, controller.skipToNextCount)
         assertEquals(1, controller.skipToPreviousCount)
+    }
+
+    @Test
+    fun playbackError_isShownWithASkip_whenThereIsANextSong() = runTest {
+        collect()
+        play(isPlaying = false)
+
+        controller.setState(controller.state.value.copy(error = PlaybackError.FileUnavailable, hasNext = true))
+
+        assertEquals(PlayerSongError(PlaybackError.FileUnavailable, canSkipToNext = true), playing().error)
+    }
+
+    @Test
+    fun playbackError_onTheLastSong_hasNoSkip() = runTest {
+        collect()
+        play(isPlaying = false)
+
+        controller.setState(controller.state.value.copy(error = PlaybackError.UnsupportedFormat, hasNext = false))
+
+        assertEquals(PlayerSongError(PlaybackError.UnsupportedFormat, canSkipToNext = false), playing().error)
+    }
+
+    @Test
+    fun playbackError_goesAway_whenThePlayerRecovers() = runTest {
+        collect()
+        play(isPlaying = false)
+        controller.setState(controller.state.value.copy(error = PlaybackError.Other, hasNext = true))
+
+        viewModel.skipToNext()
+        controller.setState(controller.state.value.copy(nowPlaying = song.copy(songId = SongId(8)), error = null))
+
+        assertEquals(1, controller.skipToNextCount)
+        assertEquals(SongId(8), playing().songId)
+        assertNull(playing().error)
     }
 
     @Test

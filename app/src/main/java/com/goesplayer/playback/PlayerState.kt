@@ -8,6 +8,8 @@ data class PlayerState(
     val durationMs: Long = 0,
     val shuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.Off,
+    val hasNext: Boolean = false,
+    val error: PlaybackError? = null,
 )
 
 data class NowPlaying(
@@ -18,3 +20,5 @@ data class NowPlaying(
 )
 
 enum class RepeatMode { Off, One, All }
+
+enum class PlaybackError { FileUnavailable, UnsupportedFormat, Other }

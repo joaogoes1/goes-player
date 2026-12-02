@@ -194,6 +194,7 @@ private fun PlayerState.toUiState(song: Song?, options: PlayerSongOptions?): Pla
         shuffleEnabled = shuffleEnabled,
         repeatMode = repeatMode,
         options = options,
+        error = error?.let { PlayerSongError(it, canSkipToNext = hasNext) },
     )
 }
 

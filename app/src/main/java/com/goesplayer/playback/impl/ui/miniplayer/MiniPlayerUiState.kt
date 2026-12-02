@@ -1,5 +1,7 @@
 package com.goesplayer.playback.impl.ui.miniplayer
 
+import com.goesplayer.playback.PlaybackError
+
 sealed interface MiniPlayerUiState {
     data object Hidden : MiniPlayerUiState
 
@@ -8,5 +10,6 @@ sealed interface MiniPlayerUiState {
         val artist: String?,
         val artworkUri: String?,
         val isPlaying: Boolean,
+        val error: PlaybackError? = null,
     ) : MiniPlayerUiState
 }

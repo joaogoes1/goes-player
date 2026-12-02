@@ -49,5 +49,6 @@ private fun PlayerState.toUiState(): MiniPlayerUiState {
         artist = song.artist,
         artworkUri = song.artworkUri,
         isPlaying = isPlaying,
+        error = error,
     )
 }

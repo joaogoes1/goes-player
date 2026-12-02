@@ -5,6 +5,7 @@ import com.goesplayer.core.testing.collectInBackground
 import com.goesplayer.library.SongId
 import com.goesplayer.playback.FakePlaybackController
 import com.goesplayer.playback.NowPlaying
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.PlayerState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
@@ -54,6 +55,21 @@ class MiniPlayerViewModelTest {
             MiniPlayerUiState.Showing("Song", null, "content://media/7", isPlaying = true),
             viewModel.uiState.value,
         )
+    }
+
+    @Test
+    fun playbackError_isShownWithTheSong_andGoesAwayWhenItPlays() = runTest {
+        collectInBackground(viewModel.uiState)
+        play(durationMs = 0, isPlaying = false)
+
+        controller.setState(controller.state.value.copy(error = PlaybackError.FileUnavailable))
+        assertEquals(
+            MiniPlayerUiState.Showing("Song", null, null, isPlaying = false, error = PlaybackError.FileUnavailable),
+            viewModel.uiState.value,
+        )
+
+        controller.setState(controller.state.value.copy(error = null, isPlaying = true))
+        assertEquals(MiniPlayerUiState.Showing("Song", null, null, isPlaying = true), viewModel.uiState.value)
     }
 
     @Test

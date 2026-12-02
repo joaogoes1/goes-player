@@ -1,6 +1,7 @@
 package com.goesplayer.playback.impl.ui.player
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -112,11 +113,14 @@ fun PlayerScreen(
                     PortraitPlayer(
                         cover = { PlayerCover(uiState.artworkUri) },
                         details = {
-                            PlayerSong(
-                                song = uiState,
-                                onArtistClick = onArtistClick,
-                                onAddToPlaylistClick = onAddToPlaylistClick,
-                            )
+                            Column {
+                                PlayerSong(
+                                    song = uiState,
+                                    onArtistClick = onArtistClick,
+                                    onAddToPlaylistClick = onAddToPlaylistClick,
+                                )
+                                PlayerErrorMessage(error = uiState.error, onSkipClick = onNextClick)
+                            }
                             PlayerProgress(
                                 position = songPosition,
                                 durationMs = uiState.durationMs,

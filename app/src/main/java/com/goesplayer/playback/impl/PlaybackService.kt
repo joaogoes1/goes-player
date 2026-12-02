@@ -64,6 +64,7 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         player.addListener(QueueSaver(player))
+        player.addListener(RetryOnSeekAfterError(player))
         mediaSession = MediaSession.Builder(this, player)
             .setCallback(SessionCallback())
             .setSessionActivity(launchAppIntent())

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -77,6 +78,7 @@ import com.goesplayer.core.testing.textLayouts
 import com.goesplayer.library.AlbumId
 import com.goesplayer.library.ArtistId
 import com.goesplayer.library.SongId
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.RepeatMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -593,6 +595,86 @@ class PlayerScreenTest {
     }
 
     @Test
+    fun playbackError_isAnnouncedPolitely_withASkipToTheNextSong() {
+        setScreen(PLAYING.copy(isPlaying = false, error = PlayerSongError(PlaybackError.FileUnavailable, true)))
+
+        composeTestRule.onNode(hasText(FILE_UNAVAILABLE))
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        button("Tocar").assertExists()
+        composeTestRule.onNode(hasClickAction() and hasText("Pular para a próxima"))
+            .assertRole(Role.Button)
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        assertEquals(listOf<Any>("next"), events)
+    }
+
+    @Test
+    fun playbackError_onTheLastSong_onlyExplains() {
+        setScreen(PLAYING.copy(isPlaying = false, error = PlayerSongError(PlaybackError.FileUnavailable, false)))
+
+        composeTestRule.onNode(hasText(FILE_UNAVAILABLE)).assertExists()
+        composeTestRule.onNode(hasText("Pular para a próxima")).assertDoesNotExist()
+    }
+
+    @Test
+    fun playbackError_explainsEachKind() {
+        setScreen()
+        val messages = mapOf(
+            PlaybackError.FileUnavailable to FILE_UNAVAILABLE,
+            PlaybackError.UnsupportedFormat to
+                "Não foi possível tocar esta música: o arquivo está corrompido ou em um formato não suportado.",
+            PlaybackError.Other to "Não foi possível tocar esta música.",
+        )
+
+        messages.forEach { (error, message) ->
+            uiState = PLAYING.copy(error = PlayerSongError(error, canSkipToNext = false))
+            composeTestRule.onNode(hasText(message)).assertExists()
+        }
+    }
+
+    @Test
+    fun playbackError_appearsAndGoesAway_insideTheSameLiveRegion() {
+        setScreen()
+        val liveRegion = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val region = composeTestRule.onNode(liveRegion).fetchSemanticsNode()
+        assertTrue(region.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty())
+
+        uiState = PLAYING.copy(error = PlayerSongError(PlaybackError.FileUnavailable, true))
+        val withError = composeTestRule.onNode(liveRegion).assert(hasText(FILE_UNAVAILABLE)).fetchSemanticsNode()
+        assertEquals(region.id, withError.id)
+
+        uiState = PLAYING
+        val after = composeTestRule.onNode(liveRegion).fetchSemanticsNode()
+        assertEquals(region.id, after.id)
+        assertTrue(after.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty())
+        composeTestRule.onNode(hasText("Pular para a próxima")).assertDoesNotExist()
+    }
+
+    @Test
+    fun playbackError_usesTheErrorColors() {
+        setScreen(PLAYING.copy(error = PlayerSongError(PlaybackError.Other, true)))
+
+        val colors = composeTestRule.onNode(hasText("Não foi possível tocar esta música.")).pixels().colors()
+        assertTrue(AppColorScheme.errorContainer in colors)
+        assertTrue(AppColorScheme.onErrorContainer in colors)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w320dp-h480dp-mdpi")
+    fun smallScreen_withLargeFont_showsTheWholeError_andKeepsTheSkipReachable() {
+        val error = PlayerSongError(PlaybackError.UnsupportedFormat, canSkipToNext = true)
+        setScreen(PLAYING.copy(isPlaying = false, error = error), fontScale = 2f)
+
+        assertEquals(emptyList<String>(), composeTestRule.textLayouts().filter { it.isCut }.map { it.text })
+        val skip = composeTestRule.onNode(hasClickAction() and hasText("Pular para a próxima"))
+        skip.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        assertInside(skip.bounds(), root())
+        button("Tocar").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun longTitle_isCutInTwoLines() {
         setScreen(PLAYING.copy(title = LONG, artist = LONG, album = LONG))
 
@@ -788,6 +870,7 @@ class PlayerScreenTest {
 
     private companion object {
         const val SLIDER_EDGE = 20f
+        const val FILE_UNAVAILABLE = "Não foi possível tocar esta música: o arquivo não foi encontrado."
         val LONG = "Uma música com um nome muito comprido ".repeat(8).trim()
         val NO_INSETS: WindowInsetsCompat = WindowInsetsCompat.Builder().build()
         val PLAYING = PlayerUiState.Playing(

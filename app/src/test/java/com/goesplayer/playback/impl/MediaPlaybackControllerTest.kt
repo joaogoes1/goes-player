@@ -5,6 +5,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.test.utils.FakeMediaSourceFactory
 import androidx.media3.test.utils.TestExoPlayerBuilder
 import androidx.media3.test.utils.robolectric.TestPlayerRunHelper
@@ -12,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.goesplayer.library.SongId
 import com.goesplayer.library.songIds
 import com.goesplayer.playback.NowPlaying
+import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.RepeatMode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,25 +23,32 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class MediaPlaybackControllerTest {
 
+    @get:Rule
+    val files = TemporaryFolder()
+
     private val player: ExoPlayer = TestExoPlayerBuilder(ApplicationProvider.getApplicationContext())
-        .setMediaSourceFactory(FakeMediaSourceFactory())
+        .setMediaSourceFactory(FileOrFakeMediaSourceFactory(ApplicationProvider.getApplicationContext()))
         .build()
+        .also { it.addListener(RetryOnSeekAfterError(it)) }
 
     @After
     fun tearDown() {
@@ -359,6 +368,178 @@ class MediaPlaybackControllerTest {
         controller.seekTo(2_500)
 
         assertEquals(2_500, controller.position.first())
+    }
+
+    @Test
+    fun missingFile_isReportedAsUnavailable_andTheQueueStaysOnIt() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        player.setMediaItems(listOf(fileItem(1, missingFile()), songItem(2, title = "Next")))
+        player.prepare()
+        player.play()
+
+        TestPlayerRunHelper.run(player).untilPlayerError()
+        deliverPlayerEvents()
+
+        val state = controller.state.value
+        assertEquals(PlaybackError.FileUnavailable, state.error)
+        assertEquals(SongId(1), state.nowPlaying?.songId)
+        assertFalse(state.isPlaying)
+        assertEquals(Player.STATE_IDLE, player.playbackState)
+        assertEquals(0, player.currentMediaItemIndex)
+    }
+
+    @Test
+    fun corruptFile_isReportedAsUnsupported() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        failOn(fileItem(1, corruptFile()))
+
+        assertEquals(PlaybackError.UnsupportedFormat, controller.state.value.error)
+    }
+
+    @Test
+    fun errorBeforeObserving_isReported() = runTest {
+        failOn(fileItem(1, missingFile()))
+        val controller = controller(connectedTo(player))
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+
+        assertEquals(PlaybackError.FileUnavailable, controller.state.value.error)
+    }
+
+    @Test
+    fun skipToNext_afterAnError_playsTheNextSong() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        failOn(fileItem(1, missingFile()), songItem(2, title = "Next"))
+
+        controller.skipToNext()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        deliverPlayerEvents()
+
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.isPlaying)
+        assertNull(controller.state.value.error)
+        assertEquals(SongId(2), controller.state.value.nowPlaying?.songId)
+    }
+
+    @Test
+    fun skipToPrevious_afterAnError_playsThePreviousSong() = runTest {
+        val controller = controller(connectedTo(player))
+        failOn(songItem(1, title = "Previous"), fileItem(2, missingFile()), startIndex = 1)
+
+        controller.skipToPrevious()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+
+        assertEquals(0, player.currentMediaItemIndex)
+        assertTrue(player.isPlaying)
+    }
+
+    @Test
+    fun skipToNext_afterAnErrorOnTheLastSong_staysOnIt() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        failOn(fileItem(1, missingFile()))
+
+        controller.skipToNext()
+        deliverPlayerEvents()
+
+        assertEquals(Player.STATE_IDLE, player.playbackState)
+        assertEquals(PlaybackError.FileUnavailable, controller.state.value.error)
+    }
+
+    @Test
+    fun togglePlayPause_afterAnError_triesTheSongAgain() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        failOn(fileItem(1, missingFile()))
+
+        controller.togglePlayPause()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_BUFFERING)
+        deliverPlayerEvents()
+        assertNull(controller.state.value.error)
+        assertTrue(player.playWhenReady)
+
+        TestPlayerRunHelper.run(player).untilPlayerError()
+        deliverPlayerEvents()
+        assertEquals(PlaybackError.FileUnavailable, controller.state.value.error)
+    }
+
+    @Test
+    fun skippingAnErrorOnThePlayer_leavesNoErrorForTheNextObserver() = runTest {
+        val controller = controller(connectedTo(player))
+        val observer = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        failOn(fileItem(1, missingFile()), songItem(2, title = "Next"))
+        assertEquals(PlaybackError.FileUnavailable, controller.state.value.error)
+        observer.cancel()
+        advanceTimeBy(6_000)
+
+        player.seekToNextMediaItem()
+        TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        deliverPlayerEvents()
+
+        assertEquals(SongId(2), controller.state.value.nowPlaying?.songId)
+        assertNull(controller.state.value.error)
+    }
+
+    @Test
+    fun hasNext_followsTheQueueAndRepeatMode() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        fun hasNext(): Boolean {
+            deliverPlayerEvents()
+            return controller.state.value.hasNext
+        }
+
+        player.setMediaItems(listOf(songItem(1, title = "A"), songItem(2, title = "B")))
+        assertTrue(hasNext())
+        player.seekToNextMediaItem()
+        assertFalse(hasNext())
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        assertFalse(hasNext())
+        player.repeatMode = Player.REPEAT_MODE_ALL
+        assertTrue(hasNext())
+        player.setMediaItem(songItem(1, title = "A"))
+        assertFalse(hasNext())
+    }
+
+    @Test
+    fun hasNext_followsTheShuffledOrder() = runTest {
+        val controller = controller(connectedTo(player))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.state.collect {} }
+        fun hasNext(): Boolean {
+            deliverPlayerEvents()
+            return controller.state.value.hasNext
+        }
+        player.setMediaItems(List(3) { songItem(it.toLong(), title = "Song $it") }, 2, 0)
+        assertFalse(hasNext())
+
+        player.setShuffleOrder(DefaultShuffleOrder(intArrayOf(2, 0, 1), 0))
+        player.shuffleModeEnabled = true
+        assertTrue(hasNext())
+        player.seekTo(1, 0)
+        assertFalse(hasNext())
+        player.seekTo(0, 0)
+        assertTrue(hasNext())
+    }
+
+    private fun failOn(vararg items: MediaItem, startIndex: Int = 0) {
+        player.setMediaItems(items.toList(), startIndex, 0)
+        player.prepare()
+        player.play()
+        TestPlayerRunHelper.run(player).untilPlayerError()
+        deliverPlayerEvents()
+    }
+
+    private fun missingFile(): String = files.root.resolve("missing.mp3").toURI().toString()
+
+    private fun corruptFile(): String {
+        val file = files.newFile("corrupt.mp3")
+        file.writeBytes(Random(7).nextBytes(64 * 1024))
+        return file.toURI().toString()
     }
 
     private fun playResolved(queue: List<SongId>, startIndex: Int) {

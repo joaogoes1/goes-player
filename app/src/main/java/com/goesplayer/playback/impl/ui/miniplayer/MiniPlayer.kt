@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,19 +32,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goesplayer.R
 import com.goesplayer.core.designsystem.Spacing
+import com.goesplayer.playback.PlaybackError
+import com.goesplayer.playback.impl.ui.shortMessage
 import com.goesplayer.presentation.components.AlbumImage
 import com.goesplayer.presentation.components.PlayPauseButtonIcon
 
@@ -81,24 +89,27 @@ fun MiniPlayer(
                 .testTag("mini_player"),
         ) {
             Box {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = Spacing.extraSmall),
-                ) {
-                    CurrentSong(
-                        song = uiState,
-                        onClick = onClick,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onPlayPauseClick, modifier = Modifier.size(ButtonSize)) {
-                        PlayPauseButtonIcon(uiState.isPlaying, tint = MaterialTheme.colorScheme.onSurface)
-                    }
-                    IconButton(onClick = onNextClick, modifier = Modifier.size(ButtonSize)) {
-                        Icon(
-                            Icons.Filled.SkipNext,
-                            contentDescription = stringResource(R.string.skip_next_button_content_description),
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(end = Spacing.extraSmall),
+                    ) {
+                        CurrentSong(
+                            song = uiState,
+                            onClick = onClick,
+                            modifier = Modifier.weight(1f),
                         )
+                        IconButton(onClick = onPlayPauseClick, modifier = Modifier.size(ButtonSize)) {
+                            PlayPauseButtonIcon(uiState.isPlaying, tint = MaterialTheme.colorScheme.onSurface)
+                        }
+                        IconButton(onClick = onNextClick, modifier = Modifier.size(ButtonSize)) {
+                            Icon(
+                                Icons.Filled.SkipNext,
+                                contentDescription = stringResource(R.string.skip_next_button_content_description),
+                            )
+                        }
                     }
+                    ErrorLine(uiState.error)
                 }
                 ProgressBar(
                     progress = progress,
@@ -161,6 +172,33 @@ private fun CurrentSong(
 }
 
 @Composable
+private fun ErrorLine(error: PlaybackError?) {
+    Box(modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        if (error != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+                modifier = Modifier.padding(start = Spacing.small, end = Spacing.medium, bottom = Spacing.small),
+            ) {
+                Icon(
+                    Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(with(LocalDensity.current) { ErrorIconSize.toDp() }),
+                )
+                Text(
+                    text = stringResource(error.shortMessage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = ERROR_MAX_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.primary
     val trackColor = MaterialTheme.colorScheme.outline.copy(alpha = TRACK_ALPHA)
@@ -179,4 +217,6 @@ private fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier) {
 }
 
 private val ButtonSize = 48.dp
+private val ErrorIconSize = 16.sp
 private const val TRACK_ALPHA = 0.8f
+private const val ERROR_MAX_LINES = 2

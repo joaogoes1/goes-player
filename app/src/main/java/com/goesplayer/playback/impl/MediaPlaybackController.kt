@@ -164,6 +164,8 @@ private fun Player.toPlayerState() = PlayerState(
         Player.REPEAT_MODE_ALL -> RepeatMode.All
         else -> RepeatMode.Off
     },
+    hasNext = nextMediaItemIndex.let { it != C.INDEX_UNSET && it != currentMediaItemIndex },
+    error = playerError?.toPlaybackError(),
 )
 
 private fun MediaItem.toNowPlaying(): NowPlaying? {

@@ -58,6 +58,13 @@
     <string name="player_repeat_one">Uma música</string>
     <string name="mini_player_current_song_content_description">Música atual: %1$s, %2$s</string>
     <string name="mini_player_open_action">Abrir player</string>
+    <string name="mini_player_error_file_unavailable">Erro: arquivo não encontrado</string>
+    <string name="mini_player_error_unsupported_format">Erro: arquivo ilegível</string>
+    <string name="mini_player_error_other">Erro ao tocar a música</string>
+    <string name="player_error_file_unavailable">Não foi possível tocar esta música: o arquivo não foi encontrado.</string>
+    <string name="player_error_unsupported_format">Não foi possível tocar esta música: o arquivo está corrompido ou em um formato não suportado.</string>
+    <string name="player_error_other">Não foi possível tocar esta música.</string>
+    <string name="player_error_skip">Pular para a próxima</string>
     <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada</string>
     <string name="album_tab_empty_state_message">Nenhum álbum encontrado</string>
     <string name="artist_tab_empty_state_message">Nenhum artista encontrado</string>
