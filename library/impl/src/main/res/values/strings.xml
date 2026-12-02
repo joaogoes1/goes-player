@@ -1,0 +1,35 @@
+<resources>
+    <string name="library_title">Biblioteca</string>
+    <string name="library_section_songs">Músicas</string>
+    <string name="library_section_albums">Álbuns</string>
+    <string name="library_section_artists">Artistas</string>
+    <string name="library_section_genres">Gêneros</string>
+    <string name="library_section_folders">Pastas</string>
+    <string name="album_tab_empty_state_message">Nenhum álbum encontrado</string>
+    <string name="artist_tab_empty_state_message">Nenhum artista encontrado</string>
+    <string name="folder_tab_empty_state_message">Nenhuma pasta encontrada</string>
+    <string name="genre_tab_empty_state_message">Nenhum gênero musical encontrado</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_album">Álbum desconhecido</string>
+    <string name="unknown_genre">Gênero desconhecido</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbuns</item>
+    </plurals>
+    <string name="play_shuffled_button">Aleatório</string>
+    <string name="song_options_open_artist">Ir para o artista</string>
+    <string name="collection_kind_artist">Artista</string>
+    <string name="collection_kind_album">Álbum</string>
+    <string name="collection_kind_genre">Gênero</string>
+    <string name="collection_kind_folder">Pasta</string>
+    <string name="empty_library_title">Nenhuma música encontrada</string>
+    <string name="empty_library_description">
+        Coloque arquivos de áudio no dispositivo, por exemplo na pasta Música, e procure de novo.
+    </string>
+    <string name="empty_library_sync_button">Procurar de novo</string>
+    <string name="empty_library_syncing_button">Procurando…</string>
+</resources>

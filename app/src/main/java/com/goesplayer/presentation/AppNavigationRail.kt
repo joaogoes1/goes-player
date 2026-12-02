@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goesplayer.core.designsystem.Spacing
-import com.goesplayer.presentation.components.usesNavigationRail
-import com.goesplayer.presentation.components.windowSize
+import com.goesplayer.core.designsystem.component.usesNavigationRail
+import com.goesplayer.core.designsystem.component.windowSize
 
 @Composable
 internal fun AppNavigationRail(

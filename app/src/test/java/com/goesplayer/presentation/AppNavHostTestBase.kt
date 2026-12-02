@@ -58,9 +58,9 @@ import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.playlists.PlaylistsRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.ui.addtoplaylist.AddToPlaylistViewModel
-import com.goesplayer.presentation.components.BottomPanelDialogProperties
-import com.goesplayer.presentation.components.UserMessageHostState
-import com.goesplayer.presentation.components.rememberUserMessageHostState
+import com.goesplayer.core.designsystem.component.BottomPanelDialogProperties
+import com.goesplayer.core.designsystem.component.UserMessageHostState
+import com.goesplayer.core.designsystem.component.rememberUserMessageHostState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

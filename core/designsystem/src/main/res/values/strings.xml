@@ -1,0 +1,39 @@
+<resources>
+    <string name="add_to_playlist_title">Adicionar à playlist</string>
+    <string name="pause_button_content_description">Pausar</string>
+    <string name="play_button_content_description">Tocar</string>
+    <string name="loading_content_description">Carregando</string>
+    <string name="back_button_content_description">Voltar</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="collection_details">%1$s · %2$s</string>
+    <string name="collection_content_description">%1$s, %2$s</string>
+    <string name="play_shuffled_button">Aleatório</string>
+    <string name="song_subtitle">%1$s · %2$s</string>
+    <string name="song_row_content_description">%1$s, %2$s, %3$s</string>
+    <string name="song_row_content_description_without_duration">%1$s, %2$s</string>
+    <string name="song_row_playing_state">Tocando agora</string>
+    <string name="song_row_current_state">Música atual</string>
+    <string name="song_options_action">Mais opções</string>
+    <string name="song_options_button_content_description">Mais opções para %1$s</string>
+    <string name="song_options_sheet_title">Opções para %1$s</string>
+    <string name="song_options_open_album">Ir para o álbum</string>
+    <string name="song_options_open_artist">Ir para o artista</string>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <string name="duration_two_parts">%1$s e %2$s</string>
+    <string name="duration_three_parts">%1$s, %2$s e %3$s</string>
+    <string name="short_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="short_duration_hours">%1$d h</string>
+    <string name="short_duration_minutes">%1$d min</string>
+    <string name="short_duration_seconds">%1$d s</string>
+</resources>

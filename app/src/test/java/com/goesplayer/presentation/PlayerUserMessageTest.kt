@@ -20,7 +20,7 @@ import com.goesplayer.library.SongId
 import com.goesplayer.playback.RepeatMode
 import com.goesplayer.playback.impl.ui.player.PlayerScreen
 import com.goesplayer.playback.impl.ui.player.PlayerUiState
-import com.goesplayer.presentation.components.UserMessageHostState
+import com.goesplayer.core.designsystem.component.UserMessageHostState
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

@@ -18,8 +18,8 @@ import com.goesplayer.playback.impl.ui.miniplayer.MiniPlayerRoute
 import com.goesplayer.playback.impl.ui.skipped.SkippedSongNotice
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.navigation.playlistsGraph
-import com.goesplayer.presentation.components.UserMessageHostState
-import com.goesplayer.presentation.components.rememberUserMessageHostState
+import com.goesplayer.core.designsystem.component.UserMessageHostState
+import com.goesplayer.core.designsystem.component.rememberUserMessageHostState
 
 @Composable
 fun GoesPlayerNavGraph() {

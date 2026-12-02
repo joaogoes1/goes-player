@@ -21,4 +21,16 @@ dependencyResolutionManagement {
 
 rootProject.name = "Goes Player"
 include(":app")
+include(":core:common")
+include(":core:database")
+include(":core:designsystem")
+include(":core:testing")
+include(":library:api")
+include(":library:impl")
+include(":player:api")
+include(":player:impl")
+include(":playlists:api")
+include(":playlists:impl")
+include(":home:api")
+include(":home:impl")
  

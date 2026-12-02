@@ -40,9 +40,9 @@ import androidx.compose.ui.unit.width
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
 import com.goesplayer.core.designsystem.AppTheme
-import com.goesplayer.presentation.components.LocalUserMessageArea
-import com.goesplayer.presentation.components.UserMessageHostState
-import com.goesplayer.presentation.components.userMessageArea
+import com.goesplayer.core.designsystem.component.LocalUserMessageArea
+import com.goesplayer.core.designsystem.component.UserMessageHostState
+import com.goesplayer.core.designsystem.component.userMessageArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

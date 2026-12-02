@@ -1,0 +1,47 @@
+<resources>
+    <string name="playlists_title">Playlists</string>
+    <string name="create_playlist_title">Nova playlist</string>
+    <string name="create_playlist_button">Criar</string>
+    <string name="playlist_name_label">Nome da playlist</string>
+    <string name="playlist_name_required">Obrigatório</string>
+    <string name="playlist_name_counter">%1$d/%2$d</string>
+    <string name="playlist_name_counter_content_description">Caracteres: %1$d de %2$d</string>
+    <string name="playlist_without_songs">Nenhuma música</string>
+    <string name="playlist_options_action">Mais opções</string>
+    <string name="playlist_options_button_content_description">Mais opções para %1$s</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_playlist_button">Excluir playlist</string>
+    <string name="delete_playlist_dialog_title">Excluir “%1$s”?</string>
+    <string name="delete_playlist_dialog_text">A playlist será apagada. As músicas continuam no dispositivo e na sua biblioteca.</string>
+    <string name="delete_playlist_success_message">Playlist excluída com sucesso</string>
+    <string name="add_to_playlist_title">Adicionar à playlist</string>
+    <string name="add_to_playlist_action">Adicionar à playlist %1$s</string>
+    <string name="add_music_to_playlist_success_message">Música adicionada à playlist</string>
+    <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada</string>
+    <string name="playlist_details_title">Playlist</string>
+    <string name="playlist_details_options_content_description">Mais opções da playlist</string>
+    <string name="playlist_details_screen_empty_state_message">Você não tem músicas adicionadas a esta playlist</string>
+    <string name="playlist_name_empty_message">Digite um nome para criar a playlist</string>
+    <string name="playlist_name_duplicate_message">Já existe uma playlist com esse nome</string>
+    <string name="duplicate_song_dialog_title">Música já está na playlist</string>
+    <plurals name="duplicate_songs_dialog_title">
+        <item quantity="one">Música já está na playlist</item>
+        <item quantity="other">Músicas já estão na playlist</item>
+    </plurals>
+    <string name="duplicate_song_dialog_text">%1$s já está na playlist %2$s. Deseja adicionar de novo?</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="remove_from_playlist_button">Remover da playlist</string>
+    <string name="remove_from_playlist_dialog_title">Remover “%1$s”?</string>
+    <string name="remove_from_playlist_dialog_text">Este item sairá da playlist “%1$s”. A música continua no dispositivo e na sua biblioteca.</string>
+    <string name="song_unavailable_message">Essa música não está mais no dispositivo</string>
+    <plurals name="duplicate_songs_dialog_text">
+        <item quantity="one">%1$d música já está na playlist %2$s. Deseja adicionar de novo?</item>
+        <item quantity="other">%1$d músicas já estão na playlist %2$s. Deseja adicionar de novo?</item>
+    </plurals>
+    <string name="duplicate_song_dialog_confirm">Adicionar de novo</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="song_subtitle">%1$s · %2$s</string>
+</resources>

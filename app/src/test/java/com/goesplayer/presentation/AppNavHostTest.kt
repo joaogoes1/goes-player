@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
-import com.goesplayer.R
 import com.goesplayer.home.StartRoute
 import com.goesplayer.library.AlbumId
 import com.goesplayer.library.ArtistId
@@ -34,6 +33,7 @@ import com.goesplayer.playback.PlayerRoute
 import com.goesplayer.playlists.FakePlaylistRepository
 import com.goesplayer.playlists.PlaylistDetailRoute
 import com.goesplayer.playlists.PlaylistsRoute
+import com.goesplayer.playlists.impl.R
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Test

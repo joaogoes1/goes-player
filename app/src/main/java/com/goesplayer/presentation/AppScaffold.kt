@@ -30,10 +30,10 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Constraints
-import com.goesplayer.presentation.components.LocalUserMessageArea
-import com.goesplayer.presentation.components.UserMessageArea
-import com.goesplayer.presentation.components.UserMessageHost
-import com.goesplayer.presentation.components.UserMessageHostState
+import com.goesplayer.core.designsystem.component.LocalUserMessageArea
+import com.goesplayer.core.designsystem.component.UserMessageArea
+import com.goesplayer.core.designsystem.component.UserMessageHost
+import com.goesplayer.core.designsystem.component.UserMessageHostState
 import kotlin.math.roundToInt
 
 internal const val TRANSITION_DURATION_MS = 400

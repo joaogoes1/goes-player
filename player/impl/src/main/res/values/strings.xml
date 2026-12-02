@@ -1,0 +1,34 @@
+<resources>
+    <string name="skip_previous_button_content_description">Música anterior</string>
+    <string name="shuffle_button_content_description">Aleatório</string>
+    <string name="repeat_button_content_description">Repetir</string>
+    <string name="pause_button_content_description">Pausar</string>
+    <string name="play_button_content_description">Tocar</string>
+    <string name="skip_next_button_content_description">Próxima música</string>
+    <string name="player_minimize_button_content_description">Minimizar player</string>
+    <string name="player_add_to_playlist_content_description">Adicionar %1$s a uma playlist</string>
+    <string name="player_position_content_description">Posição na música</string>
+    <string name="player_position_state">%1$s de %2$s</string>
+    <string name="player_elapsed_content_description">Tempo atual: %1$s</string>
+    <string name="player_duration_content_description">Duração: %1$s</string>
+    <string name="player_mode_on">Ligado</string>
+    <string name="player_mode_off">Desligado</string>
+    <string name="player_repeat_all">Todas as músicas</string>
+    <string name="player_repeat_one">Uma música</string>
+    <string name="mini_player_current_song_content_description">Música atual: %1$s, %2$s</string>
+    <string name="mini_player_open_action">Abrir player</string>
+    <string name="mini_player_error_file_unavailable">Erro: arquivo não encontrado</string>
+    <string name="mini_player_error_unsupported_format">Erro: arquivo ilegível</string>
+    <string name="mini_player_error_other">Erro ao tocar a música</string>
+    <string name="player_error_file_unavailable">Não foi possível tocar esta música: o arquivo não foi encontrado.</string>
+    <string name="player_error_unsupported_format">Não foi possível tocar esta música: o arquivo está corrompido ou em um formato não suportado.</string>
+    <string name="player_error_other">Não foi possível tocar esta música.</string>
+    <string name="player_error_skip">Pular para a próxima</string>
+    <string name="skipped_song_message">Não foi possível tocar %1$s. A música foi pulada.</string>
+    <string name="skipped_untitled_song_message">Não foi possível tocar uma música. Ela foi pulada.</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="song_options_button_content_description">Mais opções para %1$s</string>
+    <string name="song_options_open_album">Ir para o álbum</string>
+    <string name="song_options_open_artist">Ir para o artista</string>
+    <string name="collection_kind_album">Álbum</string>
+</resources>

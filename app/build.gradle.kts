@@ -1,28 +1,14 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.hilt.android)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.room)
+    id("goesplayer.android.application")
 }
 
 android {
     namespace = "com.goesplayer"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
-    }
 
     defaultConfig {
         applicationId = "com.goesplayer"
-        minSdk = 26
-        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         release {
@@ -33,18 +19,6 @@ android {
             )
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    buildFeatures {
-        compose = true
-    }
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
 }
 
 room {
@@ -52,6 +26,17 @@ room {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:database"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":library:api"))
+    implementation(project(":player:api"))
+    implementation(project(":playlists:api"))
+    implementation(project(":home:api"))
+    implementation(project(":library:impl"))
+    implementation(project(":playlists:impl"))
+    implementation(project(":home:impl"))
+    implementation(project(":player:impl"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -79,6 +64,10 @@ dependencies {
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
 
+    testImplementation(project(":core:testing"))
+    testImplementation(testFixtures(project(":library:api")))
+    testImplementation(testFixtures(project(":player:api")))
+    testImplementation(testFixtures(project(":playlists:api")))
     testImplementation(libs.androidx.media3.test.utils)
     testImplementation(libs.androidx.media3.test.utils.robolectric)
     testImplementation(libs.androidx.navigation.testing)

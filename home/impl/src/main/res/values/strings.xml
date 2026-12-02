@@ -1,0 +1,26 @@
+<resources>
+    <string name="start_title">Início</string>
+    <string name="start_continue_listening_title">Continuar ouvindo</string>
+    <string name="start_now_playing">Tocando agora</string>
+    <string name="start_paused_at">Parou em %1$s de %2$s</string>
+    <string name="start_paused_at_without_duration">Parou em %1$s</string>
+    <string name="start_resume_action">Continuar</string>
+    <string name="start_pause_action">Pausar</string>
+    <string name="start_shuffle_all_button">Tocar tudo no aleatório</string>
+    <string name="start_playlists_title">Suas playlists</string>
+    <string name="start_see_all">Ver tudo</string>
+    <string name="start_see_all_playlists_content_description">Ver tudo, suas playlists</string>
+    <string name="start_empty_library_title">Nenhuma música encontrada</string>
+    <string name="start_empty_library_description">
+        Coloque arquivos de áudio no dispositivo e procure de novo na Biblioteca.
+    </string>
+    <string name="start_open_library_button">Ir para a Biblioteca</string>
+    <string name="playlist_without_songs">Nenhuma música</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="collection_details">%1$s · %2$s</string>
+    <string name="collection_content_description">%1$s, %2$s</string>
+</resources>
