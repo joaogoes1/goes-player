@@ -15,6 +15,7 @@ import com.goesplayer.library.toRoute
 import com.goesplayer.playback.PlayerRoute
 import com.goesplayer.playback.impl.navigation.playerGraph
 import com.goesplayer.playback.impl.ui.miniplayer.MiniPlayerRoute
+import com.goesplayer.playback.impl.ui.skipped.SkippedSongNotice
 import com.goesplayer.playlists.AddToPlaylistRoute
 import com.goesplayer.playlists.impl.navigation.playlistsGraph
 import com.goesplayer.presentation.components.UserMessageHostState
@@ -27,6 +28,7 @@ fun GoesPlayerNavGraph() {
     val userMessageHostState = rememberUserMessageHostState()
     val onOpenCollection: (SongCollection) -> Unit = { navController.navigate(it.toRoute()) }
     val onOpenAddToPlaylist: (SongId) -> Unit = { navController.navigate(AddToPlaylistRoute(listOf(it.value))) }
+    SkippedSongNotice(userMessageHostState)
     AppNavHost(
         navigationState = navigationState,
         userMessageHostState = userMessageHostState,

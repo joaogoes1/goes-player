@@ -15,12 +15,16 @@ import com.goesplayer.library.songIds
 import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.RepeatMode
+import com.goesplayer.playback.SkippedSong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -526,6 +530,30 @@ class MediaPlaybackControllerTest {
         assertTrue(hasNext())
     }
 
+    @Test
+    fun skippedSongs_arriveWhileObserved_andKeepThePlayerConnected() = runTest {
+        val session = MutableSharedFlow<SkippedSong>(extraBufferCapacity = 1)
+        var connections = 0
+        val controller = controller(
+            flow {
+                connections++
+                emit(player)
+                awaitCancellation()
+            },
+            session,
+        )
+        session.tryEmit(SkippedSong(SongId(1), "Before"))
+        val received = mutableListOf<SkippedSong>()
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { controller.skippedSongs.toList(received) }
+        session.tryEmit(SkippedSong(SongId(2), "Broken"))
+        advanceTimeBy(11_000)
+        session.tryEmit(SkippedSong(SongId(3), "Later"))
+
+        assertEquals(1, connections)
+        assertEquals(listOf(SkippedSong(SongId(2), "Broken"), SkippedSong(SongId(3), "Later")), received)
+    }
+
     private fun failOn(vararg items: MediaItem, startIndex: Int = 0) {
         player.setMediaItems(items.toList(), startIndex, 0)
         player.prepare()
@@ -549,10 +577,14 @@ class MediaPlaybackControllerTest {
         TestPlayerRunHelper.run(player).untilState(Player.STATE_READY)
     }
 
-    private fun TestScope.controller(connection: Flow<Player>) = MediaPlaybackController(
+    private fun TestScope.controller(
+        connection: Flow<Player>,
+        skippedSongs: Flow<SkippedSong> = emptyFlow(),
+    ) = MediaPlaybackController(
         playerConnection = connection,
         applicationScope = backgroundScope,
         mainDispatcher = UnconfinedTestDispatcher(testScheduler),
+        sessionSkippedSongs = skippedSongs,
     )
 
     // The test player delivers onEvents through its fake clock, not right away.

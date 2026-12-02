@@ -65,6 +65,8 @@
     <string name="player_error_unsupported_format">Não foi possível tocar esta música: o arquivo está corrompido ou em um formato não suportado.</string>
     <string name="player_error_other">Não foi possível tocar esta música.</string>
     <string name="player_error_skip">Pular para a próxima</string>
+    <string name="skipped_song_message">Não foi possível tocar %1$s. A música foi pulada.</string>
+    <string name="skipped_untitled_song_message">Não foi possível tocar uma música. Ela foi pulada.</string>
     <string name="playlists_tab_empty_state_message">Você ainda não tem nenhuma playlist criada</string>
     <string name="album_tab_empty_state_message">Nenhum álbum encontrado</string>
     <string name="artist_tab_empty_state_message">Nenhum artista encontrado</string>

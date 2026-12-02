@@ -11,6 +11,7 @@ import com.goesplayer.playback.NowPlaying
 import com.goesplayer.playback.PlaybackController
 import com.goesplayer.playback.PlayerState
 import com.goesplayer.playback.RepeatMode
+import com.goesplayer.playback.SkippedSong
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +37,7 @@ class MediaPlaybackController internal constructor(
     playerConnection: Flow<Player>,
     applicationScope: CoroutineScope,
     private val mainDispatcher: CoroutineDispatcher,
+    sessionSkippedSongs: Flow<SkippedSong>,
 ) : PlaybackController {
 
     private val scope = applicationScope + mainDispatcher
@@ -68,6 +70,8 @@ class MediaPlaybackController internal constructor(
         }
         .distinctUntilChanged()
         .flowOn(mainDispatcher)
+
+    override val skippedSongs: Flow<SkippedSong> = player.flatMapLatest { sessionSkippedSongs }
 
     @OptIn(UnstableApi::class)
     override fun play(queue: List<SongId>, startIndex: Int) {

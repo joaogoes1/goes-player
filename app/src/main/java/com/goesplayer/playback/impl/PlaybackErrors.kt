@@ -18,3 +18,8 @@ internal fun PlaybackException.toPlaybackError(): PlaybackError = when (errorCod
 
     else -> PlaybackError.Other
 }
+
+internal fun PlaybackException.isCausedByTheSong(): Boolean =
+    errorCode in FILE_READ_ERRORS || toPlaybackError() != PlaybackError.Other
+
+private val FILE_READ_ERRORS = PlaybackException.ERROR_CODE_IO_UNSPECIFIED until 3000

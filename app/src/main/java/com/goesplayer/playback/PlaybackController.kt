@@ -10,6 +10,8 @@ interface PlaybackController {
     /** Posição da música atual em ms, emitida periodicamente enquanto alguém coleta. */
     val position: Flow<Long>
 
+    val skippedSongs: Flow<SkippedSong>
+
     fun play(queue: List<SongId>, startIndex: Int)
     fun playShuffled(queue: List<SongId>)
     fun togglePlayPause()

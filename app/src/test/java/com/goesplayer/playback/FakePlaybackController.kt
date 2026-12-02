@@ -2,6 +2,7 @@ package com.goesplayer.playback
 
 import com.goesplayer.library.SongId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,14 @@ class FakePlaybackController(initialState: PlayerState = PlayerState()) : Playba
     val positionCollectors: Int get() = mutablePosition.subscriptionCount.value
     var positionCollections = 0
         private set
+
+    private val mutableSkippedSongs = MutableSharedFlow<SkippedSong>(extraBufferCapacity = 8)
+    override val skippedSongs: Flow<SkippedSong> = mutableSkippedSongs
+    val skippedSongCollectors: Int get() = mutableSkippedSongs.subscriptionCount.value
+
+    fun skip(song: SkippedSong) {
+        mutableSkippedSongs.tryEmit(song)
+    }
 
     val playCalls = mutableListOf<PlayCall>()
     val playShuffledCalls = mutableListOf<List<SongId>>()

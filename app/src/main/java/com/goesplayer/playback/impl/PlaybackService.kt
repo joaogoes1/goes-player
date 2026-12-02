@@ -65,6 +65,7 @@ class PlaybackService : MediaSessionService() {
             .build()
         player.addListener(QueueSaver(player))
         player.addListener(RetryOnSeekAfterError(player))
+        player.addListener(SkipUnplayableSongs(player, ::announceSkipped))
         mediaSession = MediaSession.Builder(this, player)
             .setCallback(SessionCallback())
             .setSessionActivity(launchAppIntent())
@@ -103,6 +104,14 @@ class PlaybackService : MediaSessionService() {
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+    }
+
+    private fun announceSkipped(song: MediaItem) {
+        val session = mediaSession ?: return
+        val args = song.toSkippedSongArgs()
+        session.connectedControllers
+            .receiversOfSkippedSongs(packageName, session::isMediaNotificationController)
+            .forEach { session.sendCustomCommand(it, SkippedSongCommand, args) }
     }
 
     private fun restoreSavedQueue(player: Player) {
