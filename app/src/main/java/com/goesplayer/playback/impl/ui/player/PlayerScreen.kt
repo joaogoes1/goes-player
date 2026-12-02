@@ -21,6 +21,7 @@ import com.goesplayer.library.SongCollection
 import com.goesplayer.library.SongId
 import com.goesplayer.presentation.components.LoadingScreen
 import com.goesplayer.presentation.components.SongOptionsSheet
+import com.goesplayer.presentation.components.isSideBySideWindow
 
 @Composable
 fun PlayerRoute(

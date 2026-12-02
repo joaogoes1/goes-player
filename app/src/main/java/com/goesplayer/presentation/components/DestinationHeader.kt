@@ -1,7 +1,6 @@
 package com.goesplayer.presentation.components
 
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -26,7 +25,7 @@ fun DestinationHeader(title: String) {
             .windowInsetsPadding(
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
             )
-            .fillMaxWidth()
+            .maxContentWidth()
             .heightIn(min = 64.dp)
             .wrapContentHeight()
             .padding(horizontal = Spacing.medium)

@@ -48,6 +48,7 @@ import com.goesplayer.core.designsystem.Spacing
 import com.goesplayer.playlists.PlaylistId
 import com.goesplayer.presentation.components.DestinationHeader
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 import kotlinx.coroutines.delay
 
 @Composable
@@ -104,26 +105,33 @@ private fun StartContent(
     onPlaylistClick: (PlaylistId) -> Unit,
     onSeeAllPlaylistsClick: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = Spacing.small, bottom = Spacing.large),
-        verticalArrangement = Arrangement.spacedBy(Spacing.large),
-    ) {
-        uiState.continueListening?.let { continueListening ->
-            item(key = CONTINUE_LISTENING, contentType = CONTINUE_LISTENING) {
-                ContinueListeningSection(continueListening = continueListening, onClick = onContinueClick)
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = sidePadding,
+                top = Spacing.small,
+                end = sidePadding,
+                bottom = Spacing.large,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.large),
+        ) {
+            uiState.continueListening?.let { continueListening ->
+                item(key = CONTINUE_LISTENING, contentType = CONTINUE_LISTENING) {
+                    ContinueListeningSection(continueListening = continueListening, onClick = onContinueClick)
+                }
             }
-        }
-        item(key = SHUFFLE_ALL, contentType = SHUFFLE_ALL) {
-            ShuffleAllButton(onClick = onShuffleAllClick)
-        }
-        if (uiState.playlists.isNotEmpty()) {
-            item(key = PLAYLISTS, contentType = PLAYLISTS) {
-                StartPlaylistsSection(
-                    playlists = uiState.playlists,
-                    onPlaylistClick = onPlaylistClick,
-                    onSeeAllClick = onSeeAllPlaylistsClick,
-                )
+            item(key = SHUFFLE_ALL, contentType = SHUFFLE_ALL) {
+                ShuffleAllButton(onClick = onShuffleAllClick)
+            }
+            if (uiState.playlists.isNotEmpty()) {
+                item(key = PLAYLISTS, contentType = PLAYLISTS) {
+                    StartPlaylistsSection(
+                        playlists = uiState.playlists,
+                        onPlaylistClick = onPlaylistClick,
+                        onSeeAllClick = onSeeAllPlaylistsClick,
+                    )
+                }
             }
         }
     }

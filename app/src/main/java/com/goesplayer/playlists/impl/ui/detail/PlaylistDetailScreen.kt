@@ -41,6 +41,7 @@ import com.goesplayer.playlists.impl.ui.DeletePlaylistDialog
 import com.goesplayer.playlists.impl.ui.PlaylistOptionsMenu
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 import com.goesplayer.presentation.components.SongRow
 import com.goesplayer.presentation.components.UserMessageHostState
 import com.goesplayer.presentation.components.songRowPlayback
@@ -206,36 +207,38 @@ private fun EntryList(
 ) {
     val unknownArtist = stringResource(R.string.unknown_artist)
     val currentSong = uiState.currentSong
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = Spacing.small),
-    ) {
-        item(key = HEADER, contentType = HEADER) {
-            PlaylistHeaderItem(
-                name = uiState.name,
-                coverUris = uiState.coverUris,
-                songCount = uiState.entries.size,
-                totalDurationMs = uiState.totalDurationMs,
-                onPlayClick = onPlayClick,
-                onShuffleClick = onShuffleClick,
-            )
-        }
-        if (uiState.entries.isEmpty()) {
-            item(key = EMPTY, contentType = EMPTY) { EmptyMessage() }
-        }
-        items(uiState.entries, key = { it.position }, contentType = { ENTRY }) { entry ->
-            SongRow(
-                title = entry.song.title,
-                artist = entry.song.artist ?: unknownArtist,
-                durationMs = entry.song.durationMs,
-                artworkUri = entry.song.uri,
-                playback = songRowPlayback(
-                    isCurrent = entry.song.id == currentSong?.id,
-                    isPlaying = currentSong?.isPlaying == true,
-                ),
-                onClick = { onEntryClick(entry.position) },
-                onOptionsClick = { onEntryOptionsClick(entry.position) },
-            )
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = sidePadding, end = sidePadding, bottom = Spacing.small),
+        ) {
+            item(key = HEADER, contentType = HEADER) {
+                PlaylistHeaderItem(
+                    name = uiState.name,
+                    coverUris = uiState.coverUris,
+                    songCount = uiState.entries.size,
+                    totalDurationMs = uiState.totalDurationMs,
+                    onPlayClick = onPlayClick,
+                    onShuffleClick = onShuffleClick,
+                )
+            }
+            if (uiState.entries.isEmpty()) {
+                item(key = EMPTY, contentType = EMPTY) { EmptyMessage() }
+            }
+            items(uiState.entries, key = { it.position }, contentType = { ENTRY }) { entry ->
+                SongRow(
+                    title = entry.song.title,
+                    artist = entry.song.artist ?: unknownArtist,
+                    durationMs = entry.song.durationMs,
+                    artworkUri = entry.song.uri,
+                    playback = songRowPlayback(
+                        isCurrent = entry.song.id == currentSong?.id,
+                        isPlaying = currentSong?.isPlaying == true,
+                    ),
+                    onClick = { onEntryClick(entry.position) },
+                    onOptionsClick = { onEntryOptionsClick(entry.position) },
+                )
+            }
         }
     }
 }

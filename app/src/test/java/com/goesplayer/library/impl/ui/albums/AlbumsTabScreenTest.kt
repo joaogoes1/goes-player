@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -133,14 +134,56 @@ class AlbumsTabScreenTest {
     }
 
     @Test
-    fun largeFont_keepsTwoColumnsAndWrapsTheTexts() {
+    fun largeFont_onANarrowScreen_hasOneColumn_andWrapsTheTexts() {
+        setScreen(AlbumsUiState.Loaded(albums), fontScale = 2f)
+
+        assertEquals(bounds("Areia").left, bounds("Estação").left)
+        assertTrue(bounds("Estação").top > bounds("Areia").bottom)
+        val card = bounds("Areia")
+        val texts = texts("Areia")
+        assertEquals(288.dp, card.width)
+        assertTrue("$card $texts", texts.left >= card.left && texts.right <= card.right)
+        assertTrue("$card $texts", texts.top >= card.top + card.width && texts.bottom <= card.bottom)
+    }
+
+    @Test
+    fun largeFont_neverBreaksAWord() {
+        setScreen(AlbumsUiState.Loaded(listOf(album(4, null, null, songCount = 1_234))), fontScale = 2f)
+
+        composeTestRule.textLayouts().forEach { layout ->
+            (0 until layout.lineCount - 1).forEach { line ->
+                val end = layout.getLineEnd(line)
+                assertTrue(layout.text, layout.text[end - 1].isWhitespace() || layout.text[end].isWhitespace())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w800dp-h1280dp-mdpi")
+    fun tablet_hasLargerCardsInMoreColumns() {
+        setScreen(AlbumsUiState.Loaded(albums))
+
+        assertEquals(1, albums.map { bounds(it.title ?: "Álbum desconhecido").top }.distinct().size)
+        assertTrue(bounds("Areia").width >= 168.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w1280dp-h800dp-mdpi")
+    fun wideTablet_keepsTheGridInTheMiddle() {
+        setScreen(AlbumsUiState.Loaded(albums))
+
+        assertEquals(236.dp, bounds("Areia").left)
+        assertTrue(bounds("Álbum desconhecido").right <= 1044.dp)
+        assertTrue(bounds("Areia").width >= 168.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w800dp-h1280dp-mdpi")
+    fun largeFont_onATablet_keepsSeveralColumns() {
         setScreen(AlbumsUiState.Loaded(albums), fontScale = 2f)
 
         assertEquals(bounds("Areia").top, bounds("Estação").top)
-        val card = bounds("Areia")
-        val texts = texts("Areia")
-        assertEquals(card.width, texts.width)
-        assertTrue("$card $texts", texts.top >= card.top + card.width && texts.bottom <= card.bottom)
+        assertWhole("Areia", "Marina Lobo", "2 músicas", "Estação", "Trio Baldio", "1 música")
     }
 
     @Test
@@ -172,9 +215,19 @@ class AlbumsTabScreenTest {
     }
 
     private fun assertWhole(vararg texts: String) {
-        val layouts = composeTestRule.textLayouts()
+        val layouts = composeTestRule.textLayouts().filter { it.text in texts }
         assertEquals(texts.toList(), layouts.map { it.text })
         layouts.forEach { assertFalse(it.text, it.isCut) }
+    }
+
+    @Test
+    fun minimumCellSize_growsOnTabletsAndWithTheFont() {
+        assertEquals(136.dp, albumMinCellSize(DpSize(412.dp, 915.dp), titleSize = 16.dp))
+        assertEquals(136.dp, albumMinCellSize(DpSize(915.dp, 412.dp), titleSize = 16.dp))
+        assertEquals(168.dp, albumMinCellSize(DpSize(800.dp, 1280.dp), titleSize = 16.dp))
+        assertEquals(168.dp, albumMinCellSize(DpSize(1280.dp, 800.dp), titleSize = 16.dp))
+        assertEquals(240.dp, albumMinCellSize(DpSize(320.dp, 640.dp), titleSize = 32.dp))
+        assertEquals(240.dp, albumMinCellSize(DpSize(800.dp, 1280.dp), titleSize = 32.dp))
     }
 
     @Test

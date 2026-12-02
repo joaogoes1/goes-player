@@ -21,6 +21,7 @@ import com.goesplayer.presentation.components.CollectionIconAvatar
 import com.goesplayer.presentation.components.CollectionRow
 import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 
 private const val UNKNOWN_GENRE_KEY = "unknown"
 
@@ -54,17 +55,19 @@ private fun GenreList(
     onGenreClick: (String?) -> Unit,
 ) {
     val unknownGenre = stringResource(R.string.unknown_genre)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Spacing.small),
-    ) {
-        items(genres, key = { genre -> genre.name?.let { "name:$it" } ?: UNKNOWN_GENRE_KEY }) { genre ->
-            CollectionRow(
-                title = genre.name ?: unknownGenre,
-                count = pluralStringResource(R.plurals.song_count, genre.songCount, genre.songCount),
-                onClick = { onGenreClick(genre.name) },
-            ) {
-                CollectionIconAvatar(Icons.Filled.MusicNote)
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = sidePadding, vertical = Spacing.small),
+        ) {
+            items(genres, key = { genre -> genre.name?.let { "name:$it" } ?: UNKNOWN_GENRE_KEY }) { genre ->
+                CollectionRow(
+                    title = genre.name ?: unknownGenre,
+                    count = pluralStringResource(R.plurals.song_count, genre.songCount, genre.songCount),
+                    onClick = { onGenreClick(genre.name) },
+                ) {
+                    CollectionIconAvatar(Icons.Filled.MusicNote)
+                }
             }
         }
     }

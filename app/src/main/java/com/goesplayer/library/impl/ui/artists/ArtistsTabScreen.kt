@@ -19,6 +19,7 @@ import com.goesplayer.library.SongCollection
 import com.goesplayer.presentation.components.CollectionRow
 import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 
 @Composable
 fun ArtistsTabRoute(
@@ -50,18 +51,20 @@ private fun ArtistList(
     onArtistClick: (ArtistId) -> Unit,
 ) {
     val unknownArtist = stringResource(R.string.unknown_artist)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Spacing.small),
-    ) {
-        items(artists, key = { it.id.value }) { artist ->
-            CollectionRow(
-                title = artist.name ?: unknownArtist,
-                count = pluralStringResource(R.plurals.song_count, artist.songCount, artist.songCount),
-                details = artist.details(),
-                onClick = { onArtistClick(artist.id) },
-            ) {
-                ArtistAvatar(artist.name)
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = sidePadding, vertical = Spacing.small),
+        ) {
+            items(artists, key = { it.id.value }) { artist ->
+                CollectionRow(
+                    title = artist.name ?: unknownArtist,
+                    count = pluralStringResource(R.plurals.song_count, artist.songCount, artist.songCount),
+                    details = artist.details(),
+                    onClick = { onArtistClick(artist.id) },
+                ) {
+                    ArtistAvatar(artist.name)
+                }
             }
         }
     }

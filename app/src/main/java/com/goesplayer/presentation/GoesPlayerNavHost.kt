@@ -71,10 +71,17 @@ internal fun AppNavHost(
     val navController = navigationState.navController
     AppScaffold(
         barsVisible = navigationState.barsVisible,
+        usesNavigationRail = usesNavigationRailWindow(),
         userMessageHostState = userMessageHostState,
         miniPlayer = miniPlayer,
         navigationBar = {
             AppNavigationBar(
+                selected = navigationState.selected,
+                onSelect = navigationState::navigateTo,
+            )
+        },
+        navigationRail = {
+            AppNavigationRail(
                 selected = navigationState.selected,
                 onSelect = navigationState::navigateTo,
             )

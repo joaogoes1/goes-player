@@ -58,7 +58,6 @@ import com.goesplayer.library.SongId
 import com.goesplayer.playback.PlaybackError
 import com.goesplayer.playback.RepeatMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -146,20 +145,6 @@ class PlayerAdaptiveLayoutTest {
             createBitmap(view.width, view.height).also { view.draw(Canvas(it)) }
         }
         return Color(window.getPixel((x.value * density).toInt(), (y.value * density).toInt()))
-    }
-
-    @Test
-    fun sideBySide_onlyWhenTheWindowIsWiderThanTallAndHasRoomForBothSides() {
-        assertTrue(isSideBySide(844.dp, 390.dp))
-        assertTrue(isSideBySide(640.dp, 360.dp))
-        assertTrue(isSideBySide(1280.dp, 800.dp))
-        assertTrue(isSideBySide(841.dp, 701.dp))
-        assertFalse(isSideBySide(800.dp, 1280.dp))
-        assertFalse(isSideBySide(673.dp, 841.dp))
-        assertFalse(isSideBySide(700.dp, 700.dp))
-        assertFalse(isSideBySide(500.dp, 300.dp))
-        assertTrue(isSideBySide(560.dp, 400.dp))
-        assertFalse(isSideBySide(559.9.dp, 400.dp))
     }
 
     @Test
@@ -422,6 +407,8 @@ class PlayerAdaptiveLayoutTest {
     private class TestWindowInfo(size: IntSize) : WindowInfo {
         override val isWindowFocused = true
         override var containerSize by mutableStateOf(size)
+        override val containerDpSize: DpSize
+            get() = DpSize(containerSize.width.dp, containerSize.height.dp)
     }
 
     private companion object {

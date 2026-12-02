@@ -29,6 +29,7 @@ import com.goesplayer.library.SongId
 import com.goesplayer.library.impl.ui.SongOptions
 import com.goesplayer.presentation.components.BackButton
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 import com.goesplayer.presentation.components.SongRow
 import com.goesplayer.presentation.components.songRowPlayback
 
@@ -152,33 +153,35 @@ private fun SongList(
 ) {
     val unknownArtist = stringResource(R.string.unknown_artist)
     val currentSong = uiState.currentSong
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = Spacing.small),
-    ) {
-        item(key = HEADER, contentType = HEADER) {
-            CollectionHeaderItem(
-                header = uiState.header,
-                songCount = uiState.songs.size,
-                totalDurationMs = uiState.totalDurationMs,
-                onPlayClick = onPlayClick,
-                onShuffleClick = onShuffleClick,
-                onArtistClick = onArtistClick,
-            )
-        }
-        items(uiState.songs, key = { it.id.value }, contentType = { SONG }) { song ->
-            SongRow(
-                title = song.title,
-                artist = song.artist ?: unknownArtist,
-                durationMs = song.durationMs,
-                artworkUri = song.uri,
-                playback = songRowPlayback(
-                    isCurrent = song.id == currentSong?.id,
-                    isPlaying = currentSong?.isPlaying == true,
-                ),
-                onClick = { onSongClick(song.id) },
-                onOptionsClick = { onSongOptionsClick(song.id) },
-            )
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = sidePadding, end = sidePadding, bottom = Spacing.small),
+        ) {
+            item(key = HEADER, contentType = HEADER) {
+                CollectionHeaderItem(
+                    header = uiState.header,
+                    songCount = uiState.songs.size,
+                    totalDurationMs = uiState.totalDurationMs,
+                    onPlayClick = onPlayClick,
+                    onShuffleClick = onShuffleClick,
+                    onArtistClick = onArtistClick,
+                )
+            }
+            items(uiState.songs, key = { it.id.value }, contentType = { SONG }) { song ->
+                SongRow(
+                    title = song.title,
+                    artist = song.artist ?: unknownArtist,
+                    durationMs = song.durationMs,
+                    artworkUri = song.uri,
+                    playback = songRowPlayback(
+                        isCurrent = song.id == currentSong?.id,
+                        isPlaying = currentSong?.isPlaying == true,
+                    ),
+                    onClick = { onSongClick(song.id) },
+                    onOptionsClick = { onSongOptionsClick(song.id) },
+                )
+            }
         }
     }
 }

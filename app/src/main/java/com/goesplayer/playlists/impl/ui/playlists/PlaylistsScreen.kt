@@ -25,6 +25,7 @@ import com.goesplayer.playlists.impl.ui.CreatePlaylistDialog
 import com.goesplayer.playlists.impl.ui.DeletePlaylistDialog
 import com.goesplayer.presentation.components.DestinationHeader
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 import com.goesplayer.presentation.components.UserMessageEffect
 import com.goesplayer.presentation.components.UserMessageHostState
 
@@ -105,21 +106,23 @@ private fun PlaylistList(
     onDeleteClick: (PlaylistId) -> Unit,
     onCreateClick: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Spacing.small),
-    ) {
-        item(key = CREATE, contentType = CREATE) { NewPlaylistRow(onClick = onCreateClick) }
-        if (playlists.isEmpty()) {
-            item(key = EMPTY, contentType = EMPTY) { EmptyMessage() }
-        }
-        items(playlists, key = { it.id.value }, contentType = { PLAYLIST }) { playlist ->
-            PlaylistRow(
-                name = playlist.name,
-                songCount = playlist.songCount,
-                onClick = { onPlaylistClick(playlist.id) },
-                onDeleteClick = { onDeleteClick(playlist.id) },
-            )
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = sidePadding, vertical = Spacing.small),
+        ) {
+            item(key = CREATE, contentType = CREATE) { NewPlaylistRow(onClick = onCreateClick) }
+            if (playlists.isEmpty()) {
+                item(key = EMPTY, contentType = EMPTY) { EmptyMessage() }
+            }
+            items(playlists, key = { it.id.value }, contentType = { PLAYLIST }) { playlist ->
+                PlaylistRow(
+                    name = playlist.name,
+                    songCount = playlist.songCount,
+                    onClick = { onPlaylistClick(playlist.id) },
+                    onDeleteClick = { onDeleteClick(playlist.id) },
+                )
+            }
         }
     }
 }

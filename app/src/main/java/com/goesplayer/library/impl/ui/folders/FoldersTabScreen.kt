@@ -20,6 +20,7 @@ import com.goesplayer.presentation.components.CollectionIconAvatar
 import com.goesplayer.presentation.components.CollectionRow
 import com.goesplayer.presentation.components.EmptyScreen
 import com.goesplayer.presentation.components.LoadingScreen
+import com.goesplayer.presentation.components.MaxContentWidthBox
 
 @Composable
 fun FoldersTabRoute(
@@ -50,17 +51,19 @@ private fun FolderList(
     folders: List<FolderItem>,
     onFolderClick: (String) -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = Spacing.small),
-    ) {
-        items(folders, key = { it.path }) { folder ->
-            CollectionRow(
-                title = folder.label,
-                count = pluralStringResource(R.plurals.song_count, folder.songCount, folder.songCount),
-                onClick = { onFolderClick(folder.path) },
-            ) {
-                CollectionIconAvatar(Icons.Filled.Folder)
+    MaxContentWidthBox { sidePadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = sidePadding, vertical = Spacing.small),
+        ) {
+            items(folders, key = { it.path }) { folder ->
+                CollectionRow(
+                    title = folder.label,
+                    count = pluralStringResource(R.plurals.song_count, folder.songCount, folder.songCount),
+                    onClick = { onFolderClick(folder.path) },
+                ) {
+                    CollectionIconAvatar(Icons.Filled.Folder)
+                }
             }
         }
     }

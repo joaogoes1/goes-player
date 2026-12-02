@@ -15,21 +15,9 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import com.goesplayer.core.designsystem.Spacing
-
-@Composable
-internal fun isSideBySideWindow(): Boolean {
-    val size = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
-    return isSideBySide(size.width, size.height)
-}
-
-internal fun isSideBySide(width: Dp, height: Dp): Boolean = width > height && width >= MIN_SIDE_BY_SIDE_WIDTH
 
 @Composable
 internal fun LandscapePlayer(
@@ -87,7 +75,6 @@ private object LandscapePlayerMeasurePolicy : MeasurePolicy {
     }
 }
 
-private val MIN_SIDE_BY_SIDE_WIDTH = 560.dp
 private val MAX_DETAILS_WIDTH = 560.dp
 private val MIN_COVER_SIZE = 120.dp
 private const val COVER_MAX_FRACTION = 0.5f

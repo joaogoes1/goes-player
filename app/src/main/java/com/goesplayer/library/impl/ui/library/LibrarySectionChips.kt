@@ -4,7 +4,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import com.goesplayer.core.designsystem.Spacing
+import com.goesplayer.presentation.components.maxContentWidth
 
 @Composable
 internal fun LibrarySectionChips(
@@ -45,8 +45,8 @@ internal fun LibrarySectionChips(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
             .windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal))
+            .maxContentWidth()
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = Spacing.medium)
             .selectableGroup(),
